@@ -27,7 +27,9 @@ namespace IronManColorMod
         {
             public string Id = string.Empty;
             public GameObject Go = null!;
+            public Transform Tf = null!;
             public Material? CachedMat;
+            public bool IsDock;
             public Action OnClick = null!;
         }
 
@@ -68,6 +70,11 @@ namespace IronManColorMod
         private string _currentSceneName = string.Empty;
         private bool _dockedInitially;
         private Transform? _attachedTablet;
+        private Transform? _cachedBoundsTablet;
+        private Vector3 _cachedTabletOffset;
+        private float _cachedTabletHalfH = 0.20f;
+        private Vector3 _lastTabletPos;
+        private string _lastIndicatorSig = string.Empty;
         private ColorIndicator? _overrideToggleDot;
         private ColorIndicator? _activeColorPreview;
         private bool _snapTabletNext;
@@ -133,6 +140,8 @@ namespace IronManColorMod
         public void AttachToDecosTablet(Transform tabletTransform)
         {
             _attachedTablet = tabletTransform;
+            _cachedBoundsTablet = null;
+            _lastIndicatorSig = string.Empty;
             _disabledForScene = false;
             _isOpen = true;
             _dockedInitially = true;
@@ -231,50 +240,72 @@ namespace IronManColorMod
         private void PositionAboveDecosTablet(Camera cam, Transform tablet)
         {
             if (_panelGroup == null || tablet == null) return;
-            Vector3 center = tablet.position;
-            float halfH = 0.20f;
-            try
+            Vector3 tabletPos = tablet.position;
+
+            // Compute combined renderer bounds ONCE per tablet (eliminates GetComponentsInChildren 90x/sec!)
+            if (_cachedBoundsTablet != tablet || (tabletPos - _lastTabletPos).sqrMagnitude > 0.0004f)
             {
-                var renderers = tablet.GetComponentsInChildren<Renderer>(false);
-                if (renderers != null && renderers.Length > 0)
+                bool needFullBounds = _cachedBoundsTablet != tablet;
+                if (needFullBounds)
                 {
-                    bool hasBounds = false;
-                    Bounds combined = new Bounds(tablet.position, Vector3.zero);
-                    for (int i = 0; i < renderers.Length; i++)
+                    Vector3 center = tabletPos;
+                    float halfH = 0.20f;
+                    try
                     {
-                        var r = renderers[i];
-                        if (r == null) continue;
-                        if (!hasBounds)
+                        var renderers = tablet.GetComponentsInChildren<Renderer>(false);
+                        if (renderers != null && renderers.Length > 0)
                         {
-                            combined = r.bounds;
-                            hasBounds = true;
-                        }
-                        else
-                        {
-                            combined.Encapsulate(r.bounds);
+                            bool hasBounds = false;
+                            Bounds combined = new Bounds(tabletPos, Vector3.zero);
+                            for (int i = 0; i < renderers.Length; i++)
+                            {
+                                var r = renderers[i];
+                                if (r == null) continue;
+                                if (!hasBounds)
+                                {
+                                    combined = r.bounds;
+                                    hasBounds = true;
+                                }
+                                else
+                                {
+                                    combined.Encapsulate(r.bounds);
+                                }
+                            }
+                            if (hasBounds)
+                            {
+                                center = combined.center;
+                                halfH = Mathf.Clamp(combined.extents.y, 0.14f, 0.36f);
+                            }
                         }
                     }
-                    if (hasBounds)
-                    {
-                        center = combined.center;
-                        halfH = Mathf.Clamp(combined.extents.y, 0.14f, 0.36f);
-                    }
+                    catch { }
+                    _cachedBoundsTablet = tablet;
+                    _cachedTabletOffset = center - tabletPos;
+                    _cachedTabletHalfH = halfH;
                 }
-            }
-            catch
-            {
-                // Fallback to tablet pivot
+                _lastTabletPos = tabletPos;
             }
 
-            Vector3 panelPos = center + Vector3.up * (halfH + 0.29f);
+            Vector3 panelPos = tabletPos + _cachedTabletOffset + Vector3.up * (_cachedTabletHalfH + 0.29f);
             Vector3 look = panelPos - cam.transform.position;
             if (look.sqrMagnitude < 0.001f) look = cam.transform.forward;
-            _panelGroup.transform.position = _snapTabletNext
-                ? panelPos
-                : Vector3.Lerp(_panelGroup.transform.position, panelPos, 0.25f);
-            _snapTabletNext = false;
-            _panelGroup.transform.rotation = Quaternion.LookRotation(look, Vector3.up);
-            _panelGroup.transform.localScale = Vector3.one * 0.72f;
+
+            Transform pt = _panelGroup.transform;
+            if (_snapTabletNext)
+            {
+                pt.position = panelPos;
+                pt.rotation = Quaternion.LookRotation(look, Vector3.up);
+                pt.localScale = Vector3.one * 0.72f;
+                _snapTabletNext = false;
+            }
+            else
+            {
+                if ((pt.position - panelPos).sqrMagnitude > 0.000004f)
+                    pt.position = Vector3.Lerp(pt.position, panelPos, 0.25f);
+                Quaternion targetRot = Quaternion.LookRotation(look, Vector3.up);
+                if (Quaternion.Angle(pt.rotation, targetRot) > 0.15f)
+                    pt.rotation = targetRot;
+            }
         }
 
         private void BuildConsole()
@@ -518,6 +549,11 @@ namespace IronManColorMod
         private void RefreshIndicators()
         {
             var cfg = _mod.Config;
+            string sig = $"{_selectedChannel}|{cfg.CustomOverrideEnabled}|{cfg.PrimaryColor}|{cfg.SecondaryColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
+            if (sig == _lastIndicatorSig)
+                return;
+            _lastIndicatorSig = sig;
+
             Color activeBorder = Hex("#E8B955", 1f);
             Color idleBorder = Hex("#263340", 1f);
 
@@ -577,17 +613,54 @@ namespace IronManColorMod
             ConsoleButton? hitBtn = null;
             Vector3 hitPoint = Vector3.zero;
 
-            for (int i = 0; i < _buttons.Count; i++)
-            {
-                var btn = _buttons[i];
-                if (btn.Go == null || !btn.Go.activeInHierarchy)
-                    continue;
+            bool checkPanel = _isOpen && _panelGroup != null;
+            bool checkDock = !_isOpen && _dockGroup != null && _mod.Config.ShowConsoleInGarage;
 
-                if (IntersectButton(rayOrigin, rayDir, btn, out float dist, out Vector3 pt) && dist < bestDist)
+            // Fast early-out: check single panel plane before testing all ~78 buttons!
+            if (checkPanel)
+            {
+                Transform pt = _panelGroup!.transform;
+                Vector3 pNorm = pt.forward;
+                float denom = Vector3.Dot(pNorm, rayDir);
+                bool nearPanel = false;
+                if (Mathf.Abs(denom) >= 0.001f)
                 {
-                    bestDist = dist;
-                    hitBtn = btn;
-                    hitPoint = pt;
+                    float d = Vector3.Dot(pt.position - rayOrigin, pNorm) / denom;
+                    if (d >= 0.1f && d <= 3.5f)
+                    {
+                        Vector3 local = pt.InverseTransformPoint(rayOrigin + rayDir * d);
+                        nearPanel = Mathf.Abs(local.x) <= 0.48f && Mathf.Abs(local.y) <= 0.42f;
+                    }
+                }
+                if (nearPanel)
+                {
+                    for (int i = 0; i < _buttons.Count; i++)
+                    {
+                        var btn = _buttons[i];
+                        if (btn.IsDock || btn.Tf == null)
+                            continue;
+                        if (IntersectButton(rayOrigin, rayDir, btn, out float dist, out Vector3 ptHit) && dist < bestDist)
+                        {
+                            bestDist = dist;
+                            hitBtn = btn;
+                            hitPoint = ptHit;
+                        }
+                    }
+                }
+            }
+            else if (checkDock)
+            {
+                for (int i = 0; i < _buttons.Count; i++)
+                {
+                    var btn = _buttons[i];
+                    if (!btn.IsDock || btn.Tf == null)
+                        continue;
+                    if (IntersectButton(rayOrigin, rayDir, btn, out float dist, out Vector3 ptHit) && dist < bestDist)
+                    {
+                        bestDist = dist;
+                        hitBtn = btn;
+                        hitPoint = ptHit;
+                    }
                 }
             }
 
@@ -653,7 +726,7 @@ namespace IronManColorMod
         {
             dist = 0f;
             worldHit = Vector3.zero;
-            Transform t = btn.Go.transform;
+            Transform t = btn.Tf;
             Vector3 normal = t.forward;
             float denom = Vector3.Dot(normal, rayDir);
             if (Mathf.Abs(denom) < 0.001f)
@@ -707,7 +780,9 @@ namespace IronManColorMod
             {
                 Id = id,
                 Go = go,
+                Tf = go.transform,
                 CachedMat = mat,
+                IsDock = false,
                 OnClick = onClick
             };
             _buttons.Add(btn);
@@ -728,7 +803,9 @@ namespace IronManColorMod
             {
                 Id = id,
                 Go = go,
+                Tf = go.transform,
                 CachedMat = mat,
+                IsDock = parentOverride != null && parentOverride == _dockGroup,
                 OnClick = onClick
             };
             _buttons.Add(btn);
@@ -851,6 +928,8 @@ namespace IronManColorMod
             _dwellBarMat = null;
             _overrideToggleDot = null;
             _activeColorPreview = null;
+            _cachedBoundsTablet = null;
+            _lastIndicatorSig = string.Empty;
             _buttons.Clear();
             _channelDots.Clear();
             _channelBorders.Clear();

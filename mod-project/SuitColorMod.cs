@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.4.1", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.4.2", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -100,6 +100,20 @@ namespace IronManColorMod
             public float OriginalPaintRough;
             public float OriginalMetallic;
             public float OriginalSmoothness;
+            public bool IsReactor;
+            public bool IsHelmet;
+            public bool IsHand;
+            public bool IsTrimPart;
+            public bool IsExcluded;
+            public bool HasBaseColor;
+            public bool HasEmissionColor;
+            public bool HasEmissionWeight;
+            public bool HasUsePaintMet;
+            public bool HasPaintMet;
+            public bool HasUsePaintRough;
+            public bool HasPaintRough;
+            public bool HasMetallic;
+            public bool HasSmoothness;
         }
 
         private sealed class SuitTargets
@@ -117,12 +131,16 @@ namespace IronManColorMod
         private DateTime _lastConfigWriteUtc = DateTime.MinValue;
         private float _sceneReadyTime = float.MaxValue;
         private float _nextScanTime;
+        private float _pendingApplyTime = -1f;
+        private string _pendingApplyReason = string.Empty;
+        private bool _targetsDirty = true;
         private bool _loggedFirstUpdate;
         private string _activeSceneName = string.Empty;
         private bool _isNonPlayableScene = true;
         private SuitHolotableUIScreenDecos? _activeDecosTablet;
 
         private readonly Dictionary<int, CachedMaterialState> _cachedMats = new();
+        private readonly List<CachedMaterialState> _activeSuitMats = new();
         private readonly Dictionary<string, Texture2D> _swatchTextures = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedShaders = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedMaterials = new(StringComparer.OrdinalIgnoreCase);
@@ -130,6 +148,7 @@ namespace IronManColorMod
         private bool _loggedPropertyBlockCheck;
         private string _lastAppliedSignature = string.Empty;
         private int _lastAppliedCount = -1;
+        private string _lastCountsLabel = "cached";
 
         public ModConfig Config => _config;
 
@@ -139,7 +158,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.4.1 preset '{_config.PresetName}' (XR-safe Manta/Lit/Paint swatch recolorer).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.4.2 preset '{_config.PresetName}' (90Hz zero-lag Manta/Lit/Paint).");
         }
 
         private void InstallHarmonyPatches()
@@ -226,7 +245,7 @@ namespace IronManColorMod
                     _instance.LoggerInstance.Msg("[DecosTablet] Opened — attached Armour Design Center.");
                 }
                 if (_instance._config.CustomOverrideEnabled)
-                    _instance.ApplyPaletteToSuits("DecosTablet.Show", force: true, verbose: true);
+                    _instance.ScheduleRefresh("DecosTablet.Show", 0.05f);
             }
             catch (Exception ex)
             {
@@ -262,34 +281,41 @@ namespace IronManColorMod
         private static void Postfix_DecoChangeFinished()
         {
             if (_instance == null || _suppressReapply || !_instance._config.CustomOverrideEnabled) return;
-            _instance.ApplyPaletteToSuits("EndDecoChange", force: true, verbose: true);
+            _instance.ScheduleRefresh("EndDecoChange", 0.08f);
         }
 
         private static void Postfix_SuitDecoApplied(SuitDecoApplicator __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToSuits("SuitDecoApplicator", force: false, verbose: false);
+                _instance.ScheduleRefresh("SuitDecoApplicator", 0.12f);
         }
 
         private static void Postfix_GarageDecoDisplayFinished(SuitDecosDisplay __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToSuits("SuitDecosDisplay", force: true, verbose: true);
+                _instance.ScheduleRefresh("SuitDecosDisplay", 0.08f);
         }
 
         private static void Postfix_PlayerArmorShown(PlayerSuitRenderers __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToSuits("PlayerSuitRenderers", force: false, verbose: false);
+                _instance.ScheduleRefresh("PlayerSuitRenderers", 0.12f);
         }
 
         private static void Postfix_GarageColorManagerUpdated()
         {
             if (_instance == null || _suppressReapply || !_instance._config.CustomOverrideEnabled) return;
-            _instance.ApplyPaletteToSuits("GarageSuitColorManager", force: true, verbose: true);
+            _instance.ScheduleRefresh("GarageSuitColorManager", 0.08f);
+        }
+
+        private void ScheduleRefresh(string reason, float delaySeconds)
+        {
+            _targetsDirty = true;
+            _pendingApplyReason = reason;
+            _pendingApplyTime = UnityEngine.Time.unscaledTime + delaySeconds;
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -302,7 +328,10 @@ namespace IronManColorMod
             _lastAppliedSignature = string.Empty;
             _activeDecosTablet = null;
             _loggedPropertyBlockCheck = false;
+            _targetsDirty = true;
+            _pendingApplyTime = -1f;
             _cachedMats.Clear();
+            _activeSuitMats.Clear();
             _sceneReadyTime = UnityEngine.Time.unscaledTime + 2.5f;
             _nextScanTime = _sceneReadyTime;
 
@@ -357,19 +386,31 @@ namespace IronManColorMod
             if (IsTitleScene(_activeSceneName))
                 return;
 
+            // Execute debounced Harmony hook refresh (prevents multi-fire lag spikes during deco animations)
+            if (_pendingApplyTime >= 0f && now >= _pendingApplyTime)
+            {
+                string reason = _pendingApplyReason;
+                _pendingApplyTime = -1f;
+                if (_config.CustomOverrideEnabled)
+                {
+                    ApplyPaletteToSuits(reason, force: true, verbose: false);
+                }
+            }
+
             if (now < _nextScanTime)
                 return;
 
-            _nextScanTime = now + Math.Max(1.5f, _config.ScanIntervalSeconds);
+            _nextScanTime = now + Math.Max(2.0f, _config.ScanIntervalSeconds);
 
             if (_config.HotReloadConfig)
             {
                 TryHotReloadConfig();
             }
 
-            if (_config.CustomOverrideEnabled)
+            // Only scan scene periodically if we haven't cached suit materials yet!
+            if (_config.CustomOverrideEnabled && (_activeSuitMats.Count == 0 || _targetsDirty))
             {
-                ApplyPaletteToSuits("Periodic", force: false, verbose: !_loggedShaderSummaryForScene);
+                ApplyPaletteToSuits("InitialScan", force: false, verbose: !_loggedShaderSummaryForScene);
             }
         }
 
@@ -478,57 +519,32 @@ namespace IronManColorMod
             try
             {
                 string sig = BuildConfigSignature();
-                var targets = CollectSuitTargets(out string countsLabel);
 
-                if (_config.DumpMaterialsOnBoot && (verbose || !_loggedShaderSummaryForScene))
+                // Rebuild suit material cache ONLY when dirty or empty (zero per-click FindObjectsOfType/reflection lag!)
+                if (_targetsDirty || _activeSuitMats.Count == 0)
                 {
-                    WriteSuitDump(targets, forceLogSummary: verbose || !_loggedShaderSummaryForScene, countsLabel);
+                    RebuildSuitMaterialCache(verbose || !_loggedShaderSummaryForScene);
+                    _targetsDirty = false;
                 }
-
-                // Log once if any suit renderer uses a MaterialPropertyBlock
-                if (!_loggedPropertyBlockCheck && targets.Renderers.Count > 0)
+                else
                 {
-                    int withMpb = 0;
-                    foreach (var kv in targets.Renderers)
+                    // Drop any destroyed Unity Material references cleanly
+                    bool removedAny = false;
+                    for (int i = _activeSuitMats.Count - 1; i >= 0; i--)
                     {
-                        var r = kv.Value;
-                        if (r == null) continue;
-                        try { if (r.HasPropertyBlock()) withMpb++; } catch { }
+                        if (_activeSuitMats[i].Mat == null)
+                        {
+                            _activeSuitMats.RemoveAt(i);
+                            removedAny = true;
+                        }
                     }
-                    _loggedPropertyBlockCheck = true;
-                    LoggerInstance.Msg($"[SuitPaint] PropertyBlock check: {withMpb}/{targets.Renderers.Count} renderers have MPB.");
-                }
-
-                // Collect unique Deco_* / IM_Part suit paint materials ONLY (never touch skin, weapons, VFX, or garage)
-                var suitMats = new Dictionary<int, (Material Mat, string ObjName)>();
-                foreach (var kv in targets.Renderers)
-                {
-                    var r = kv.Value;
-                    if (r == null || IsInsideConsole(r.transform)) continue;
-                    string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
-                    Material[]? shared = null;
-                    try { shared = r.sharedMaterials; } catch { }
-                    if (shared == null) continue;
-                    for (int j = 0; j < shared.Length; j++)
+                    if (removedAny && _activeSuitMats.Count == 0)
                     {
-                        var m = shared[j];
-                        if (m == null) continue;
-                        if (!IsSuitPaintMaterial(m)) continue;
-                        int id = m.GetInstanceID();
-                        if (!suitMats.ContainsKey(id))
-                            suitMats[id] = (m, objName);
+                        RebuildSuitMaterialCache(false);
                     }
                 }
-                foreach (var kv in targets.DirectMaterials)
-                {
-                    var m = kv.Value;
-                    if (m == null || !IsSuitPaintMaterial(m)) continue;
-                    int id = m.GetInstanceID();
-                    if (!suitMats.ContainsKey(id))
-                        suitMats[id] = (m, "(direct)");
-                }
 
-                if (!force && sig == _lastAppliedSignature && suitMats.Count == _lastAppliedCount)
+                if (!force && sig == _lastAppliedSignature && _activeSuitMats.Count == _lastAppliedCount)
                     return;
 
                 Color primary = ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f));
@@ -537,87 +553,146 @@ namespace IronManColorMod
                 Color repulsorGlow = ParseHex(_config.RepulsorColor, new Color(0.66f, 0.94f, 1f, 1f));
                 Color visorGlow = ParseHex(_config.VisorColor, new Color(0.85f, 0.98f, 1f, 1f));
 
+                float met = Mathf.Clamp01(_config.Metallic);
+                float rough = Mathf.Clamp01(1f - _config.Smoothness);
+                float smooth = Mathf.Clamp01(_config.Smoothness);
+                float glowMult = Math.Max(1.0f, _config.EmissionIntensity);
+                float partGlowWeight = Math.Max(0.8f, _config.EmissionIntensity * 0.65f);
+
+                Texture2D? primarySwatch = null;
+                Texture2D? secondarySwatch = null;
+                Texture2D? arcSwatch = null;
+
                 int texSwapped = 0;
                 int colorFallback = 0;
 
-                foreach (var kv in suitMats)
+                for (int i = 0; i < _activeSuitMats.Count; i++)
                 {
-                    var m = kv.Value.Mat;
-                    string matName = m.name ?? string.Empty;
-                    if (ContainsAny(matName, _config.ExcludeKeywords))
-                        continue;
+                    var st = _activeSuitMats[i];
+                    var m = st.Mat;
+                    if (m == null || st.IsExcluded) continue;
 
-                    bool isReactor = matName.IndexOf("Reactor", StringComparison.OrdinalIgnoreCase) >= 0 &&
-                                     matName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) < 0;
-                    bool isHelmet = matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0;
-                    bool isHand = matName.IndexOf("Hand", StringComparison.OrdinalIgnoreCase) >= 0;
-                    bool isTrimPart = matName.IndexOf("UpperArm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                      matName.IndexOf("Gauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                      matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0;
+                    Color targetAlbedo = st.IsReactor ? arcGlow : (st.IsTrimPart ? secondary : primary);
 
-                    var state = GetOrCaptureMaterialState(m);
-                    if (state == null) continue;
-
-                    Color targetAlbedo = isReactor ? arcGlow : (isTrimPart ? secondary : primary);
-                    string targetHex = isReactor ? _config.ArcReactorColor : (isTrimPart ? _config.SecondaryColor : _config.PrimaryColor);
-
-                    // 1) Swap ONLY the albedo texture with a safe CPU 4x4 Texture2D swatch (zero RenderTexture / zero Blit!)
-                    //    Keeps Manta/Lit/Paint normal maps, bolts, scratches, clearcoat reflections, and grunge intact!
-                    if (state.AlbedoProp != null)
+                    if (st.AlbedoProp != null)
                     {
-                        var swatch = GetOrCreateSwatchTexture(targetHex, targetAlbedo);
-                        m.SetTexture(state.AlbedoProp, swatch);
-                        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+                        Texture2D swatch;
+                        if (st.IsReactor)
+                            swatch = arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow);
+                        else if (st.IsTrimPart)
+                            swatch = secondarySwatch ??= GetOrCreateSwatchTexture(_config.SecondaryColor, secondary);
+                        else
+                            swatch = primarySwatch ??= GetOrCreateSwatchTexture(_config.PrimaryColor, primary);
+
+                        m.SetTexture(st.AlbedoProp, swatch);
+                        if (st.HasBaseColor && !st.IsReactor) m.SetColor("_BaseColor", Color.white);
                         texSwapped++;
                     }
                     else
                     {
-                        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", targetAlbedo);
+                        if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
                         if (m.HasProperty("_MacroColor")) m.SetColor("_MacroColor", targetAlbedo);
                         if (m.HasProperty("_MicroColor")) m.SetColor("_MicroColor", targetAlbedo);
                         if (m.HasProperty("_GrungeAlbedo")) m.SetColor("_GrungeAlbedo", targetAlbedo);
                         colorFallback++;
                     }
 
-                    // 2) Apply Manta/Lit/Paint PBR car-paint finish sliders & glow colors
-                    if (isReactor)
+                    if (st.IsReactor)
                     {
-                        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", arcGlow * Math.Max(1.0f, _config.EmissionIntensity));
-                        if (m.HasProperty("_EmissionWeight")) m.SetFloat("_EmissionWeight", Math.Max(1.0f, _config.EmissionIntensity));
-                        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", arcGlow);
+                        if (st.HasEmissionColor) m.SetColor("_EmissionColor", arcGlow * glowMult);
+                        if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult);
+                        if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow);
                     }
                     else
                     {
-                        if (m.HasProperty("_UseSliderForPaintMetallic")) m.SetFloat("_UseSliderForPaintMetallic", 1f);
-                        if (m.HasProperty("_PaintMetallic")) m.SetFloat("_PaintMetallic", Mathf.Clamp01(_config.Metallic));
-                        if (m.HasProperty("_UseSliderForPaintRoughness")) m.SetFloat("_UseSliderForPaintRoughness", 1f);
-                        if (m.HasProperty("_PaintRoughness")) m.SetFloat("_PaintRoughness", Mathf.Clamp01(1f - _config.Smoothness));
-                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", Mathf.Clamp01(_config.Metallic));
-                        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Clamp01(_config.Smoothness));
-                        if (isHelmet)
+                        if (st.HasUsePaintMet) m.SetFloat("_UseSliderForPaintMetallic", 1f);
+                        if (st.HasPaintMet) m.SetFloat("_PaintMetallic", met);
+                        if (st.HasUsePaintRough) m.SetFloat("_UseSliderForPaintRoughness", 1f);
+                        if (st.HasPaintRough) m.SetFloat("_PaintRoughness", rough);
+                        if (st.HasMetallic) m.SetFloat("_Metallic", met);
+                        if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
+                        if (st.IsHelmet)
                         {
-                            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", visorGlow * Math.Max(1.0f, _config.EmissionIntensity));
-                            if (m.HasProperty("_EmissionWeight")) m.SetFloat("_EmissionWeight", Math.Max(0.8f, _config.EmissionIntensity * 0.65f));
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", visorGlow * glowMult);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", partGlowWeight);
                         }
-                        else if (isHand)
+                        else if (st.IsHand)
                         {
-                            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", repulsorGlow * Math.Max(1.0f, _config.EmissionIntensity));
-                            if (m.HasProperty("_EmissionWeight")) m.SetFloat("_EmissionWeight", Math.Max(0.8f, _config.EmissionIntensity * 0.65f));
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", repulsorGlow * glowMult);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", partGlowWeight);
                         }
                     }
                 }
 
                 _lastAppliedSignature = sig;
-                _lastAppliedCount = suitMats.Count;
+                _lastAppliedCount = _activeSuitMats.Count;
 
-                if (verbose || force)
+                if (verbose)
                 {
-                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' | {countsLabel} | paintMats={suitMats.Count} | texSwapped={texSwapped} colorFallback={colorFallback}");
+                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} colorFallback={colorFallback}");
                 }
             }
             catch (Exception ex)
             {
                 LoggerInstance.Warning($"ApplyPaletteToSuits error: {ex.Message}");
+            }
+        }
+
+        private void RebuildSuitMaterialCache(bool dumpIfNeeded)
+        {
+            var targets = CollectSuitTargets(out string countsLabel);
+            _lastCountsLabel = countsLabel;
+
+            if (_config.DumpMaterialsOnBoot && dumpIfNeeded && !_loggedShaderSummaryForScene)
+            {
+                WriteSuitDump(targets, forceLogSummary: true, countsLabel);
+            }
+
+            if (!_loggedPropertyBlockCheck && targets.Renderers.Count > 0)
+            {
+                int withMpb = 0;
+                foreach (var kv in targets.Renderers)
+                {
+                    var r = kv.Value;
+                    if (r == null) continue;
+                    try { if (r.HasPropertyBlock()) withMpb++; } catch { }
+                }
+                _loggedPropertyBlockCheck = true;
+                LoggerInstance.Msg($"[SuitPaint] PropertyBlock check: {withMpb}/{targets.Renderers.Count} renderers have MPB.");
+            }
+
+            _activeSuitMats.Clear();
+            var seen = new HashSet<int>();
+
+            foreach (var kv in targets.Renderers)
+            {
+                var r = kv.Value;
+                if (r == null || IsInsideConsole(r.transform)) continue;
+                Material[]? shared = null;
+                try { shared = r.sharedMaterials; } catch { }
+                if (shared == null) continue;
+                for (int j = 0; j < shared.Length; j++)
+                {
+                    var m = shared[j];
+                    if (m == null) continue;
+                    int id = m.GetInstanceID();
+                    if (!seen.Add(id)) continue;
+                    if (!IsSuitPaintMaterial(m)) continue;
+                    var st = GetOrCaptureMaterialState(m);
+                    if (st != null && !st.IsExcluded)
+                        _activeSuitMats.Add(st);
+                }
+            }
+            foreach (var kv in targets.DirectMaterials)
+            {
+                var m = kv.Value;
+                if (m == null) continue;
+                int id = m.GetInstanceID();
+                if (!seen.Add(id)) continue;
+                if (!IsSuitPaintMaterial(m)) continue;
+                var st = GetOrCaptureMaterialState(m);
+                if (st != null && !st.IsExcluded)
+                    _activeSuitMats.Add(st);
             }
         }
 
@@ -640,10 +715,11 @@ namespace IronManColorMod
             if (_cachedMats.TryGetValue(id, out var existing) && existing.Mat != null)
                 return existing;
 
+            string matName = m.name ?? "(unnamed)";
             var st = new CachedMaterialState
             {
                 Mat = m,
-                MatName = m.name ?? "(unnamed)",
+                MatName = matName,
                 OriginalBaseColor = SafeGetColor(m, "_BaseColor", Color.white),
                 OriginalEmissionColor = SafeGetColor(m, "_EmissionColor", Color.white),
                 OriginalEmissionWeight = SafeGetFloat(m, "_EmissionWeight", 0f),
@@ -652,7 +728,24 @@ namespace IronManColorMod
                 OriginalUsePaintRough = SafeGetFloat(m, "_UseSliderForPaintRoughness", 0f),
                 OriginalPaintRough = SafeGetFloat(m, "_PaintRoughness", 0.5f),
                 OriginalMetallic = SafeGetFloat(m, "_Metallic", 0.5f),
-                OriginalSmoothness = SafeGetFloat(m, "_Smoothness", 0.5f)
+                OriginalSmoothness = SafeGetFloat(m, "_Smoothness", 0.5f),
+                IsExcluded = ContainsAny(matName, _config.ExcludeKeywords),
+                IsReactor = matName.IndexOf("Reactor", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                            matName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) < 0,
+                IsHelmet = matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsHand = matName.IndexOf("Hand", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsTrimPart = matName.IndexOf("UpperArm", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             matName.IndexOf("Gauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0,
+                HasBaseColor = m.HasProperty("_BaseColor"),
+                HasEmissionColor = m.HasProperty("_EmissionColor"),
+                HasEmissionWeight = m.HasProperty("_EmissionWeight"),
+                HasUsePaintMet = m.HasProperty("_UseSliderForPaintMetallic"),
+                HasPaintMet = m.HasProperty("_PaintMetallic"),
+                HasUsePaintRough = m.HasProperty("_UseSliderForPaintRoughness"),
+                HasPaintRough = m.HasProperty("_PaintRoughness"),
+                HasMetallic = m.HasProperty("_Metallic"),
+                HasSmoothness = m.HasProperty("_Smoothness")
             };
 
             st.AlbedoProp = FindFirstTextureProp(m, AlbedoTexProps);
@@ -994,7 +1087,7 @@ namespace IronManColorMod
                 if (added > 0)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(DumpPath)!);
-                    File.AppendAllText(DumpPath, $"\n# === v1.4.1 Scene '{_activeSceneName}' | {countsLabel} ({DateTime.UtcNow:u}) ===\n" + sb);
+                    File.AppendAllText(DumpPath, $"\n# === v1.4.2 Scene '{_activeSceneName}' | {countsLabel} ({DateTime.UtcNow:u}) ===\n" + sb);
                 }
 
                 if (forceLogSummary && (!_loggedShaderSummaryForScene || added > 0))
