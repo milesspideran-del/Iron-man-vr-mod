@@ -1,0 +1,6 @@
+{
+  "name": "Armor Forge",
+  "description": "Custom suit color mod studio, browser DLL inspector, and LemonLoader 0.6.5 net8 project builder for Marvel's Iron Man VR on Meta Quest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

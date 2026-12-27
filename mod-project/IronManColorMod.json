@@ -1,0 +1,19 @@
+{
+  "presetName": "Mark LXXXV",
+  "primaryColor": "#A8261E",
+  "secondaryColor": "#D4A244",
+  "arcReactorColor": "#8BE7FF",
+  "repulsorColor": "#A8F0FF",
+  "visorColor": "#D8FAFF",
+  "metallic": 0.88,
+  "smoothness": 0.72,
+  "emissionIntensity": 3.2,
+  "dumpMaterialsOnBoot": true,
+  "hotReloadConfig": true,
+  "scanIntervalSeconds": 2.5,
+  "primaryKeywords": ["armor", "plate", "red", "primary", "torso", "helmet", "suit"],
+  "secondaryKeywords": ["gold", "trim", "secondary", "accent", "frame"],
+  "glowKeywords": ["arc", "reactor", "repulsor", "thruster", "glow", "emissive"],
+  "visorKeywords": ["visor", "eye", "optic"],
+  "excludeKeywords": ["hud", "ui", "sky", "terrain", "shadow", "particle", "glass"]
+}

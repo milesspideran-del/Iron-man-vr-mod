@@ -1,0 +1,312 @@
+import type { SuitConfig } from '../lib/modData';
+
+interface ArmorSchematicProps {
+  config: SuitConfig;
+}
+
+export function ArmorSchematic({ config }: ArmorSchematicProps) {
+  const glowRadius = Math.max(4, Math.min(20, config.emissionIntensity * 3.1));
+  const sheenOpacity = Math.max(0.08, Math.min(0.65, config.metallic * 0.42 + config.smoothness * 0.28));
+  const specHighlight = Math.max(0.12, Math.min(0.85, config.smoothness * 0.85));
+
+  return (
+    <div className="relative flex flex-col items-center justify-center rounded-xl border border-[#232A38] bg-[#121620] p-6 sm:p-8">
+      <div className="w-full flex items-center justify-between text-xs text-[#8A94A6] mb-2">
+        <span className="font-medium text-[#CBD2DE]">{config.presetName}</span>
+        <span className="font-mono tabular-nums">
+          M {config.metallic.toFixed(2)} · S {config.smoothness.toFixed(2)} · E {config.emissionIntensity.toFixed(1)}
+        </span>
+      </div>
+
+      <svg
+        viewBox="0 0 420 460"
+        className="w-full max-w-[360px] h-auto select-none"
+        role="img"
+        aria-label={`Live armor color preview for ${config.presetName}`}
+      >
+        <defs>
+          <radialGradient id="studio-backdrop" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stopColor={config.arcReactorColor} stopOpacity={Math.min(0.18, config.emissionIntensity * 0.032)} />
+            <stop offset="60%" stopColor="#1B2230" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#121620" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id="armor-primary-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stopColor={config.primaryColor} />
+            <stop offset="48%" stopColor={config.primaryColor} />
+            <stop offset="100%" stopColor="#090C11" stopOpacity="0.92" />
+          </linearGradient>
+
+          <linearGradient id="armor-secondary-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={config.secondaryColor} />
+            <stop offset="55%" stopColor={config.secondaryColor} />
+            <stop offset="100%" stopColor="#181512" stopOpacity="0.88" />
+          </linearGradient>
+
+          <linearGradient id="metallic-sheen" x1="0%" y1="0%" x2="100%" y2="30%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="40%" stopColor="#FFFFFF" stopOpacity={sheenOpacity} />
+            <stop offset="52%" stopColor="#FFFFFF" stopOpacity={specHighlight * 0.45} />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+
+          <radialGradient id="arc-glow-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="35%" stopColor={config.arcReactorColor} />
+            <stop offset="100%" stopColor={config.arcReactorColor} stopOpacity="0" />
+          </radialGradient>
+
+          <radialGradient id="repulsor-glow-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="40%" stopColor={config.repulsorColor} />
+            <stop offset="100%" stopColor={config.repulsorColor} stopOpacity="0" />
+          </radialGradient>
+
+          <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation={glowRadius * 0.45} result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Subtle radial studio lighting */}
+        <circle cx="210" cy="215" r="195" fill="url(#studio-backdrop)" />
+
+        {/* Subtle engineering crosshair frame */}
+        <line x1="210" y1="16" x2="210" y2="444" stroke="#232A38" strokeWidth="1" strokeDasharray="4 6" />
+        <line x1="24" y1="226" x2="396" y2="226" stroke="#232A38" strokeWidth="1" strokeDasharray="4 6" />
+
+        {/* Shoulders / Pauldrons */}
+        <path
+          d="M118 164 L54 188 L36 244 L56 268 L96 244 L118 214 Z"
+          fill="url(#armor-primary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M302 164 L366 188 L384 244 L364 268 L324 244 L302 214 Z"
+          fill="url(#armor-primary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+
+        {/* Secondary shoulder trim */}
+        <path
+          d="M108 176 L62 195 L50 232 L78 218 L112 200 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.5"
+          opacity="0.92"
+        />
+        <path
+          d="M312 176 L358 195 L370 232 L342 218 L308 200 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.5"
+          opacity="0.92"
+        />
+
+        {/* Outer upper arms */}
+        <path
+          d="M52 268 L44 336 L74 348 L96 264 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+        <path
+          d="M368 268 L376 336 L346 348 L324 264 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+
+        {/* Torso / Upper chest base */}
+        <path
+          d="M116 154 L152 138 L268 138 L304 154 L318 228 L294 332 L262 396 L158 396 L126 332 L102 228 Z"
+          fill="url(#armor-primary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+
+        {/* Metallic sheen sweep over torso */}
+        <path
+          d="M116 154 L152 138 L268 138 L304 154 L318 228 L294 332 L262 396 L158 396 L126 332 L102 228 Z"
+          fill="url(#metallic-sheen)"
+        />
+
+        {/* Collar / Trapezoid armor */}
+        <path
+          d="M148 138 L174 126 L246 126 L272 138 L254 166 L166 166 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+
+        {/* Chest pec plates */}
+        <path
+          d="M116 176 L176 178 L188 214 L156 262 L112 246 L106 206 Z"
+          fill={config.primaryColor}
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+        <path
+          d="M304 176 L244 178 L232 214 L264 262 L308 246 L314 206 Z"
+          fill={config.primaryColor}
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+        <path
+          d="M116 176 L176 178 L188 214 L156 262 L112 246 L106 206 Z"
+          fill="url(#metallic-sheen)"
+          opacity="0.7"
+        />
+        <path
+          d="M304 176 L244 178 L232 214 L264 262 L308 246 L314 206 Z"
+          fill="url(#metallic-sheen)"
+          opacity="0.55"
+        />
+
+        {/* Rib & abdominal secondary segments */}
+        <path
+          d="M148 278 L184 286 L180 318 L142 308 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.75"
+        />
+        <path
+          d="M272 278 L236 286 L240 318 L278 308 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.75"
+        />
+        <path
+          d="M150 326 L186 334 L184 364 L154 356 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.75"
+        />
+        <path
+          d="M270 326 L234 334 L236 364 L266 356 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="1.75"
+        />
+        <path
+          d="M192 288 L228 288 L232 384 L188 384 Z"
+          fill={config.primaryColor}
+          stroke="#0A0D12"
+          strokeWidth="2"
+        />
+
+        {/* Arc Reactor housing */}
+        <polygon
+          points="178,196 242,196 254,218 228,266 192,266 166,218"
+          fill="#10141C"
+          stroke={config.secondaryColor}
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        {/* Outer reactor halo */}
+        <circle cx="210" cy="226" r="34" fill="url(#arc-glow-grad)" opacity="0.65" />
+        {/* Inner reactor core */}
+        <polygon
+          points="188,205 232,205 239,219 221,252 199,252 181,219"
+          fill={config.arcReactorColor}
+          filter="url(#soft-glow)"
+        />
+        <polygon
+          points="196,212 224,212 229,220 217,242 203,242 191,220"
+          fill="#FFFFFF"
+          opacity="0.88"
+        />
+
+        {/* Helmet dome */}
+        <path
+          d="M168 62 C168 34 188 22 210 22 C232 22 252 34 252 62 L256 106 C256 130 236 146 210 146 C184 146 164 130 164 106 Z"
+          fill="url(#armor-primary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M168 62 C168 34 188 22 210 22 C232 22 252 34 252 62 L256 106 C256 130 236 146 210 146 C184 146 164 130 164 106 Z"
+          fill="url(#metallic-sheen)"
+        />
+
+        {/* Helmet Faceplate */}
+        <path
+          d="M179 62 L195 54 L225 54 L241 62 L244 88 L234 114 L236 132 L219 144 L201 144 L184 132 L186 114 L176 88 Z"
+          fill="url(#armor-secondary-grad)"
+          stroke="#0A0D12"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Brow plate line */}
+        <path
+          d="M180 76 L202 82 L218 82 L240 76"
+          fill="none"
+          stroke="#0A0D12"
+          strokeWidth="1.75"
+        />
+        {/* Chin slit */}
+        <path
+          d="M196 124 L224 124 L220 128 L200 128 Z"
+          fill="#121620"
+        />
+
+        {/* Helmet Visor / Eyes */}
+        <g filter="url(#soft-glow)">
+          <polygon points="184,88 205,91 203,97 183,95" fill={config.visorColor} />
+          <polygon points="236,88 215,91 217,97 237,95" fill={config.visorColor} />
+        </g>
+
+        {/* Left & Right Repulsor palm indicators */}
+        <g>
+          <circle cx="58" cy="398" r="24" fill="#10141C" stroke={config.primaryColor} strokeWidth="3" />
+          <circle cx="58" cy="398" r="20" fill="url(#repulsor-glow-grad)" opacity="0.7" />
+          <circle cx="58" cy="398" r="9.5" fill={config.repulsorColor} filter="url(#soft-glow)" />
+          <circle cx="58" cy="398" r="5" fill="#FFFFFF" opacity="0.9" />
+          <text x="58" y="438" textAnchor="middle" fill="#8A94A6" fontSize="10" fontFamily="JetBrains Mono, monospace">
+            REPULSOR L
+          </text>
+        </g>
+
+        <g>
+          <circle cx="362" cy="398" r="24" fill="#10141C" stroke={config.primaryColor} strokeWidth="3" />
+          <circle cx="362" cy="398" r="20" fill="url(#repulsor-glow-grad)" opacity="0.7" />
+          <circle cx="362" cy="398" r="9.5" fill={config.repulsorColor} filter="url(#soft-glow)" />
+          <circle cx="362" cy="398" r="5" fill="#FFFFFF" opacity="0.9" />
+          <text x="362" y="438" textAnchor="middle" fill="#8A94A6" fontSize="10" fontFamily="JetBrains Mono, monospace">
+            REPULSOR R
+          </text>
+        </g>
+      </svg>
+
+      {/* Live swatch readout */}
+      <div className="mt-4 w-full grid grid-cols-5 gap-2 border-t border-[#232A38] pt-4 text-center">
+        {[
+          { label: 'Primary', hex: config.primaryColor },
+          { label: 'Trim', hex: config.secondaryColor },
+          { label: 'Arc', hex: config.arcReactorColor },
+          { label: 'Repulsor', hex: config.repulsorColor },
+          { label: 'Visor', hex: config.visorColor },
+        ].map((swatch) => (
+          <div key={swatch.label} className="flex flex-col items-center gap-1.5 min-w-0">
+            <span
+              className="block h-5 w-full rounded border border-white/10"
+              style={{ backgroundColor: swatch.hex }}
+            />
+            <span className="text-[11px] text-[#8A94A6] truncate">{swatch.label}</span>
+            <span className="font-mono text-[10px] text-[#CBD2DE] tabular-nums">
+              {swatch.hex.toUpperCase()}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
