@@ -23,58 +23,207 @@ jobs:
           fi
           echo "Found archive: $ASM_ZIP"
           unzip -o -q -j "$ASM_ZIP" "*.dll" -d /tmp/il2cpp
-          echo "Total DLLs: $(ls -1 /tmp/il2cpp/*.dll | wc -l)"
+          echo "Total DLLs: $(find /tmp/il2cpp -maxdepth 1 -name "*.dll" | wc -l)"
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
 
-      - name: Install ilspycmd (with .NET 8 safe fallback)
+      - name: Scan DLL metadata with System.Reflection.Metadata
         run: |
-          dotnet tool install --global ilspycmd --version 8.2.0.7535 || dotnet tool install --global ilspycmd || true
-          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          mkdir -p /tmp/meta
+          cat << 'CSPROJ' > /tmp/meta/meta.csproj
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net8.0</TargetFramework>
+              <ImplicitUsings>disable</ImplicitUsings>
+              <Nullable>disable</Nullable>
+            </PropertyGroup>
+          </Project>
+          CSPROJ
 
-      - name: Find exact Deco / Loadout / Suit / Color / Garage types
-        run: |
-          PATTERN="(deco|loadout|customiz|paint|swatch|palette|tint|suit|armour|armor|garage|armory|malibu|workshop|cosmetic|arc.?reactor|repulsor|visor)"
-          OUT="deco_symbols.txt"
-          USE_ILSPY=0
-          if command -v ilspycmd >/dev/null 2>&1; then
-            USE_ILSPY=1
-          fi
-          echo "Using ilspycmd=$USE_ILSPY"
+          cat << 'CSHARP' > /tmp/meta/Program.cs
+          using System;
+          using System.Collections.Generic;
+          using System.IO;
+          using System.Linq;
+          using System.Reflection.Metadata;
+          using System.Reflection.PortableExecutable;
+          using System.Text;
+          using System.Text.RegularExpressions;
 
+          class Program
           {
-            echo "=== CUSTOM GAME DLLS ==="
-            ls -1 /tmp/il2cpp/*.dll | xargs -n1 basename | grep -viE "^(System|Unity|Microsoft|Mono|mscorlib|netstandard|__Generated)" || true
+              static string GetBaseName(MetadataReader md, EntityHandle h)
+              {
+                  if (h.IsNil) return "";
+                  if (h.Kind == HandleKind.TypeDefinition)
+                      return md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)h).Name);
+                  if (h.Kind == HandleKind.TypeReference)
+                      return md.GetString(md.GetTypeReference((TypeReferenceHandle)h).Name);
+                  if (h.Kind == HandleKind.TypeSpecification)
+                      return "(generic)";
+                  return "";
+              }
 
-            echo ""
-            echo "=== EXACT DECO / LOADOUT / SUIT / GARAGE TYPES ==="
-            for f in /tmp/il2cpp/*.dll; do
-              b="$(basename "$f")"
-              if echo "$b" | grep -qiE "^(System|Unity|Microsoft|Mono|mscorlib|netstandard|__Generated)"; then
-                continue
-              fi
-              if [ "$USE_ILSPY" -eq 1 ]; then
-                matches="$(ilspycmd -l c,s,e,i "$f" 2>/dev/null | grep -iE "$PATTERN" | sort -u | head -n 300 || true)"
-              else
-                matches="$(strings "$f" 2>/dev/null | grep -iE "$PATTERN" | sort -u | head -n 300 || true)"
-              fi
-              if [ -n "$matches" ]; then
-                echo ""
-                echo "--- $b ---"
-                echo "$matches"
-              fi
-            done
-          } > "$OUT"
+              static int Main(string[] args)
+              {
+                  string dir = "/tmp/il2cpp";
+                  string outPath = "deco_symbols.txt";
+                  var skipDll = new Regex("^(System|Unity|Microsoft|Mono|mscorlib|netstandard|__Generated)", RegexOptions.IgnoreCase);
+                  var mainPattern = new Regex("(deco|loadout|customiz|paint|swatch|palette|tint|suit|armour|armor|garage|armory|malibu|workshop|cosmetic|color|colour|material|reactor|repulsor|visor|helmet|glove|gauntlet|skin|preset|ironman|mark85|mk85|tablet|vrgui)", RegexOptions.IgnoreCase);
+                  var highPriority = new Regex("(deco|loadout|customiz|paint|swatch|palette|suitcolor|suitdeco|armortint|armorcolor|garageui|suitui|colorgraph|materialpropert|vrgui)", RegexOptions.IgnoreCase);
+                  var dumpAllDll = new Regex("(MaterialPropertySystem|ColorGraph|VRGUI)", RegexOptions.IgnoreCase);
 
-          echo "=== TOP PRIORITY: DECO / LOADOUT / PAINT / CUSTOMIZ ==="
-          grep -iE "(^--- |deco|loadout|paint|palette|customiz|swatch)" "$OUT" | head -n 160 || true
+                  var dlls = Directory.GetFiles(dir, "*.dll")
+                      .OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase)
+                      .ToList();
 
-          echo ""
-          echo "=== SUIT / ARMOR / GARAGE ==="
-          grep -iE "(^--- |suit|armor|armour|garage|armory|arc.?reactor|repulsor|visor)" "$OUT" | head -n 120 || true
+                  var sb = new StringBuilder();
+                  var prioritySummary = new List<string>();
+                  var stats = new List<string>();
+
+                  sb.AppendLine("=== CUSTOM GAME DLLS ===");
+                  foreach (var dll in dlls)
+                  {
+                      string fileName = Path.GetFileName(dll);
+                      if (!skipDll.IsMatch(fileName))
+                          sb.AppendLine(fileName);
+                  }
+                  sb.AppendLine();
+                  sb.AppendLine("=== EXACT TYPES / FIELDS / METHODS ===");
+
+                  foreach (var dll in dlls)
+                  {
+                      string fileName = Path.GetFileName(dll);
+                      if (skipDll.IsMatch(fileName)) continue;
+
+                      bool dumpAll = dumpAllDll.IsMatch(fileName);
+                      int totalTypes = 0;
+                      int matchedTypes = 0;
+                      var dllLines = new List<string>();
+
+                      try
+                      {
+                          using var fs = File.OpenRead(dll);
+                          using var pe = new PEReader(fs);
+                          if (!pe.HasMetadata)
+                          {
+                              stats.Add(fileName + ": no metadata");
+                              continue;
+                          }
+                          var md = pe.GetMetadataReader();
+
+                          foreach (var th in md.TypeDefinitions)
+                          {
+                              var td = md.GetTypeDefinition(th);
+                              string ns = md.GetString(td.Namespace);
+                              string name = md.GetString(td.Name);
+                              if (string.IsNullOrEmpty(name) || name.StartsWith("<")) continue;
+                              totalTypes++;
+
+                              string fullName = string.IsNullOrEmpty(ns) ? name : ns + "." + name;
+                              if (!dumpAll && !mainPattern.IsMatch(fullName)) continue;
+                              matchedTypes++;
+
+                              string baseName = GetBaseName(md, td.BaseType);
+                              string header = string.IsNullOrEmpty(baseName)
+                                  ? "TYPE " + fullName
+                                  : "TYPE " + fullName + " : " + baseName;
+
+                              bool isHigh = highPriority.IsMatch(fullName) || dumpAll;
+                              if (isHigh && prioritySummary.Count < 180)
+                                  prioritySummary.Add("[" + fileName + "] " + header);
+
+                              dllLines.Add(header);
+
+                              // Limit detailed member dumps to keep artifact fast and readable
+                              if (matchedTypes <= 400 || isHigh)
+                              {
+                                  var props = new List<string>();
+                                  foreach (var ph in td.GetProperties())
+                                  {
+                                      var pd = md.GetPropertyDefinition(ph);
+                                      string pn = md.GetString(pd.Name);
+                                      if (!pn.StartsWith("Native") && pn != "Pointer" && pn != "ObjectClass" && props.Count < 40)
+                                          props.Add(pn);
+                                  }
+                                  if (props.Count > 0)
+                                      dllLines.Add("  props: " + string.Join(", ", props));
+
+                                  var fields = new List<string>();
+                                  foreach (var fh in td.GetFields())
+                                  {
+                                      var fd = md.GetFieldDefinition(fh);
+                                      string fn = md.GetString(fd.Name);
+                                      if (!fn.StartsWith("Native") && !fn.StartsWith("<") && fields.Count < 40)
+                                          fields.Add(fn);
+                                  }
+                                  if (fields.Count > 0)
+                                      dllLines.Add("  fields: " + string.Join(", ", fields));
+
+                                  var methods = new List<string>();
+                                  foreach (var mh in td.GetMethods())
+                                  {
+                                      var mdef = md.GetMethodDefinition(mh);
+                                      string mn = md.GetString(mdef.Name);
+                                      if (mn.StartsWith(".") || mn.StartsWith("get_") || mn.StartsWith("set_") ||
+                                          mn.StartsWith("Native") || mn == "Finalize" || mn == "ToString")
+                                          continue;
+
+                                      var parms = new List<string>();
+                                      foreach (var pah in mdef.GetParameters())
+                                      {
+                                          var pa = md.GetParameter(pah);
+                                          if (pa.SequenceNumber > 0)
+                                              parms.Add(md.GetString(pa.Name));
+                                      }
+                                      if (methods.Count < 40)
+                                          methods.Add(mn + "(" + string.Join(", ", parms) + ")");
+                                  }
+                                  if (methods.Count > 0)
+                                      dllLines.Add("  methods: " + string.Join("; ", methods));
+                              }
+                          }
+                      }
+                      catch (Exception ex)
+                      {
+                          stats.Add(fileName + ": ERROR " + ex.Message);
+                          continue;
+                      }
+
+                      if (matchedTypes > 0)
+                      {
+                          stats.Add(fileName + ": " + matchedTypes + " / " + totalTypes + " types matched");
+                          sb.AppendLine();
+                          sb.AppendLine("--- " + fileName + " (" + matchedTypes + " matched / " + totalTypes + " total) ---");
+                          foreach (var l in dllLines) sb.AppendLine(l);
+                      }
+                      else
+                      {
+                          stats.Add(fileName + ": 0 / " + totalTypes);
+                      }
+                  }
+
+                  File.WriteAllText(outPath, sb.ToString());
+
+                  Console.WriteLine("=== DLL SCAN STATS ===");
+                  foreach (var s in stats.Where(x => !x.Contains(": 0 /")))
+                      Console.WriteLine(s);
+                  Console.WriteLine();
+                  Console.WriteLine("=== HIGH-PRIORITY MATCHES ===");
+                  foreach (var p in prioritySummary)
+                      Console.WriteLine(p);
+                  Console.WriteLine();
+                  Console.WriteLine("Wrote " + outPath + " (" + new FileInfo(outPath).Length + " bytes)");
+                  return 0;
+              }
+          }
+          CSHARP
+
+          dotnet run --project /tmp/meta/meta.csproj -c Release
 
       - name: Upload full deco_symbols.txt report
         uses: actions/upload-artifact@v4
