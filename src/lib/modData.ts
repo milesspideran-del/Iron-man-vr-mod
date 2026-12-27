@@ -224,7 +224,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.2", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.3", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -348,10 +348,13 @@ namespace IronManColorMod
                 _console?.DisableForScene();
             }
 
+            if (IsTitleScene(_activeSceneName))
+                return;
+
             if (now < _nextScanTime)
                 return;
 
-            _nextScanTime = now + Math.Max(1.0f, _config.ScanIntervalSeconds);
+            _nextScanTime = now + Math.Max(1.5f, _config.ScanIntervalSeconds);
 
             if (_config.HotReloadConfig)
             {
@@ -365,9 +368,16 @@ namespace IronManColorMod
         {
             if (string.IsNullOrWhiteSpace(sceneName)) return true;
             return sceneName.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("transition", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("loading", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("splash", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("preload", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("init", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsTitleScene(string sceneName)
+        {
+            return sceneName.IndexOf("title", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void ForceApplyAndLog(string reason)

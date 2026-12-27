@@ -6,7 +6,7 @@ using System.Text.Json;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.2", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.3", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -25,7 +25,7 @@ namespace IronManColorMod
         public bool ShowConsoleInGarage { get; set; } = true;
         public bool ConsoleOnlyInGarage { get; set; } = true;
         public float GazeClickSeconds { get; set; } = 0.55f;
-        public string[] GarageSceneKeywords { get; set; } = new[] { "garage", "armory", "malibu", "workshop", "hangar", "suit", "menu", "hub" };
+        public string[] GarageSceneKeywords { get; set; } = new[] { "garage", "armory", "malibu", "workshop", "hangar", "suit", "hub" };
         public bool DumpMaterialsOnBoot { get; set; } = true;
         public bool HotReloadConfig { get; set; } = true;
         public float ScanIntervalSeconds { get; set; } = 3.0f;
@@ -33,7 +33,7 @@ namespace IronManColorMod
         public string[] SecondaryKeywords { get; set; } = new[] { "gold", "trim", "secondary", "accent", "frame" };
         public string[] GlowKeywords { get; set; } = new[] { "arc", "reactor", "repulsor", "thruster", "glow", "emissive" };
         public string[] VisorKeywords { get; set; } = new[] { "visor", "eye", "optic" };
-        public string[] ExcludeKeywords { get; set; } = new[] { "hud", "ui", "sky", "terrain", "shadow", "particle", "glass", "armorforge_garageconsole" };
+        public string[] ExcludeKeywords { get; set; } = new[] { "hud", "ui", "sky", "terrain", "shadow", "particle", "glass", "loading", "transition", "armorforge_garageconsole" };
     }
 
     // Standard MelonMod lifecycle only — avoids custom Il2Cpp MonoBehaviour registration
@@ -69,7 +69,8 @@ namespace IronManColorMod
         private bool _loggedFirstUpdate;
         private int _lastAppliedCount;
         private string _activeSceneName = string.Empty;
-        private bool _isBootstrapScene = true;
+        private bool _isNonPlayableScene = true;
+        private readonly HashSet<string> _dumpedScenes = new(StringComparer.OrdinalIgnoreCase);
 
         public ModConfig Config => _config;
 
@@ -77,24 +78,24 @@ namespace IronManColorMod
         {
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.2 preset '{_config.PresetName}' (cached VR console + Vulkan-safe materials).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.3 preset '{_config.PresetName}' (skips loading/transition scenes + leak-free console).");
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             _activeSceneName = sceneName ?? string.Empty;
-            _isBootstrapScene = IsStartupScene(_activeSceneName);
+            _isNonPlayableScene = IsNonPlayableScene(_activeSceneName);
             _hasDumpedThisScene = false;
             _loggedFirstUpdate = false;
-            // Wait 3.5s after scene load so OpenXR/Vulkan finishes initializing before touching renderers or creating UI quads
-            _sceneReadyTime = Time.unscaledTime + 3.5f;
+            _lastAppliedCount = -1;
+            _sceneReadyTime = Time.unscaledTime + 3.0f;
             _nextScanTime = _sceneReadyTime;
 
-            LoggerInstance.Msg($"Scene loaded: '{_activeSceneName}' ({buildIndex}) | isStartup={_isBootstrapScene}");
+            LoggerInstance.Msg($"Scene loaded: '{_activeSceneName}' ({buildIndex}) | skip={_isNonPlayableScene}");
 
             try
             {
-                _console?.OnSceneChanged(_activeSceneName, _isBootstrapScene);
+                _console?.OnSceneChanged(_activeSceneName, _isNonPlayableScene);
             }
             catch (Exception ex)
             {
@@ -104,7 +105,7 @@ namespace IronManColorMod
 
         public override void OnUpdate()
         {
-            if (_isBootstrapScene)
+            if (_isNonPlayableScene)
                 return;
 
             float now = Time.unscaledTime;
@@ -114,8 +115,8 @@ namespace IronManColorMod
             if (!_loggedFirstUpdate)
             {
                 _loggedFirstUpdate = true;
-                LoggerInstance.Msg($"[SafeBoot] Starting mod loop in scene '{_activeSceneName}'.");
-                if (_config.DumpMaterialsOnBoot && !_hasDumpedThisScene)
+                LoggerInstance.Msg($"[SafeBoot] Active in scene '{_activeSceneName}'.");
+                if (_config.DumpMaterialsOnBoot && !_hasDumpedThisScene && !_dumpedScenes.Contains(_activeSceneName))
                 {
                     DumpActiveRenderers(_activeSceneName);
                 }
@@ -131,10 +132,14 @@ namespace IronManColorMod
                 _console?.DisableForScene();
             }
 
+            // On Title Scene, let the player use the console without auto-mutating menu/transition materials
+            if (IsTitleScene(_activeSceneName))
+                return;
+
             if (now < _nextScanTime)
                 return;
 
-            _nextScanTime = now + Math.Max(1.0f, _config.ScanIntervalSeconds);
+            _nextScanTime = now + Math.Max(1.5f, _config.ScanIntervalSeconds);
 
             if (_config.HotReloadConfig)
             {
@@ -170,13 +175,20 @@ namespace IronManColorMod
             }
         }
 
-        private static bool IsStartupScene(string sceneName)
+        private static bool IsNonPlayableScene(string sceneName)
         {
             if (string.IsNullOrWhiteSpace(sceneName)) return true;
             return sceneName.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("transition", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("loading", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("splash", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("preload", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    sceneName.IndexOf("init", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsTitleScene(string sceneName)
+        {
+            return sceneName.IndexOf("title", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void EnsureAndLoadConfig()
@@ -237,9 +249,10 @@ namespace IronManColorMod
             try
             {
                 _hasDumpedThisScene = true;
+                _dumpedScenes.Add(sceneName);
                 var sb = new StringBuilder();
-                sb.AppendLine($"# Iron Man VR Suit Material Dump — Scene: {sceneName} ({DateTime.UtcNow:u})");
                 sb.AppendLine();
+                sb.AppendLine($"# === Scene: {sceneName} ({DateTime.UtcNow:u}) ===");
 
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true);
                 if (renderers == null)
@@ -283,8 +296,9 @@ namespace IronManColorMod
                     }
                 }
 
-                File.WriteAllText(DumpPath, sb.ToString());
-                LoggerInstance.Msg($"Wrote {written} matching entries (out of {seen.Count} unique) to {DumpPath}");
+                // Append instead of overwrite so Title + Garage dumps are all preserved
+                File.AppendAllText(DumpPath, sb.ToString());
+                LoggerInstance.Msg($"Appended {written} entries (from {seen.Count} unique) for '{sceneName}' to {DumpPath}");
             }
             catch (Exception ex)
             {
@@ -305,7 +319,7 @@ namespace IronManColorMod
                 int touched = 0;
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
                 if (renderers == null) return;
-                if (_lastAppliedCount == 0)
+                if (_lastAppliedCount < 0)
                     LoggerInstance.Msg($"[Diag] ApplyPalette scanning {renderers.Length} renderers in '{_activeSceneName}'.");
 
                 for (int i = 0; i < renderers.Length; i++)
@@ -314,8 +328,6 @@ namespace IronManColorMod
                     if (r == null || IsInsideConsole(r.transform)) continue;
 
                     string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
-                    // IMPORTANT: inspect sharedMaterials first — never call r.materials on non-matching
-                    // renderers, which clones materials across the whole Vulkan scene and can crash Quest VR.
                     var shared = r.sharedMaterials;
                     if (shared == null) continue;
 
@@ -355,7 +367,7 @@ namespace IronManColorMod
                 if (touched != _lastAppliedCount)
                 {
                     _lastAppliedCount = touched;
-                    LoggerInstance.Msg($"Applied '{_config.PresetName}' across {touched} active material slots.");
+                    LoggerInstance.Msg($"Applied '{_config.PresetName}' across {touched} active material slots in '{_activeSceneName}'.");
                 }
             }
             catch (Exception ex)
@@ -400,7 +412,6 @@ namespace IronManColorMod
 
         private static void ApplyEmission(Material m, Color color, float intensity)
         {
-            // Skip EnableKeyword("_EMISSION") to avoid runtime Vulkan shader variant crashes on Quest
             Color hdr = color * intensity;
             for (int i = 0; i < EmissionProps.Length; i++)
             {

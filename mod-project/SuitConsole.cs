@@ -42,6 +42,7 @@ namespace IronManColorMod
         private readonly List<ColorIndicator> _metallicBars = new();
         private readonly List<ColorIndicator> _smoothnessBars = new();
         private readonly List<ColorIndicator> _emissionBars = new();
+        private readonly List<UnityEngine.Object> _ownedAssets = new();
 
         private GameObject? _root;
         private GameObject? _panelGroup;
@@ -129,8 +130,9 @@ namespace IronManColorMod
             if (cam == null)
                 return;
 
-            if (_root == null)
+            if (_root == null || _panelGroup == null || _dockGroup == null)
             {
+                DestroyVisuals();
                 MelonLogger.Msg($"[SuitConsole] Building VR console in '{_currentSceneName}' (autoOpen={_isOpen})...");
                 BuildConsole();
                 if (_root == null)
@@ -183,6 +185,7 @@ namespace IronManColorMod
             }
 
             _root = new GameObject("ArmorForge_GarageConsole");
+            UnityEngine.Object.DontDestroyOnLoad(_root);
 
             _panelGroup = new GameObject("PanelGroup");
             _panelGroup.transform.SetParent(_root.transform, false);
@@ -547,6 +550,7 @@ namespace IronManColorMod
             var rend = go.GetComponent<Renderer>();
             int texW = Math.Max(40, text.Length * 6 + 6);
             Texture2D tex = RenderLabelTexture(text, bg, fg, texW, 11);
+            _ownedAssets.Add(tex);
             var mat = ApplyTexture(rend, tex);
 
             var btn = new ConsoleButton
@@ -571,6 +575,7 @@ namespace IronManColorMod
             var rend = go.GetComponent<Renderer>();
             if (rend == null || _unlitColorShader == null) return null;
             var mat = new Material(_unlitColorShader);
+            _ownedAssets.Add(mat);
             ApplySolidColor(mat, color);
             rend.sharedMaterial = mat;
             return mat;
@@ -581,6 +586,7 @@ namespace IronManColorMod
             var go = CreateSafeQuad(parent, name, localPos, size);
             int texW = Math.Max(40, text.Length * 6 + 6);
             Texture2D tex = RenderLabelTexture(text, bg, fg, texW, 11);
+            _ownedAssets.Add(tex);
             ApplyTexture(go.GetComponent<Renderer>(), tex);
         }
 
@@ -594,6 +600,7 @@ namespace IronManColorMod
         {
             if (r == null || _unlitTexShader == null) return null;
             var mat = new Material(_unlitTexShader);
+            _ownedAssets.Add(mat);
             mat.mainTexture = tex;
             if (mat.HasProperty("_Color")) mat.SetColor("_Color", Color.white);
             r.sharedMaterial = mat;
@@ -647,6 +654,14 @@ namespace IronManColorMod
                 try { UnityEngine.Object.Destroy(_root); } catch { }
                 _root = null;
             }
+            for (int i = 0; i < _ownedAssets.Count; i++)
+            {
+                if (_ownedAssets[i] != null)
+                {
+                    try { UnityEngine.Object.Destroy(_ownedAssets[i]); } catch { }
+                }
+            }
+            _ownedAssets.Clear();
             _panelGroup = null;
             _dockGroup = null;
             _reticle = null;
