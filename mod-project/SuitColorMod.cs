@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.4.2", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.5.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -27,6 +27,7 @@ namespace IronManColorMod
         public string ArcReactorColor { get; set; } = "#8BE7FF";
         public string RepulsorColor { get; set; } = "#A8F0FF";
         public string VisorColor { get; set; } = "#D8FAFF";
+        public string ReactorShape { get; set; } = "ORIG";
         public float Metallic { get; set; } = 0.88f;
         public float Smoothness { get; set; } = 0.72f;
         public float EmissionIntensity { get; set; } = 3.20f;
@@ -142,8 +143,14 @@ namespace IronManColorMod
         private readonly Dictionary<int, CachedMaterialState> _cachedMats = new();
         private readonly List<CachedMaterialState> _activeSuitMats = new();
         private readonly Dictionary<string, Texture2D> _swatchTextures = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, Texture2D> _reactorShapeTextures = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedShaders = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedMaterials = new(StringComparer.OrdinalIgnoreCase);
+        private Renderer? _reactorRenderer;
+        private Renderer? _chestRenderer;
+        private GameObject? _reactorOverlayGo;
+        private Material? _reactorOverlayMat;
+        private string _lastReactorTexKey = string.Empty;
         private bool _loggedShaderSummaryForScene;
         private bool _loggedPropertyBlockCheck;
         private string _lastAppliedSignature = string.Empty;
@@ -158,7 +165,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.4.2 preset '{_config.PresetName}' (90Hz zero-lag Manta/Lit/Paint).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.5.0 preset '{_config.PresetName}' core='{_config.ReactorShape}' (90Hz + Arc Reactor shapes).");
         }
 
         private void InstallHarmonyPatches()
@@ -332,6 +339,9 @@ namespace IronManColorMod
             _pendingApplyTime = -1f;
             _cachedMats.Clear();
             _activeSuitMats.Clear();
+            _reactorRenderer = null;
+            _chestRenderer = null;
+            DestroyReactorOverlay();
             _sceneReadyTime = UnityEngine.Time.unscaledTime + 2.5f;
             _nextScanTime = _sceneReadyTime;
 
@@ -414,8 +424,11 @@ namespace IronManColorMod
             }
         }
 
-        public void ForceApplyAndLog(string reason)
+        public void ForceApplyAndLog(string reason, bool forceEnable = false)
         {
+            if (forceEnable)
+                _config.CustomOverrideEnabled = true;
+
             if (_config.CustomOverrideEnabled)
             {
                 ApplyPaletteToSuits(reason, force: true, verbose: true);
@@ -427,11 +440,20 @@ namespace IronManColorMod
             LoggerInstance.Msg($"[DecosTablet] {reason}");
         }
 
+        public void ForceRescanAndApply(string reason)
+        {
+            _config.CustomOverrideEnabled = true;
+            _targetsDirty = true;
+            ApplyPaletteToSuits(reason, force: true, verbose: true);
+            LoggerInstance.Msg($"[DecosTablet] {reason} (rescanned {_activeSuitMats.Count} paint mats)");
+        }
+
         public void SetCustomOverrideEnabled(bool enabled)
         {
             _config.CustomOverrideEnabled = enabled;
             if (enabled)
             {
+                _targetsDirty = _activeSuitMats.Count == 0;
                 ApplyPaletteToSuits("OverrideEnabled", force: true, verbose: true);
             }
             else
@@ -477,6 +499,7 @@ namespace IronManColorMod
                         try { applicators[i]?.ApplyActiveDeco(); } catch { }
                     }
                 }
+                DestroyReactorOverlay();
                 _lastAppliedSignature = string.Empty;
                 _lastAppliedCount = 0;
             }
@@ -511,7 +534,7 @@ namespace IronManColorMod
 
         private string BuildConfigSignature()
         {
-            return $"{_config.PrimaryColor}|{_config.SecondaryColor}|{_config.ArcReactorColor}|{_config.RepulsorColor}|{_config.VisorColor}|{_config.Metallic:F2}|{_config.Smoothness:F2}|{_config.EmissionIntensity:F2}";
+            return $"{_config.PrimaryColor}|{_config.SecondaryColor}|{_config.ArcReactorColor}|{_config.RepulsorColor}|{_config.VisorColor}|{_config.ReactorShape}|{_config.Metallic:F2}|{_config.Smoothness:F2}|{_config.EmissionIntensity:F2}";
         }
 
         private void ApplyPaletteToSuits(string reason, bool force, bool verbose)
@@ -599,9 +622,12 @@ namespace IronManColorMod
 
                     if (st.IsReactor)
                     {
-                        if (st.HasEmissionColor) m.SetColor("_EmissionColor", arcGlow * glowMult);
-                        if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult);
-                        if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow);
+                        try { m.EnableKeyword("_EMISSION"); } catch { }
+                        Color hdrArc = arcGlow * (glowMult * 1.35f);
+                        if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrArc);
+                        if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult * 1.35f);
+                        if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow * Math.Max(1.0f, glowMult * 0.45f));
+                        if (m.HasProperty("_EmissiveColor")) m.SetColor("_EmissiveColor", hdrArc);
                     }
                     else
                     {
@@ -613,17 +639,28 @@ namespace IronManColorMod
                         if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
                         if (st.IsHelmet)
                         {
-                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", visorGlow * glowMult);
-                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", partGlowWeight);
+                            try { m.EnableKeyword("_EMISSION"); } catch { }
+                            Color hdrVisor = visorGlow * (glowMult * 1.50f);
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrVisor);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.15f));
+                            if (m.HasProperty("_EmissiveColor")) m.SetColor("_EmissiveColor", hdrVisor);
                         }
                         else if (st.IsHand)
                         {
-                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", repulsorGlow * glowMult);
+                            try { m.EnableKeyword("_EMISSION"); } catch { }
+                            Color hdrRep = repulsorGlow * (glowMult * 1.50f);
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrRep);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.15f));
+                            if (m.HasProperty("_EmissiveColor")) m.SetColor("_EmissiveColor", hdrRep);
+                        }
+                        else
+                        {
                             if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", partGlowWeight);
                         }
                     }
                 }
 
+                UpdateReactorOverlay(arcGlow, glowMult);
                 _lastAppliedSignature = sig;
                 _lastAppliedCount = _activeSuitMats.Count;
 
@@ -662,12 +699,26 @@ namespace IronManColorMod
             }
 
             _activeSuitMats.Clear();
+            _reactorRenderer = null;
+            _chestRenderer = null;
             var seen = new HashSet<int>();
 
             foreach (var kv in targets.Renderers)
             {
                 var r = kv.Value;
                 if (r == null || IsInsideConsole(r.transform)) continue;
+                string gName = r.gameObject != null ? r.gameObject.name : string.Empty;
+                if (_reactorRenderer == null &&
+                    gName.IndexOf("IM_ArcReactor", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    gName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    _reactorRenderer = r;
+                }
+                else if (_chestRenderer == null &&
+                         gName.IndexOf("IM_Chest_Geo", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    _chestRenderer = r;
+                }
                 Material[]? shared = null;
                 try { shared = r.sharedMaterials; } catch { }
                 if (shared == null) continue;
@@ -786,6 +837,297 @@ namespace IronManColorMod
             tex.Apply();
             _swatchTextures[key] = tex;
             return tex;
+        }
+
+        private void DestroyReactorOverlay()
+        {
+            if (_reactorOverlayGo != null)
+            {
+                try { UnityEngine.Object.Destroy(_reactorOverlayGo); } catch { }
+                _reactorOverlayGo = null;
+            }
+            if (_reactorOverlayMat != null)
+            {
+                try { UnityEngine.Object.Destroy(_reactorOverlayMat); } catch { }
+                _reactorOverlayMat = null;
+            }
+            _lastReactorTexKey = string.Empty;
+        }
+
+        private void UpdateReactorOverlay(Color arcGlow, float glowMult)
+        {
+            string shape = string.IsNullOrWhiteSpace(_config.ReactorShape) ? "ORIG" : _config.ReactorShape.Trim().ToUpperInvariant();
+            if (!_config.CustomOverrideEnabled || shape == "ORIG" || shape == "OFF" || _reactorRenderer == null)
+            {
+                if (_reactorOverlayGo != null && _reactorOverlayGo.activeSelf)
+                    _reactorOverlayGo.SetActive(false);
+                return;
+            }
+
+            try
+            {
+                if (_reactorOverlayGo == null)
+                {
+                    Shader? sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Unlit/Transparent");
+                    if (sh == null)
+                        return;
+
+                    _reactorOverlayGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    _reactorOverlayGo.name = "ArmorForge_ArcCoreOverlay";
+                    var col = _reactorOverlayGo.GetComponent("MeshCollider");
+                    if (col != null) UnityEngine.Object.Destroy(col);
+                    UnityEngine.Object.DontDestroyOnLoad(_reactorOverlayGo);
+
+                    _reactorOverlayMat = new Material(sh);
+                    _reactorOverlayMat.renderQueue = 3005;
+                    var ovRend = _reactorOverlayGo.GetComponent<Renderer>();
+                    if (ovRend != null)
+                    {
+                        ovRend.sortingOrder = 2;
+                        ovRend.sharedMaterial = _reactorOverlayMat;
+                    }
+                }
+
+                if (!_reactorOverlayGo.activeSelf)
+                    _reactorOverlayGo.SetActive(true);
+
+                string texKey = $"{shape}|{_config.ArcReactorColor}|{glowMult:F1}";
+                if (_lastReactorTexKey != texKey && _reactorOverlayMat != null)
+                {
+                    _lastReactorTexKey = texKey;
+                    var tex = GetOrCreateReactorTexture(shape, arcGlow, glowMult);
+                    _reactorOverlayMat.mainTexture = tex;
+                    if (_reactorOverlayMat.HasProperty("_Color"))
+                        _reactorOverlayMat.SetColor("_Color", Color.white);
+                }
+
+                // Compute exact front chest center and outward normal from IM_ArcReactor vs IM_Chest_Geo
+                Bounds rb = _reactorRenderer.bounds;
+                Vector3 center = rb.center;
+                Vector3 outDir = Vector3.zero;
+                if (_chestRenderer != null)
+                {
+                    outDir = center - _chestRenderer.bounds.center;
+                    outDir.y *= 0.25f;
+                }
+                if (outDir.sqrMagnitude < 0.0001f)
+                {
+                    outDir = _reactorRenderer.transform.forward;
+                }
+                outDir.Normalize();
+
+                float depthPad = Mathf.Clamp(Mathf.Min(rb.extents.x, rb.extents.z) * 0.55f + 0.008f, 0.009f, 0.025f);
+                float baseSize = Mathf.Max(rb.size.x, rb.size.y);
+                if (baseSize < 0.04f) baseSize = 0.11f;
+                float size = Mathf.Clamp(shape == "PENT" ? baseSize * 1.24f : baseSize * 1.08f, 0.085f, 0.21f);
+
+                Transform tf = _reactorOverlayGo.transform;
+                tf.position = center + outDir * depthPad;
+                // Unity Quad front face points along -forward, so look along -outDir
+                tf.rotation = Quaternion.LookRotation(-outDir, Vector3.up);
+                tf.localScale = new Vector3(size, size, 1f);
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"ArcCore overlay error: {ex.Message}");
+            }
+        }
+
+        private Texture2D GetOrCreateReactorTexture(string shape, Color arcGlow, float glowMult)
+        {
+            string key = $"{shape}|{_config.ArcReactorColor}|{glowMult:F1}";
+            if (_reactorShapeTextures.TryGetValue(key, out var existing) && existing != null)
+                return existing;
+
+            const int N = 128;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+            tex.name = $"ArmorForge_Arc_{shape}";
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            Color frameCol = new Color(0.06f, 0.08f, 0.11f, 1f);
+            Color rimCol = new Color(0.18f, 0.22f, 0.28f, 1f);
+            float boost = Mathf.Clamp((glowMult - 1.0f) / 6.0f, 0f, 1f);
+            Color coreColor = Color.Lerp(arcGlow, Color.white, 0.25f + boost * 0.45f);
+            Color glowEdge = Color.Lerp(arcGlow, Color.white, boost * 0.15f);
+
+            for (int py = 0; py < N; py++)
+            {
+                // Flip y so +y is UP in Unity UV
+                float y = ((py + 0.5f) / N) * 2f - 1f;
+                for (int px = 0; px < N; px++)
+                {
+                    float x = ((px + 0.5f) / N) * 2f - 1f;
+                    float r = Mathf.Sqrt(x * x + y * y);
+                    float ang = Mathf.Atan2(y, x);
+                    Color outCol = new Color(0f, 0f, 0f, 0f);
+
+                    if (shape == "RING")
+                    {
+                        if (r <= 0.98f)
+                        {
+                            outCol = r > 0.89f ? frameCol : rimCol;
+                            if (r >= 0.56f && r <= 0.85f)
+                            {
+                                float seg = Mathf.Repeat((ang + Mathf.PI) / (2f * Mathf.PI) * 10f, 1f);
+                                bool isSpoke = seg < 0.18f || seg > 0.82f;
+                                if (isSpoke)
+                                    outCol = frameCol;
+                                else
+                                {
+                                    float mid = 1f - Mathf.Abs((r - 0.705f) / 0.145f);
+                                    outCol = Color.Lerp(glowEdge, coreColor, mid * 0.7f);
+                                }
+                            }
+                            else if (r >= 0.36f && r < 0.56f)
+                            {
+                                float tick = Mathf.Repeat((ang + Mathf.PI) / (2f * Mathf.PI) * 20f, 1f);
+                                outCol = (r > 0.44f && r < 0.50f && tick > 0.35f && tick < 0.65f) ? rimCol : frameCol;
+                            }
+                            else if (r >= 0.25f && r < 0.36f)
+                            {
+                                outCol = glowEdge;
+                            }
+                            else if (r < 0.25f)
+                            {
+                                outCol = Color.Lerp(coreColor, Color.white, Mathf.Clamp01(1f - r / 0.25f) * 0.65f);
+                            }
+                        }
+                    }
+                    else if (shape == "TRI")
+                    {
+                        if (r <= 0.98f)
+                        {
+                            outCol = frameCol;
+                            float triOuter = SignedDistInvTriangle(x, y + 0.04f, 0.78f);
+                            float triMid = SignedDistInvTriangle(x, y + 0.04f, 0.62f);
+                            float triCore = SignedDistInvTriangle(x, y + 0.04f, 0.43f);
+
+                            if (r >= 0.83f && r <= 0.89f)
+                            {
+                                float spoke = Mathf.Abs(Mathf.Sin((ang + Mathf.PI * 0.5f) * 1.5f));
+                                outCol = spoke < 0.16f ? frameCol : glowEdge;
+                            }
+                            else if (r >= 0.66f && r < 0.83f && triOuter > 0.06f)
+                            {
+                                float rib = Mathf.Abs(Mathf.Cos((ang + Mathf.PI * 0.5f) * 3f));
+                                outCol = rib > 0.92f ? rimCol : frameCol;
+                            }
+
+                            if (triOuter <= 0f) outCol = frameCol;
+                            if (triOuter <= -0.04f && triMid >= 0.02f) outCol = glowEdge;
+                            if (triCore <= 0f)
+                            {
+                                float k = Mathf.Clamp01(-triCore / 0.24f);
+                                outCol = Color.Lerp(glowEdge, coreColor, 0.35f + k * 0.65f);
+                            }
+                            else if (triMid <= 0f && triMid >= -0.06f)
+                            {
+                                outCol = rimCol;
+                            }
+                        }
+                    }
+                    else if (shape == "SHLD")
+                    {
+                        if (r <= 0.98f)
+                        {
+                            outCol = frameCol;
+                            float t1 = SignedDistInvTriangle(x, y + 0.06f, 0.88f);
+                            float t2 = SignedDistInvTriangle(x, y + 0.06f, 0.72f);
+                            float t3 = SignedDistInvTriangle(x, y + 0.06f, 0.55f);
+                            float t4 = SignedDistInvTriangle(x, y + 0.06f, 0.36f);
+
+                            if (r >= 0.86f && r <= 0.91f) outCol = glowEdge;
+                            if (t1 <= 0f) outCol = frameCol;
+                            if (t1 <= -0.04f && t2 >= 0f) outCol = glowEdge;
+                            if (t2 <= -0.03f && t3 >= 0f)
+                            {
+                                float spoke = Mathf.Abs(Mathf.Sin((ang + Mathf.PI * 0.5f) * 3f));
+                                outCol = spoke < 0.22f ? frameCol : Color.Lerp(glowEdge, arcGlow, 0.35f);
+                            }
+                            if (t3 <= 0f && t4 >= 0f) outCol = frameCol;
+                            if (t4 <= 0f)
+                            {
+                                float k = Mathf.Clamp01(-t4 / 0.22f);
+                                outCol = Color.Lerp(glowEdge, coreColor, 0.30f + k * 0.70f);
+                            }
+                        }
+                    }
+                    else // PENT (MK85 angular chamfered shield housing)
+                    {
+                        float shield = SignedDistMk85Shield(x, y);
+                        if (shield <= 0f)
+                        {
+                            outCol = frameCol;
+                            float tOuter = SignedDistInvTriangle(x, y + 0.06f, 0.64f);
+                            float tCore = SignedDistInvTriangle(x, y + 0.06f, 0.42f);
+
+                            if (shield <= -0.06f && shield >= -0.14f)
+                            {
+                                // Segmented armored glowing rim around the 5-sided MK85 housing
+                                float seg = Mathf.Abs(x) < 0.08f && y > 0.2f ? 0f : 1f;
+                                if (seg > 0.5f && !(Mathf.Abs(y - 0.15f) < 0.06f && Mathf.Abs(x) > 0.50f))
+                                    outCol = glowEdge;
+                            }
+                            else if (shield < -0.16f && shield >= -0.25f)
+                            {
+                                outCol = rimCol;
+                            }
+
+                            if (tOuter <= 0f && tCore >= 0.05f)
+                            {
+                                // Upper glowing border + side bevel bars
+                                if (y > 0.14f || Mathf.Abs(tOuter) < 0.06f)
+                                    outCol = glowEdge;
+                                else
+                                    outCol = frameCol;
+                            }
+                            if (tCore <= 0f)
+                            {
+                                float k = Mathf.Clamp01(-tCore / 0.22f);
+                                outCol = Color.Lerp(glowEdge, coreColor, 0.35f + k * 0.65f);
+                            }
+                        }
+                    }
+
+                    // Soft anti-aliased edge fade on circle / shield
+                    tex.SetPixel(px, py, outCol);
+                }
+            }
+
+            tex.Apply();
+            _reactorShapeTextures[key] = tex;
+            return tex;
+        }
+
+        // Exact SDF for an inverted (point-down) equilateral triangle centered near origin
+        private static float SignedDistInvTriangle(float x, float y, float r)
+        {
+            const float k = 1.7320508f; // sqrt(3)
+            float px = Mathf.Abs(x) - r;
+            float py = -y + r / k;
+            if (px + k * py > 0f)
+            {
+                float nx = (px - k * py) * 0.5f;
+                float ny = (-k * px - py) * 0.5f;
+                px = nx;
+                py = ny;
+            }
+            px -= Mathf.Clamp(px, -2f * r, 0f);
+            float dist = Mathf.Sqrt(px * px + py * py);
+            return -Mathf.Sign(py) * dist;
+        }
+
+        // Exact symmetric chamfered diamond-shield SDF matching the MK85 / Infinity War housing
+        private static float SignedDistMk85Shield(float x, float y)
+        {
+            float ax = Mathf.Abs(x);
+            float top = y - 0.78f;
+            float bot = -y - 0.88f;
+            float upperSide = (ax * 0.86f + y * 0.50f) - 0.90f;
+            float lowerSide = (ax * 0.86f - y * 0.50f) - 0.76f;
+            float outerSide = ax - 0.94f;
+            return Mathf.Max(Mathf.Max(top, bot), Mathf.Max(Mathf.Max(upperSide, lowerSide), outerSide));
         }
 
         private static string? FindFirstTextureProp(Material m, string[] candidates)
@@ -1087,7 +1429,7 @@ namespace IronManColorMod
                 if (added > 0)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(DumpPath)!);
-                    File.AppendAllText(DumpPath, $"\n# === v1.4.2 Scene '{_activeSceneName}' | {countsLabel} ({DateTime.UtcNow:u}) ===\n" + sb);
+                    File.AppendAllText(DumpPath, $"\n# === v1.5.0 Scene '{_activeSceneName}' | {countsLabel} ({DateTime.UtcNow:u}) ===\n" + sb);
                 }
 
                 if (forceLogSummary && (!_loggedShaderSummaryForScene || added > 0))

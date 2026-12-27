@@ -43,6 +43,7 @@ namespace IronManColorMod
         private readonly List<ConsoleButton> _buttons = new();
         private readonly Dictionary<ColorChannel, ColorIndicator> _channelDots = new();
         private readonly Dictionary<ColorChannel, ColorIndicator> _channelBorders = new();
+        private readonly Dictionary<string, ColorIndicator> _coreBorders = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<ColorIndicator> _metallicBars = new();
         private readonly List<ColorIndicator> _smoothnessBars = new();
         private readonly List<ColorIndicator> _emissionBars = new();
@@ -65,8 +66,14 @@ namespace IronManColorMod
         private bool _disabledForScene;
         private bool _inGarageScene;
         private string _hoveredId = string.Empty;
+        private string _lastClickedId = string.Empty;
         private float _hoverTime;
         private float _clickCooldownUntil;
+        private float _sameBtnCooldownUntil;
+        private float _flashUntil;
+        private ColorIndicator? _saveTrim;
+        private ColorIndicator? _dumpTrim;
+        private ColorIndicator? _testTrim;
         private string _currentSceneName = string.Empty;
         private bool _dockedInitially;
         private Transform? _attachedTablet;
@@ -205,9 +212,12 @@ namespace IronManColorMod
                 }
             }
 
-            if (_attachedTablet != null && _panelGroup != null)
+            if (_attachedTablet != null)
             {
-                PositionAboveDecosTablet(cam, _attachedTablet);
+                if (_isOpen && _panelGroup != null)
+                    PositionAboveDecosTablet(cam, _attachedTablet, _panelGroup.transform, 0.29f, 0.72f);
+                else if (!_isOpen && _dockGroup != null)
+                    PositionAboveDecosTablet(cam, _attachedTablet, _dockGroup.transform, 0.08f, 1.0f);
             }
             else if (_dockGroup != null && !_isOpen && _mod.Config.ShowConsoleInGarage)
             {
@@ -230,16 +240,16 @@ namespace IronManColorMod
         private void SyncVisibility()
         {
             bool showPanel = _isOpen && (_attachedTablet != null || _mod.Config.ShowConsoleInGarage);
-            bool showDock = !_isOpen && _attachedTablet == null && _mod.Config.ShowConsoleInGarage;
+            bool showDock = !_isOpen && (_attachedTablet != null || _mod.Config.ShowConsoleInGarage);
             if (_panelGroup != null && _panelGroup.activeSelf != showPanel)
                 _panelGroup.SetActive(showPanel);
             if (_dockGroup != null && _dockGroup.activeSelf != showDock)
                 _dockGroup.SetActive(showDock);
         }
 
-        private void PositionAboveDecosTablet(Camera cam, Transform tablet)
+        private void PositionAboveDecosTablet(Camera cam, Transform tablet, Transform targetTf, float extraY, float scale)
         {
-            if (_panelGroup == null || tablet == null) return;
+            if (targetTf == null || tablet == null) return;
             Vector3 tabletPos = tablet.position;
 
             // Compute combined renderer bounds ONCE per tablet (eliminates GetComponentsInChildren 90x/sec!)
@@ -286,25 +296,26 @@ namespace IronManColorMod
                 _lastTabletPos = tabletPos;
             }
 
-            Vector3 panelPos = tabletPos + _cachedTabletOffset + Vector3.up * (_cachedTabletHalfH + 0.29f);
+            Vector3 panelPos = tabletPos + _cachedTabletOffset + Vector3.up * (_cachedTabletHalfH + extraY);
             Vector3 look = panelPos - cam.transform.position;
             if (look.sqrMagnitude < 0.001f) look = cam.transform.forward;
 
-            Transform pt = _panelGroup.transform;
             if (_snapTabletNext)
             {
-                pt.position = panelPos;
-                pt.rotation = Quaternion.LookRotation(look, Vector3.up);
-                pt.localScale = Vector3.one * 0.72f;
+                targetTf.position = panelPos;
+                targetTf.rotation = Quaternion.LookRotation(look, Vector3.up);
+                targetTf.localScale = Vector3.one * scale;
                 _snapTabletNext = false;
             }
             else
             {
-                if ((pt.position - panelPos).sqrMagnitude > 0.000004f)
-                    pt.position = Vector3.Lerp(pt.position, panelPos, 0.25f);
+                if ((targetTf.position - panelPos).sqrMagnitude > 0.000004f)
+                    targetTf.position = Vector3.Lerp(targetTf.position, panelPos, 0.25f);
                 Quaternion targetRot = Quaternion.LookRotation(look, Vector3.up);
-                if (Quaternion.Angle(pt.rotation, targetRot) > 0.15f)
-                    pt.rotation = targetRot;
+                if (Quaternion.Angle(targetTf.rotation, targetRot) > 0.15f)
+                    targetTf.rotation = targetRot;
+                if (Mathf.Abs(targetTf.localScale.x - scale) > 0.005f)
+                    targetTf.localScale = Vector3.one * scale;
             }
         }
 
@@ -332,6 +343,7 @@ namespace IronManColorMod
             _buttons.Clear();
             _channelDots.Clear();
             _channelBorders.Clear();
+            _coreBorders.Clear();
             _metallicBars.Clear();
             _smoothnessBars.Clear();
             _emissionBars.Clear();
@@ -354,13 +366,14 @@ namespace IronManColorMod
             AddLabeledButton(_panelGroup.transform, "btn_hide", new Vector3(0.340f, 0.316f, 0.004f), new Vector2(0.11f, 0.042f), "HIDE", Hex("#3D1418", 1f), Hex("#FCA5A5", 1f), () =>
             {
                 _isOpen = false;
+                _snapTabletNext = true;
             }, layer: 4);
 
             // Vertical divider between Suit Parts (left) and Colour Selection (right)
             CreateQuad(_panelGroup.transform, "CenterDivider", new Vector3(-0.025f, 0.032f, 0.018f), new Vector2(0.006f, 0.478f), Hex("#2B3844", 1f), 2);
 
             // LEFT COLUMN: Suit Parts / Channels
-            CreateLabel(_panelGroup.transform, "LblParts", new Vector3(-0.225f, 0.244f, 0.004f), new Vector2(0.24f, 0.024f), "SUIT PARTS", Hex("#E8B955", 1f), Hex("#090F17", 1f), 4);
+            CreateLabel(_panelGroup.transform, "LblParts", new Vector3(-0.225f, 0.249f, 0.004f), new Vector2(0.24f, 0.022f), "SUIT PARTS", Hex("#E8B955", 1f), Hex("#090F17", 1f), 4);
             (ColorChannel Ch, string Label)[] channels =
             {
                 (ColorChannel.Primary, "ARMOR"),
@@ -372,32 +385,52 @@ namespace IronManColorMod
             for (int i = 0; i < channels.Length; i++)
             {
                 var item = channels[i];
-                float y = 0.200f - i * 0.052f;
-                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(-0.225f, y, 0.012f), new Vector2(0.332f, 0.046f), Hex("#263340", 1f), 3);
+                float y = 0.212f - i * 0.042f;
+                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(-0.225f, y, 0.012f), new Vector2(0.332f, 0.040f), Hex("#1B2733", 1f), 3);
                 _channelBorders[item.Ch] = new ColorIndicator { Mat = borderMat };
 
-                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(-0.348f, y, 0f), new Vector2(0.072f, 0.036f), Hex("#4B5563", 1f), () =>
+                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(-0.348f, y, 0f), new Vector2(0.072f, 0.032f), Hex("#4B5563", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
                 }, 5);
                 _channelDots[item.Ch] = new ColorIndicator { Mat = swatchBtn.CachedMat };
 
-                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(-0.186f, y, 0.004f), new Vector2(0.242f, 0.038f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
+                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(-0.186f, y, 0.004f), new Vector2(0.242f, 0.034f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
                 }, layer: 4);
             }
 
+            // LEFT COLUMN: Arc Reactor Core Shape Selector (OFF, RING, TRI, SHLD, PENT)
+            CreateLabel(_panelGroup.transform, "LblCore", new Vector3(-0.225f, 0.000f, 0.004f), new Vector2(0.24f, 0.020f), "ARC CORE", Hex("#8BE7FF", 1f), Hex("#090F17", 1f), 4);
+            string[] coreShapes = { "ORIG", "RING", "TRI", "SHLD", "PENT" };
+            string[] coreLabels = { "OFF", "RING", "TRI", "SHLD", "PENT" };
+            for (int i = 0; i < coreShapes.Length; i++)
+            {
+                string shapeKey = coreShapes[i];
+                string shapeLbl = coreLabels[i];
+                float x = -0.357f + i * 0.066f;
+                float y = -0.036f;
+                var cBdrMat = CreateQuad(_panelGroup.transform, $"core_bdr_{shapeKey}", new Vector3(x, y, 0.012f), new Vector2(0.065f, 0.040f), Hex("#1B2733", 1f), 3);
+                _coreBorders[shapeKey] = new ColorIndicator { Mat = cBdrMat };
+                AddLabeledButton(_panelGroup.transform, $"core_{shapeKey}", new Vector3(x, y, 0.004f), new Vector2(0.059f, 0.032f), shapeLbl, Hex("#101A24", 1f), Hex("#DCEBFF", 1f), () =>
+                {
+                    _mod.Config.ReactorShape = shapeKey;
+                    _mod.ForceApplyAndLog($"ArcCore -> {shapeKey}", forceEnable: true);
+                    TriggerFlash(Hex("#8BE7FF", 1f), 0.35f);
+                }, layer: 4);
+            }
+
             // LEFT COLUMN: Classic 2x3 Presets
-            CreateLabel(_panelGroup.transform, "LblPresets", new Vector3(-0.225f, -0.058f, 0.004f), new Vector2(0.20f, 0.022f), "PRESETS", Hex("#9FB0C2", 1f), Hex("#090F17", 1f), 4);
+            CreateLabel(_panelGroup.transform, "LblPresets", new Vector3(-0.225f, -0.079f, 0.004f), new Vector2(0.20f, 0.020f), "PRESETS", Hex("#9FB0C2", 1f), Hex("#090F17", 1f), 4);
             for (int i = 0; i < Presets.Length; i++)
             {
                 var p = Presets[i];
                 int col = i % 3;
                 int row = i / 3;
                 float x = -0.337f + col * 0.112f;
-                float y = -0.096f - row * 0.056f;
-                AddLabeledButton(_panelGroup.transform, $"pre_{p.Label}", new Vector3(x, y, 0.004f), new Vector2(0.102f, 0.038f), p.Label, Hex(p.Primary, 1f), Hex("#FFFFFF", 1f), () =>
+                float y = -0.115f - row * 0.053f;
+                AddLabeledButton(_panelGroup.transform, $"pre_{p.Label}", new Vector3(x, y, 0.004f), new Vector2(0.102f, 0.036f), p.Label, Hex(p.Primary, 1f), Hex("#FFFFFF", 1f), () =>
                 {
                     var cfg = _mod.Config;
                     cfg.PresetName = p.Label;
@@ -409,9 +442,10 @@ namespace IronManColorMod
                     cfg.Metallic = p.Metallic;
                     cfg.Smoothness = p.Smoothness;
                     cfg.EmissionIntensity = p.Emission;
-                    _mod.ForceApplyAndLog($"Preset -> {p.Label}");
+                    _mod.ForceApplyAndLog($"Preset -> {p.Label}", forceEnable: true);
+                    TriggerFlash(Hex("#FFD166", 1f), 0.35f);
                 }, layer: 4);
-                CreateQuad(_panelGroup.transform, $"pre_trim_{i}", new Vector3(x, y - 0.022f, 0f), new Vector2(0.100f, 0.007f), Hex(p.Secondary, 1f), 5);
+                CreateQuad(_panelGroup.transform, $"pre_trim_{i}", new Vector3(x, y - 0.021f, 0f), new Vector2(0.100f, 0.006f), Hex(p.Secondary, 1f), 5);
             }
 
             // RIGHT COLUMN: 6x8 Colour Selection Swatch Matrix (48 colours)
@@ -451,41 +485,52 @@ namespace IronManColorMod
             BuildSteppedRow("METAL", -0.236f, _metallicBars, 5, (step) =>
             {
                 _mod.Config.Metallic = step / 4f;
-                _mod.ForceApplyAndLog($"Metallic -> {_mod.Config.Metallic:F2}");
+                _mod.ForceApplyAndLog($"Metallic -> {_mod.Config.Metallic:F2}", forceEnable: true);
             });
             BuildSteppedRow("GLOSS", -0.272f, _smoothnessBars, 5, (step) =>
             {
                 _mod.Config.Smoothness = step / 4f;
-                _mod.ForceApplyAndLog($"Smoothness -> {_mod.Config.Smoothness:F2}");
+                _mod.ForceApplyAndLog($"Smoothness -> {_mod.Config.Smoothness:F2}", forceEnable: true);
             });
             BuildSteppedRow("GLOW", -0.308f, _emissionBars, 5, (step) =>
             {
-                _mod.Config.EmissionIntensity = 1.0f + step * 1.25f;
-                _mod.ForceApplyAndLog($"Glow -> {_mod.Config.EmissionIntensity:F1}x");
+                _mod.Config.EmissionIntensity = 1.0f + step * 1.50f;
+                _mod.ForceApplyAndLog($"Glow -> {_mod.Config.EmissionIntensity:F1}x", forceEnable: true);
             });
 
-            // Footer right buttons: SAVE, DUMP, and prominent brushed-gold TEST ARMOUR
+            // Footer right buttons: SAVE, DUMP, and prominent brushed-gold TEST ARMOUR (with bright flash trims!)
+            var saveTrimMat = CreateQuad(_panelGroup.transform, "SaveBtnTrim", new Vector3(0.135f, -0.246f, 0.012f), new Vector2(0.160f, 0.050f), Hex("#2B4736", 1f), 3);
+            _saveTrim = new ColorIndicator { Mat = saveTrimMat };
             AddLabeledButton(_panelGroup.transform, "btn_save", new Vector3(0.135f, -0.246f, 0.004f), new Vector2(0.15f, 0.042f), "SAVE", Hex("#1C2F23", 1f), Hex("#86EFAC", 1f), () =>
             {
                 _mod.SaveConfig();
+                TriggerFlash(Hex("#22C55E", 1f), 0.70f, isSave: true);
             }, layer: 4);
+            var dumpTrimMat = CreateQuad(_panelGroup.transform, "DumpBtnTrim", new Vector3(0.310f, -0.246f, 0.012f), new Vector2(0.160f, 0.050f), Hex("#2A3B4F", 1f), 3);
+            _dumpTrim = new ColorIndicator { Mat = dumpTrimMat };
             AddLabeledButton(_panelGroup.transform, "btn_dump", new Vector3(0.310f, -0.246f, 0.004f), new Vector2(0.15f, 0.042f), "DUMP", Hex("#1C2532", 1f), Hex("#CBD5E1", 1f), () =>
             {
                 _mod.DumpCurrentSceneMaterials();
+                TriggerFlash(Hex("#38BDF8", 1f), 0.70f, isDump: true);
             }, layer: 4);
-            CreateQuad(_panelGroup.transform, "TestBtnTrim", new Vector3(0.2225f, -0.306f, 0.012f), new Vector2(0.335f, 0.056f), Hex("#E8D39E", 1f), 3);
+            var testTrimMat = CreateQuad(_panelGroup.transform, "TestBtnTrim", new Vector3(0.2225f, -0.306f, 0.012f), new Vector2(0.335f, 0.056f), Hex("#E8D39E", 1f), 3);
+            _testTrim = new ColorIndicator { Mat = testTrimMat };
             AddLabeledButton(_panelGroup.transform, "btn_test_armour", new Vector3(0.2225f, -0.306f, 0f), new Vector2(0.325f, 0.046f), "TEST ARMOUR", Hex("#C6983E", 1f), Hex("#0B0E14", 1f), () =>
             {
-                _mod.Config.CustomOverrideEnabled = true;
-                _mod.ForceApplyAndLog("TEST ARMOUR applied");
+                _mod.ForceRescanAndApply("TEST ARMOUR applied");
+                TriggerFlash(Hex("#FFFFFF", 1f), 0.65f, isTest: true);
             }, layer: 5);
 
-            // Optional floating dock button (only visible if showConsoleInGarage is explicitly true)
-            AddLabeledButton(_dockGroup.transform, "btn_open_dock", Vector3.zero, new Vector2(0.15f, 0.048f), "COLORS", Hex("#121620", 1f), Hex("#E5A93B", 1f), () =>
+            // Reopen bar (shown above CUSTOM DECOS after pressing HIDE, or floating dock if ShowConsoleInGarage is true)
+            AddLabeledButton(_dockGroup.transform, "btn_open_dock", Vector3.zero, new Vector2(0.22f, 0.052f), "DESIGN CENTER", Hex("#1A232D", 1f), Hex("#E8B955", 1f), () =>
             {
                 _isOpen = true;
-                var c = GetActiveCamera();
-                if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
+                _snapTabletNext = true;
+                if (_attachedTablet == null)
+                {
+                    var c = GetActiveCamera();
+                    if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
+                }
             }, parentOverride: _dockGroup, layer: 5);
 
             _reticleMat = CreateQuad(_root.transform, "Reticle", Vector3.zero, new Vector2(0.011f, 0.011f), Hex("#E8B955", 1f), out _reticle, 10);
@@ -504,7 +549,7 @@ namespace IronManColorMod
             {
                 int idx = i;
                 float x = -0.245f + i * 0.058f;
-                var btn = AddColorButton(_panelGroup.transform, $"step_{label}_{i}", new Vector3(x, y, 0.004f), new Vector2(0.050f, 0.022f), Hex("#25313E", 1f), () => onStep(idx), 4);
+                var btn = AddColorButton(_panelGroup.transform, $"step_{label}_{i}", new Vector3(x, y, 0.004f), new Vector2(0.052f, 0.028f), Hex("#25313E", 1f), () => onStep(idx), 4);
                 store.Add(new ColorIndicator { Mat = btn.CachedMat });
             }
         }
@@ -530,7 +575,15 @@ namespace IronManColorMod
                     cfg.VisorColor = hex;
                     break;
             }
-            _mod.ForceApplyAndLog($"{_selectedChannel} -> {hex}");
+            _mod.ForceApplyAndLog($"{_selectedChannel} -> {hex}", forceEnable: true);
+        }
+
+        private void TriggerFlash(Color color, float duration, bool isSave = false, bool isDump = false, bool isTest = false)
+        {
+            _flashUntil = Time.unscaledTime + duration;
+            if (isSave && _saveTrim != null) UpdateIndicator(_saveTrim, color);
+            else if (isDump && _dumpTrim != null) UpdateIndicator(_dumpTrim, color);
+            else if (_testTrim != null) UpdateIndicator(_testTrim, color);
         }
 
         private string GetSelectedChannelHex()
@@ -548,14 +601,29 @@ namespace IronManColorMod
 
         private void RefreshIndicators()
         {
+            if (_flashUntil > 0f && Time.unscaledTime >= _flashUntil)
+            {
+                _flashUntil = 0f;
+                if (_saveTrim != null) UpdateIndicator(_saveTrim, Hex("#2B4736", 1f));
+                if (_dumpTrim != null) UpdateIndicator(_dumpTrim, Hex("#2A3B4F", 1f));
+                if (_testTrim != null) UpdateIndicator(_testTrim, Hex("#E8D39E", 1f));
+            }
+
             var cfg = _mod.Config;
-            string sig = $"{_selectedChannel}|{cfg.CustomOverrideEnabled}|{cfg.PrimaryColor}|{cfg.SecondaryColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
+            string activeCore = string.IsNullOrWhiteSpace(cfg.ReactorShape) ? "ORIG" : cfg.ReactorShape.Trim().ToUpperInvariant();
+            string sig = $"{_selectedChannel}|{activeCore}|{cfg.CustomOverrideEnabled}|{cfg.PrimaryColor}|{cfg.SecondaryColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
             if (sig == _lastIndicatorSig)
                 return;
             _lastIndicatorSig = sig;
 
-            Color activeBorder = Hex("#E8B955", 1f);
-            Color idleBorder = Hex("#263340", 1f);
+            Color activeBorder = Hex("#FFD166", 1f);
+            Color idleBorder = Hex("#1B2733", 1f);
+            Color activeCoreBorder = Hex("#8BE7FF", 1f);
+
+            foreach (var kv in _coreBorders)
+            {
+                UpdateIndicator(kv.Value, string.Equals(kv.Key, activeCore, StringComparison.OrdinalIgnoreCase) ? activeCoreBorder : idleBorder);
+            }
 
             foreach (var kv in _channelDots)
             {
@@ -579,11 +647,11 @@ namespace IronManColorMod
                 UpdateIndicator(_activeColorPreview, Hex(GetSelectedChannelHex(), 1f));
 
             if (_overrideToggleDot != null)
-                UpdateIndicator(_overrideToggleDot, cfg.CustomOverrideEnabled ? Hex("#22C55E", 1f) : Hex("#64748B", 1f));
+                UpdateIndicator(_overrideToggleDot, cfg.CustomOverrideEnabled ? Hex("#22C55E", 1f) : Hex("#EF4444", 1f));
 
             UpdateStepBar(_metallicBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Metallic) * 4f));
             UpdateStepBar(_smoothnessBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Smoothness) * 4f));
-            int glowStep = Mathf.Clamp(Mathf.RoundToInt((cfg.EmissionIntensity - 1.0f) / 1.25f), 0, 4);
+            int glowStep = Mathf.Clamp(Mathf.RoundToInt((cfg.EmissionIntensity - 1.0f) / 1.50f), 0, 4);
             UpdateStepBar(_emissionBars, glowStep);
         }
 
@@ -614,7 +682,7 @@ namespace IronManColorMod
             Vector3 hitPoint = Vector3.zero;
 
             bool checkPanel = _isOpen && _panelGroup != null;
-            bool checkDock = !_isOpen && _dockGroup != null && _mod.Config.ShowConsoleInGarage;
+            bool checkDock = !_isOpen && _dockGroup != null && (_attachedTablet != null || _mod.Config.ShowConsoleInGarage);
 
             // Fast early-out: check single panel plane before testing all ~78 buttons!
             if (checkPanel)
@@ -706,16 +774,21 @@ namespace IronManColorMod
                     ApplySolidColor(_reticleMat, Color.white);
                 }
 
-                if (_hoverTime >= dwellNeeded && Time.unscaledTime >= _clickCooldownUntil)
+                float now = Time.unscaledTime;
+                bool cooldownOk = now >= _clickCooldownUntil && (hitBtn.Id != _lastClickedId || now >= _sameBtnCooldownUntil);
+                if (_hoverTime >= dwellNeeded && cooldownOk)
                 {
                     _hoverTime = 0f;
-                    _clickCooldownUntil = Time.unscaledTime + 0.90f;
+                    _lastClickedId = hitBtn.Id;
+                    _clickCooldownUntil = now + 0.22f;
+                    _sameBtnCooldownUntil = now + 1.10f;
                     hitBtn.OnClick?.Invoke();
                 }
             }
             else
             {
                 _hoveredId = string.Empty;
+                _lastClickedId = string.Empty;
                 _hoverTime = 0f;
                 if (_reticle != null && _reticle.activeSelf) _reticle.SetActive(false);
                 if (_dwellBar != null && _dwellBar.activeSelf) _dwellBar.SetActive(false);
@@ -738,7 +811,7 @@ namespace IronManColorMod
 
             Vector3 p = rayOrigin + rayDir * d;
             Vector3 local = t.InverseTransformPoint(p);
-            if (Mathf.Abs(local.x) <= 0.52f && Mathf.Abs(local.y) <= 0.52f)
+            if (Mathf.Abs(local.x) <= 0.56f && Mathf.Abs(local.y) <= 0.58f)
             {
                 dist = d;
                 worldHit = p;
@@ -928,11 +1001,17 @@ namespace IronManColorMod
             _dwellBarMat = null;
             _overrideToggleDot = null;
             _activeColorPreview = null;
+            _saveTrim = null;
+            _dumpTrim = null;
+            _testTrim = null;
+            _flashUntil = 0f;
+            _lastClickedId = string.Empty;
             _cachedBoundsTablet = null;
             _lastIndicatorSig = string.Empty;
             _buttons.Clear();
             _channelDots.Clear();
             _channelBorders.Clear();
+            _coreBorders.Clear();
             _metallicBars.Clear();
             _smoothnessBars.Clear();
             _emissionBars.Clear();
