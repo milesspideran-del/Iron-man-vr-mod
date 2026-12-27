@@ -1,3 +1,7 @@
+import suitConsoleRaw from '../../mod-project/SuitConsole.cs?raw';
+
+export const SUIT_CONSOLE_CS = suitConsoleRaw;
+
 export interface SuitConfig {
   presetName: string;
   primaryColor: string;
@@ -8,6 +12,10 @@ export interface SuitConfig {
   metallic: number;
   smoothness: number;
   emissionIntensity: number;
+  showConsoleInGarage: boolean;
+  consoleOnlyInGarage: boolean;
+  gazeClickSeconds: number;
+  garageSceneKeywords: string[];
   dumpMaterialsOnBoot: boolean;
   hotReloadConfig: boolean;
   scanIntervalSeconds: number;
@@ -123,6 +131,10 @@ export const DEFAULT_CONFIG: SuitConfig = {
   metallic: 0.88,
   smoothness: 0.72,
   emissionIntensity: 3.2,
+  showConsoleInGarage: true,
+  consoleOnlyInGarage: true,
+  gazeClickSeconds: 0.55,
+  garageSceneKeywords: ['garage', 'armory', 'malibu', 'workshop', 'hangar', 'suit', 'menu', 'hub'],
   dumpMaterialsOnBoot: true,
   hotReloadConfig: true,
   scanIntervalSeconds: 2.5,
@@ -130,7 +142,7 @@ export const DEFAULT_CONFIG: SuitConfig = {
   secondaryKeywords: ['gold', 'trim', 'secondary', 'accent', 'frame'],
   glowKeywords: ['arc', 'reactor', 'repulsor', 'thruster', 'glow', 'emissive'],
   visorKeywords: ['visor', 'eye', 'optic'],
-  excludeKeywords: ['hud', 'ui', 'sky', 'terrain', 'shadow', 'particle', 'glass'],
+  excludeKeywords: ['hud', 'ui', 'sky', 'terrain', 'shadow', 'particle', 'glass', 'armorforge_garageconsole'],
 };
 
 export interface CheckpointEntry {
@@ -178,6 +190,10 @@ export function generateConfigJson(config: SuitConfig): string {
     metallic: Number(config.metallic.toFixed(2)),
     smoothness: Number(config.smoothness.toFixed(2)),
     emissionIntensity: Number(config.emissionIntensity.toFixed(2)),
+    showConsoleInGarage: config.showConsoleInGarage,
+    consoleOnlyInGarage: config.consoleOnlyInGarage,
+    gazeClickSeconds: Number(config.gazeClickSeconds.toFixed(2)),
+    garageSceneKeywords: config.garageSceneKeywords,
     dumpMaterialsOnBoot: config.dumpMaterialsOnBoot,
     hotReloadConfig: config.hotReloadConfig,
     scanIntervalSeconds: Number(config.scanIntervalSeconds.toFixed(1)),
@@ -208,7 +224,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.0.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -224,6 +240,10 @@ namespace IronManColorMod
         public float Metallic { get; set; } = ${config.metallic.toFixed(2)}f;
         public float Smoothness { get; set; } = ${config.smoothness.toFixed(2)}f;
         public float EmissionIntensity { get; set; } = ${config.emissionIntensity.toFixed(2)}f;
+        public bool ShowConsoleInGarage { get; set; } = ${config.showConsoleInGarage ? 'true' : 'false'};
+        public bool ConsoleOnlyInGarage { get; set; } = ${config.consoleOnlyInGarage ? 'true' : 'false'};
+        public float GazeClickSeconds { get; set; } = ${config.gazeClickSeconds.toFixed(2)}f;
+        public string[] GarageSceneKeywords { get; set; } = ${csStringArray(config.garageSceneKeywords)};
         public bool DumpMaterialsOnBoot { get; set; } = ${config.dumpMaterialsOnBoot ? 'true' : 'false'};
         public bool HotReloadConfig { get; set; } = ${config.hotReloadConfig ? 'true' : 'false'};
         public float ScanIntervalSeconds { get; set; } = ${config.scanIntervalSeconds.toFixed(1)}f;
@@ -234,8 +254,8 @@ namespace IronManColorMod
         public string[] ExcludeKeywords { get; set; } = ${csStringArray(config.excludeKeywords)};
     }
 
-    // Standard MelonMod lifecycle only — avoids custom Il2Cpp MonoBehaviour injection
-    // and avoids RegisterTypeOptions.LogSuccess (fixes the harmless warning in LemonLoader 0.6.5 net8).
+    // Standard MelonMod lifecycle only — avoids custom Il2Cpp MonoBehaviour registration
+    // and avoids RegisterTypeOptions.LogSuccess (LemonLoader 0.6.5 Open-Beta net8).
     public sealed class SuitColorMod : MelonMod
     {
         private static readonly string UserDataDir =
@@ -257,29 +277,38 @@ namespace IronManColorMod
         };
 
         private ModConfig _config = new();
+        private SuitConsole? _console;
         private DateTime _lastConfigWriteUtc = DateTime.MinValue;
         private float _nextScanTime;
         private bool _hasDumpedThisSession;
         private int _lastAppliedCount;
+        private string _activeSceneName = string.Empty;
+
+        public ModConfig Config => _config;
 
         public override void OnInitializeMelon()
         {
             EnsureAndLoadConfig();
-            LoggerInstance.Msg($"Loaded IronManColorMod preset '{_config.PresetName}' (LemonLoader 0.6.5 net8).");
+            _console = new SuitConsole(this);
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.0 preset '{_config.PresetName}' with VR Garage Console.");
         }
 
-        public override void OnSceneWasInitialized(int buildIndex, string sceneName)
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            LoggerInstance.Msg($"Scene initialized: {sceneName} ({buildIndex})");
+            _activeSceneName = sceneName ?? string.Empty;
+            LoggerInstance.Msg($"Scene loaded: {_activeSceneName} ({buildIndex})");
             _nextScanTime = Time.unscaledTime + 1.0f;
+            _console?.OnSceneChanged(_activeSceneName);
             if (_config.DumpMaterialsOnBoot && !_hasDumpedThisSession)
             {
-                DumpActiveRenderers(sceneName);
+                DumpActiveRenderers(_activeSceneName);
             }
         }
 
         public override void OnUpdate()
         {
+            _console?.Update();
+
             if (Time.unscaledTime < _nextScanTime)
                 return;
 
@@ -291,6 +320,32 @@ namespace IronManColorMod
             }
 
             ApplyPaletteToScene();
+        }
+
+        public void ForceApplyAndLog(string reason)
+        {
+            ApplyPaletteToScene();
+            LoggerInstance.Msg($"[GarageConsole] {reason}");
+        }
+
+        public void DumpCurrentSceneMaterials()
+        {
+            DumpActiveRenderers(_activeSceneName);
+        }
+
+        public void SaveConfig()
+        {
+            try
+            {
+                Directory.CreateDirectory(UserDataDir);
+                File.WriteAllText(ConfigPath, JsonSerializer.Serialize(_config, JsonOpts));
+                _lastConfigWriteUtc = File.GetLastWriteTimeUtc(ConfigPath);
+                LoggerInstance.Msg($"Saved preset '{_config.PresetName}' to {ConfigPath}.");
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"Could not save config at {ConfigPath}: {ex.Message}");
+            }
         }
 
         private void EnsureAndLoadConfig()
@@ -357,9 +412,10 @@ namespace IronManColorMod
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                foreach (var r in renderers)
+                for (int i = 0; i < renderers.Length; i++)
                 {
-                    if (r == null) continue;
+                    var r = renderers[i];
+                    if (r == null || IsInsideConsole(r.transform)) continue;
                     string objName = r.gameObject != null ? r.gameObject.name : "(unknown)";
                     var mats = r.sharedMaterials;
                     if (mats == null) continue;
@@ -406,9 +462,10 @@ namespace IronManColorMod
 
             int touched = 0;
             var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
-            foreach (var r in renderers)
+            for (int i = 0; i < renderers.Length; i++)
             {
-                if (r == null) continue;
+                var r = renderers[i];
+                if (r == null || IsInsideConsole(r.transform)) continue;
                 string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
                 var mats = r.materials;
                 if (mats == null) continue;
@@ -450,6 +507,17 @@ namespace IronManColorMod
                 _lastAppliedCount = touched;
                 LoggerInstance.Msg($"Applied '{_config.PresetName}' across {touched} active material slots.");
             }
+        }
+
+        private static bool IsInsideConsole(Transform? t)
+        {
+            while (t != null)
+            {
+                if (t.name == "ArmorForge_GarageConsole")
+                    return true;
+                t = t.parent;
+            }
+            return false;
         }
 
         private static void ApplyArmor(Material m, Color color, float metallic, float smoothness)

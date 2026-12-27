@@ -11,6 +11,7 @@ import {
   DEFAULT_CONFIG,
   INSPECT_SCRIPT_SH,
   MOD_README,
+  SUIT_CONSOLE_CS,
   SUIT_PRESETS,
   WORKFLOW_YAML,
   generateConfigJson,
@@ -121,6 +122,7 @@ export default function App() {
   async function handleDownloadZip() {
     const zip = new JSZip();
     zip.file('mod-project/SuitColorMod.cs', generateSuitColorModCs(config));
+    zip.file('mod-project/SuitConsole.cs', SUIT_CONSOLE_CS);
     zip.file('mod-project/IronManColorMod.csproj', CSPROJ_TEMPLATE);
     zip.file('mod-project/IronManColorMod.json', generateConfigJson(config));
     zip.file('mod-project/README.md', MOD_README);
@@ -362,26 +364,86 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Runtime Toggles */}
-                <div className="border-t border-[#1D2432] pt-5 flex flex-wrap items-center justify-between gap-4">
-                  <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={config.dumpMaterialsOnBoot}
-                      onChange={(e) => updateField('dumpMaterialsOnBoot', e.target.checked)}
-                      className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
-                    />
-                    Dump real material names to SuitDump.txt on launch
-                  </label>
-                  <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={config.hotReloadConfig}
-                      onChange={(e) => updateField('hotReloadConfig', e.target.checked)}
-                      className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
-                    />
-                    Auto hot-reload IronManColorMod.json
-                  </label>
+                {/* VR Garage Console + Runtime Toggles */}
+                <div className="border-t border-[#1D2432] pt-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.showConsoleInGarage}
+                        onChange={(e) => updateField('showConsoleInGarage', e.target.checked)}
+                        className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
+                      />
+                      In-game VR Garage Console (floating panel)
+                    </label>
+                    <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.consoleOnlyInGarage}
+                        onChange={(e) => updateField('consoleOnlyInGarage', e.target.checked)}
+                        className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
+                      />
+                      Auto-open in Garage only (dock button elsewhere)
+                    </label>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.dumpMaterialsOnBoot}
+                        onChange={(e) => updateField('dumpMaterialsOnBoot', e.target.checked)}
+                        className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
+                      />
+                      Dump material names to SuitDump.txt
+                    </label>
+                    <label className="inline-flex items-center gap-2.5 text-xs text-[#CBD2DE] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.hotReloadConfig}
+                        onChange={(e) => updateField('hotReloadConfig', e.target.checked)}
+                        className="h-4 w-4 rounded border-[#2D3648] accent-[#E5A93B]"
+                      />
+                      Auto hot-reload IronManColorMod.json
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <label htmlFor="slider-dwell" className="text-[#CBD2DE] font-medium">Gaze-click hold time</label>
+                        <span className="font-mono text-[#E5A93B] tabular-nums">{config.gazeClickSeconds.toFixed(2)}s</span>
+                      </div>
+                      <input
+                        id="slider-dwell"
+                        type="range"
+                        min="0.25"
+                        max="1.5"
+                        step="0.05"
+                        value={config.gazeClickSeconds}
+                        onChange={(e) => updateField('gazeClickSeconds', Number(e.target.value))}
+                        className="studio-slider w-full"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="kw-garage" className="block text-xs font-medium text-[#CBD2DE] mb-1.5">
+                        Garage scene keywords
+                      </label>
+                      <input
+                        id="kw-garage"
+                        type="text"
+                        value={config.garageSceneKeywords.join(', ')}
+                        onChange={(e) =>
+                          updateField(
+                            'garageSceneKeywords',
+                            e.target.value
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean)
+                          )
+                        }
+                        className="w-full rounded-lg border border-[#232A38] bg-[#0B0E14] px-3 py-1.5 font-mono text-[11px] text-[#E6E9EF] focus:border-[#E5A93B] focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

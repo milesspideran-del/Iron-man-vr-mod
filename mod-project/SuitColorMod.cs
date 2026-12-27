@@ -5,9 +5,8 @@ using System.Text;
 using System.Text.Json;
 using MelonLoader;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.0.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -23,6 +22,10 @@ namespace IronManColorMod
         public float Metallic { get; set; } = 0.88f;
         public float Smoothness { get; set; } = 0.72f;
         public float EmissionIntensity { get; set; } = 3.20f;
+        public bool ShowConsoleInGarage { get; set; } = true;
+        public bool ConsoleOnlyInGarage { get; set; } = true;
+        public float GazeClickSeconds { get; set; } = 0.55f;
+        public string[] GarageSceneKeywords { get; set; } = new[] { "garage", "armory", "malibu", "workshop", "hangar", "suit", "menu", "hub" };
         public bool DumpMaterialsOnBoot { get; set; } = true;
         public bool HotReloadConfig { get; set; } = true;
         public float ScanIntervalSeconds { get; set; } = 2.5f;
@@ -30,11 +33,11 @@ namespace IronManColorMod
         public string[] SecondaryKeywords { get; set; } = new[] { "gold", "trim", "secondary", "accent", "frame" };
         public string[] GlowKeywords { get; set; } = new[] { "arc", "reactor", "repulsor", "thruster", "glow", "emissive" };
         public string[] VisorKeywords { get; set; } = new[] { "visor", "eye", "optic" };
-        public string[] ExcludeKeywords { get; set; } = new[] { "hud", "ui", "sky", "terrain", "shadow", "particle", "glass" };
+        public string[] ExcludeKeywords { get; set; } = new[] { "hud", "ui", "sky", "terrain", "shadow", "particle", "glass", "armorforge_garageconsole" };
     }
 
-    // Uses standard MelonMod hooks only — avoids RegisterTypeOptions.LogSuccess
-    // so it stays clean on LemonLoader 0.6.5 Open-Beta (net8).
+    // Uses standard MelonMod lifecycle hooks only — avoids RegisterTypeOptions.LogSuccess
+    // and custom Il2Cpp MonoBehaviour registration for LemonLoader 0.6.5 Open-Beta (net8).
     public sealed class SuitColorMod : MelonMod
     {
         private static readonly string UserDataDir =
@@ -56,29 +59,40 @@ namespace IronManColorMod
         };
 
         private ModConfig _config = new();
+        private SuitConsole? _console;
         private DateTime _lastConfigWriteUtc = DateTime.MinValue;
         private float _nextScanTime;
         private bool _hasDumpedThisSession;
         private int _lastAppliedCount;
+        private string _activeSceneName = string.Empty;
+
+        public ModConfig Config => _config;
 
         public override void OnInitializeMelon()
         {
             EnsureAndLoadConfig();
-            LoggerInstance.Msg($"Loaded IronManColorMod preset '{_config.PresetName}' (LemonLoader 0.6.5 net8).");
+            _console = new SuitConsole(this);
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.0 preset '{_config.PresetName}' with VR Garage Console.");
         }
 
-        public override void OnSceneWasInitialized(int buildIndex, string sceneName)
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            LoggerInstance.Msg($"Scene initialized: {sceneName} ({buildIndex})");
+            _activeSceneName = sceneName ?? string.Empty;
+            LoggerInstance.Msg($"Scene loaded: {_activeSceneName} ({buildIndex})");
             _nextScanTime = Time.unscaledTime + 1.0f;
+            _console?.OnSceneChanged(_activeSceneName);
+
             if (_config.DumpMaterialsOnBoot && !_hasDumpedThisSession)
             {
-                DumpActiveRenderers(sceneName);
+                DumpActiveRenderers(_activeSceneName);
             }
         }
 
         public override void OnUpdate()
         {
+            // Drive the VR Garage console every frame so gaze dwell and docking stay responsive at 72 FPS
+            _console?.Update();
+
             if (Time.unscaledTime < _nextScanTime)
                 return;
 
@@ -90,6 +104,32 @@ namespace IronManColorMod
             }
 
             ApplyPaletteToScene();
+        }
+
+        public void ForceApplyAndLog(string reason)
+        {
+            ApplyPaletteToScene();
+            LoggerInstance.Msg($"[GarageConsole] {reason}");
+        }
+
+        public void DumpCurrentSceneMaterials()
+        {
+            DumpActiveRenderers(_activeSceneName);
+        }
+
+        public void SaveConfig()
+        {
+            try
+            {
+                Directory.CreateDirectory(UserDataDir);
+                File.WriteAllText(ConfigPath, JsonSerializer.Serialize(_config, JsonOpts));
+                _lastConfigWriteUtc = File.GetLastWriteTimeUtc(ConfigPath);
+                LoggerInstance.Msg($"Saved preset '{_config.PresetName}' to {ConfigPath}.");
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"Could not save config at {ConfigPath}: {ex.Message}");
+            }
         }
 
         private void EnsureAndLoadConfig()
@@ -156,15 +196,19 @@ namespace IronManColorMod
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                foreach (var r in renderers)
+                for (int i = 0; i < renderers.Length; i++)
                 {
+                    var r = renderers[i];
                     if (r == null) continue;
                     string objName = r.gameObject != null ? r.gameObject.name : "(unknown)";
+                    if (IsInsideConsole(r.transform)) continue;
+
                     var mats = r.sharedMaterials;
                     if (mats == null) continue;
 
-                    foreach (var m in mats)
+                    for (int j = 0; j < mats.Length; j++)
                     {
+                        var m = mats[j];
                         if (m == null) continue;
                         string shaderName = m.shader != null ? m.shader.name : "(none)";
                         string key = $"{objName} | {m.name} | {shaderName}";
@@ -205,15 +249,18 @@ namespace IronManColorMod
 
             int touched = 0;
             var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
-            foreach (var r in renderers)
+            for (int i = 0; i < renderers.Length; i++)
             {
-                if (r == null) continue;
+                var r = renderers[i];
+                if (r == null || IsInsideConsole(r.transform)) continue;
+
                 string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
                 var mats = r.materials;
                 if (mats == null) continue;
 
-                foreach (var m in mats)
+                for (int j = 0; j < mats.Length; j++)
                 {
+                    var m = mats[j];
                     if (m == null) continue;
                     string label = $"{objName} {m.name}";
                     if (ContainsAny(label, _config.ExcludeKeywords))
@@ -251,20 +298,32 @@ namespace IronManColorMod
             }
         }
 
+        private static bool IsInsideConsole(Transform? t)
+        {
+            while (t != null)
+            {
+                if (t.name == "ArmorForge_GarageConsole")
+                    return true;
+                t = t.parent;
+            }
+            return false;
+        }
+
         private static void ApplyArmor(Material m, Color color, float metallic, float smoothness)
         {
-            foreach (string prop in AlbedoProps)
+            for (int i = 0; i < AlbedoProps.Length; i++)
             {
-                if (m.HasProperty(prop))
-                    m.SetColor(prop, color);
+                if (m.HasProperty(AlbedoProps[i]))
+                    m.SetColor(AlbedoProps[i], color);
             }
-            foreach (string prop in MetallicProps)
+            for (int i = 0; i < MetallicProps.Length; i++)
             {
-                if (m.HasProperty(prop))
-                    m.SetFloat(prop, metallic);
+                if (m.HasProperty(MetallicProps[i]))
+                    m.SetFloat(MetallicProps[i], metallic);
             }
-            foreach (string prop in SmoothnessProps)
+            for (int i = 0; i < SmoothnessProps.Length; i++)
             {
+                string prop = SmoothnessProps[i];
                 if (m.HasProperty(prop))
                 {
                     float value = prop == "_Roughness" ? 1f - smoothness : smoothness;
@@ -277,15 +336,15 @@ namespace IronManColorMod
         {
             m.EnableKeyword("_EMISSION");
             Color hdr = color * intensity;
-            foreach (string prop in EmissionProps)
+            for (int i = 0; i < EmissionProps.Length; i++)
             {
-                if (m.HasProperty(prop))
-                    m.SetColor(prop, hdr);
+                if (m.HasProperty(EmissionProps[i]))
+                    m.SetColor(EmissionProps[i], hdr);
             }
-            foreach (string prop in AlbedoProps)
+            for (int i = 0; i < AlbedoProps.Length; i++)
             {
-                if (m.HasProperty(prop))
-                    m.SetColor(prop, color);
+                if (m.HasProperty(AlbedoProps[i]))
+                    m.SetColor(AlbedoProps[i], color);
             }
         }
 
@@ -293,10 +352,10 @@ namespace IronManColorMod
         {
             if (string.IsNullOrEmpty(haystack) || needles == null)
                 return false;
-            foreach (string needle in needles)
+            for (int i = 0; i < needles.Length; i++)
             {
-                if (!string.IsNullOrWhiteSpace(needle) &&
-                    haystack.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (!string.IsNullOrWhiteSpace(needles[i]) &&
+                    haystack.IndexOf(needles[i], StringComparison.OrdinalIgnoreCase) >= 0)
                     return true;
             }
             return false;
