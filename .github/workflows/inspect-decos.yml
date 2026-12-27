@@ -30,15 +30,21 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      - name: Install ilspycmd
+      - name: Install ilspycmd (with .NET 8 safe fallback)
         run: |
-          dotnet tool install --global ilspycmd
+          dotnet tool install --global ilspycmd --version 8.2.0.7535 || dotnet tool install --global ilspycmd || true
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Find exact Deco / Loadout / Suit / Color / Garage types
         run: |
           PATTERN="(deco|loadout|customiz|paint|swatch|palette|tint|suit|armour|armor|garage|armory|malibu|workshop|cosmetic|arc.?reactor|repulsor|visor)"
           OUT="deco_symbols.txt"
+          USE_ILSPY=0
+          if command -v ilspycmd >/dev/null 2>&1; then
+            USE_ILSPY=1
+          fi
+          echo "Using ilspycmd=$USE_ILSPY"
+
           {
             echo "=== CUSTOM GAME DLLS ==="
             ls -1 /tmp/il2cpp/*.dll | xargs -n1 basename | grep -viE "^(System|Unity|Microsoft|Mono|mscorlib|netstandard|__Generated)" || true
@@ -50,7 +56,11 @@ jobs:
               if echo "$b" | grep -qiE "^(System|Unity|Microsoft|Mono|mscorlib|netstandard|__Generated)"; then
                 continue
               fi
-              matches="$(ilspycmd -l c,s,e,i "$f" 2>/dev/null | grep -iE "$PATTERN" | sort -u | head -n 250 || true)"
+              if [ "$USE_ILSPY" -eq 1 ]; then
+                matches="$(ilspycmd -l c,s,e,i "$f" 2>/dev/null | grep -iE "$PATTERN" | sort -u | head -n 300 || true)"
+              else
+                matches="$(strings "$f" 2>/dev/null | grep -iE "$PATTERN" | sort -u | head -n 300 || true)"
+              fi
               if [ -n "$matches" ]; then
                 echo ""
                 echo "--- $b ---"
@@ -59,8 +69,12 @@ jobs:
             done
           } > "$OUT"
 
-          echo "=== SUMMARY (DECO / LOADOUT / SUIT / GARAGE) ==="
-          grep -iE "(^--- |deco|loadout|paint|palette|customiz|garage|armory|suit)" "$OUT" | head -n 180 || true
+          echo "=== TOP PRIORITY: DECO / LOADOUT / PAINT / CUSTOMIZ ==="
+          grep -iE "(^--- |deco|loadout|paint|palette|customiz|swatch)" "$OUT" | head -n 160 || true
+
+          echo ""
+          echo "=== SUIT / ARMOR / GARAGE ==="
+          grep -iE "(^--- |suit|armor|armour|garage|armory|arc.?reactor|repulsor|visor)" "$OUT" | head -n 120 || true
 
       - name: Upload full deco_symbols.txt report
         uses: actions/upload-artifact@v4

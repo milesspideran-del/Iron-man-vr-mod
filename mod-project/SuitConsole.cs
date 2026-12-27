@@ -109,10 +109,10 @@ namespace IronManColorMod
         public void OnSceneChanged(string sceneName, bool isStartupScene)
         {
             _currentSceneName = sceneName ?? string.Empty;
-            _disabledForScene = isStartupScene;
+            _disabledForScene = isStartupScene || !_mod.Config.ShowConsoleInGarage;
             DestroyVisuals();
 
-            if (isStartupScene)
+            if (_disabledForScene)
                 return;
 
             var cfg = _mod.Config;
@@ -123,8 +123,12 @@ namespace IronManColorMod
 
         public void Update()
         {
-            if (_disabledForScene)
+            if (_disabledForScene || !_mod.Config.ShowConsoleInGarage)
+            {
+                if (_root != null)
+                    DestroyVisuals();
                 return;
+            }
 
             var cam = GetActiveCamera();
             if (cam == null)

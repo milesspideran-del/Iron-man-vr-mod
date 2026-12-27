@@ -6,7 +6,7 @@ using System.Text.Json;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.3", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.4", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -22,18 +22,55 @@ namespace IronManColorMod
         public float Metallic { get; set; } = 0.88f;
         public float Smoothness { get; set; } = 0.72f;
         public float EmissionIntensity { get; set; } = 3.20f;
-        public bool ShowConsoleInGarage { get; set; } = true;
+        public bool ShowConsoleInGarage { get; set; } = false;
         public bool ConsoleOnlyInGarage { get; set; } = true;
         public float GazeClickSeconds { get; set; } = 0.55f;
-        public string[] GarageSceneKeywords { get; set; } = new[] { "garage", "armory", "malibu", "workshop", "hangar", "suit", "hub" };
+        public string[] GarageSceneKeywords { get; set; } = new[] { "garage", "armory", "malibu", "workshop", "hangar", "hub" };
         public bool DumpMaterialsOnBoot { get; set; } = true;
         public bool HotReloadConfig { get; set; } = true;
         public float ScanIntervalSeconds { get; set; } = 3.0f;
-        public string[] PrimaryKeywords { get; set; } = new[] { "armor", "plate", "red", "primary", "torso", "helmet", "suit" };
-        public string[] SecondaryKeywords { get; set; } = new[] { "gold", "trim", "secondary", "accent", "frame" };
-        public string[] GlowKeywords { get; set; } = new[] { "arc", "reactor", "repulsor", "thruster", "glow", "emissive" };
-        public string[] VisorKeywords { get; set; } = new[] { "visor", "eye", "optic" };
-        public string[] ExcludeKeywords { get; set; } = new[] { "hud", "ui", "sky", "terrain", "shadow", "particle", "glass", "loading", "transition", "armorforge_garageconsole" };
+        public bool RequireSuitHierarchy { get; set; } = true;
+        public string[] ExactMaterialAllowlist { get; set; } = Array.Empty<string>();
+        public string[] SuitAnchorKeywords { get; set; } = new[]
+        {
+            "ironman", "iron_man", "player_suit", "suit_body", "suit_arm", "suit_leg",
+            "suit_torso", "suit_helmet", "armor_suit", "gauntlet", "glove", "helmet",
+            "chestplate", "pauldron", "forearm", "bicep", "thigh", "shin", "boot",
+            "arcreactor", "arc_reactor", "repulsor", "thruster", "unibeam",
+            "mk85", "mk_85", "mark85", "mark_", "tony_suit", "armored", "hands_armor"
+        };
+        public string[] PrimaryKeywords { get; set; } = new[]
+        {
+            "armor_primary", "suit_primary", "ironman", "iron_man", "helmet",
+            "torso", "chestplate", "gauntlet", "glove", "pauldron", "bicep",
+            "forearm", "thigh", "shin", "boot"
+        };
+        public string[] SecondaryKeywords { get; set; } = new[]
+        {
+            "armor_secondary", "suit_secondary", "armor_gold", "suit_gold",
+            "armor_trim", "suit_trim", "faceplate"
+        };
+        public string[] GlowKeywords { get; set; } = new[]
+        {
+            "arc_reactor", "arcreactor", "repulsor", "thruster", "unibeam"
+        };
+        public string[] VisorKeywords { get; set; } = new[]
+        {
+            "visor", "helmet_eye", "eye_glow", "optic"
+        };
+        public string[] ExcludeKeywords { get; set; } = new[]
+        {
+            "hud", "ui", "sky", "terrain", "shadow", "particle", "glass",
+            "loading", "transition", "armorforge_garageconsole",
+            "malibu", "garage", "floor", "ground", "wall", "ceiling", "roof",
+            "table", "cart", "rail", "platform", "pedestal", "stage", "prop",
+            "env", "room", "lightmap", "background", "bg_", "ring", "step",
+            "stair", "wire", "cable", "deck", "bay", "window", "door", "car",
+            "screen", "tablet", "canvas", "button", "arrow", "icon", "swatch",
+            "thumbnail", "tile", "menu", "pillar", "beam", "duct", "pipe",
+            "vent", "console", "monitor", "desk", "chair", "stool", "crate",
+            "shelf", "lamp", "light", "grid", "decoui", "deco_ui"
+        };
     }
 
     // Standard MelonMod lifecycle only — avoids custom Il2Cpp MonoBehaviour registration
@@ -78,7 +115,7 @@ namespace IronManColorMod
         {
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.3 preset '{_config.PresetName}' (skips loading/transition scenes + leak-free console).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.4 preset '{_config.PresetName}' (Malibu-safe suit filter + hierarchy dump).");
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -122,17 +159,20 @@ namespace IronManColorMod
                 }
             }
 
-            try
+            if (_config.ShowConsoleInGarage)
             {
-                _console?.Update();
-            }
-            catch (Exception ex)
-            {
-                LoggerInstance.Warning($"Console update error (disabled for this scene): {ex.Message}");
-                _console?.DisableForScene();
+                try
+                {
+                    _console?.Update();
+                }
+                catch (Exception ex)
+                {
+                    LoggerInstance.Warning($"Console update error (disabled for this scene): {ex.Message}");
+                    _console?.DisableForScene();
+                }
             }
 
-            // On Title Scene, let the player use the console without auto-mutating menu/transition materials
+            // On Title Scene, avoid auto-mutating menu/transition materials
             if (IsTitleScene(_activeSceneName))
                 return;
 
@@ -244,6 +284,33 @@ namespace IronManColorMod
             }
         }
 
+        private static string BuildHierarchyPath(Transform? t, int maxDepth = 8)
+        {
+            if (t == null) return "(null)";
+            var parts = new List<string>(maxDepth);
+            Transform? cur = t;
+            int depth = 0;
+            while (cur != null && depth < maxDepth)
+            {
+                parts.Add(string.IsNullOrEmpty(cur.name) ? "(unnamed)" : cur.name);
+                cur = cur.parent;
+                depth++;
+            }
+            parts.Reverse();
+            return string.Join("/", parts);
+        }
+
+        private static bool IsExcludedShader(string shaderName)
+        {
+            if (string.IsNullOrEmpty(shaderName)) return false;
+            return shaderName.IndexOf("UI/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   shaderName.IndexOf("Sprites/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   shaderName.IndexOf("Unlit/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   shaderName.IndexOf("TextMeshPro", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   shaderName.IndexOf("Skybox", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   shaderName.IndexOf("Particle", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private void DumpActiveRenderers(string sceneName)
         {
             try
@@ -253,6 +320,7 @@ namespace IronManColorMod
                 var sb = new StringBuilder();
                 sb.AppendLine();
                 sb.AppendLine($"# === Scene: {sceneName} ({DateTime.UtcNow:u}) ===");
+                sb.AppendLine("# Format: [TAG] Parent/Child | Material | Shader");
 
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true);
                 if (renderers == null)
@@ -262,13 +330,14 @@ namespace IronManColorMod
                 }
 
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                int written = 0;
+                var priorityLines = new List<string>();
+                var otherLines = new List<string>();
 
                 for (int i = 0; i < renderers.Length; i++)
                 {
                     var r = renderers[i];
                     if (r == null || IsInsideConsole(r.transform)) continue;
-                    string objName = r.gameObject != null ? r.gameObject.name : "(unknown)";
+                    string path = BuildHierarchyPath(r.transform);
                     var mats = r.sharedMaterials;
                     if (mats == null) continue;
 
@@ -277,28 +346,53 @@ namespace IronManColorMod
                         var m = mats[j];
                         if (m == null) continue;
                         string shaderName = m.shader != null ? m.shader.name : "(none)";
-                        string key = $"{objName} | {m.name} | {shaderName}";
+                        string matName = m.name ?? "(unnamed)";
+                        string key = $"{path} | {matName} | {shaderName}";
                         if (!seen.Add(key)) continue;
 
-                        if (ContainsAny(key, _config.PrimaryKeywords) ||
-                            ContainsAny(key, _config.SecondaryKeywords) ||
-                            ContainsAny(key, _config.GlowKeywords) ||
-                            ContainsAny(key, _config.VisorKeywords) ||
-                            key.IndexOf("iron", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            key.IndexOf("pawn", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            key.IndexOf("mk", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            key.IndexOf("glove", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            key.IndexOf("gauntlet", StringComparison.OrdinalIgnoreCase) >= 0)
+                        string label = $"{path} {matName}";
+                        bool isExcluded = ContainsAny(label, _config.ExcludeKeywords) || IsExcludedShader(shaderName);
+                        bool isSuitCandidate = ContainsAny(label, _config.SuitAnchorKeywords) ||
+                                               label.IndexOf("deco", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("armor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("suit", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("iron", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("pawn", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("mk", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                               label.IndexOf("tony", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        if (isSuitCandidate && !isExcluded)
                         {
-                            sb.AppendLine(key);
-                            written++;
+                            priorityLines.Add($"[SUIT] {key}");
+                        }
+                        else if (isSuitCandidate && isExcluded)
+                        {
+                            priorityLines.Add($"[EXCLUDED] {key}");
+                        }
+                        else if (label.IndexOf("malibu", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                 label.IndexOf("floor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                 label.IndexOf("plate", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            otherLines.Add($"[ENV] {key}");
                         }
                     }
                 }
 
-                // Append instead of overwrite so Title + Garage dumps are all preserved
+                int written = 0;
+                int limit = 400;
+                for (int i = 0; i < priorityLines.Count && written < limit; i++)
+                {
+                    sb.AppendLine(priorityLines[i]);
+                    written++;
+                }
+                for (int i = 0; i < otherLines.Count && written < limit; i++)
+                {
+                    sb.AppendLine(otherLines[i]);
+                    written++;
+                }
+
                 File.AppendAllText(DumpPath, sb.ToString());
-                LoggerInstance.Msg($"Appended {written} entries (from {seen.Count} unique) for '{sceneName}' to {DumpPath}");
+                LoggerInstance.Msg($"Appended {written} hierarchy entries (from {seen.Count} unique) for '{sceneName}' to {DumpPath}");
             }
             catch (Exception ex)
             {
@@ -316,18 +410,19 @@ namespace IronManColorMod
                 Color repulsorGlow = ParseHex(_config.RepulsorColor, new Color(0.66f, 0.94f, 1f, 1f));
                 Color visorGlow = ParseHex(_config.VisorColor, new Color(0.85f, 0.98f, 1f, 1f));
 
+                bool hasAllowlist = _config.ExactMaterialAllowlist != null && _config.ExactMaterialAllowlist.Length > 0;
                 int touched = 0;
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
                 if (renderers == null) return;
                 if (_lastAppliedCount < 0)
-                    LoggerInstance.Msg($"[Diag] ApplyPalette scanning {renderers.Length} renderers in '{_activeSceneName}'.");
+                    LoggerInstance.Msg($"[Diag] ApplyPalette scanning {renderers.Length} renderers in '{_activeSceneName}' (strictSuitHierarchy={_config.RequireSuitHierarchy}).");
 
                 for (int i = 0; i < renderers.Length; i++)
                 {
                     var r = renderers[i];
                     if (r == null || IsInsideConsole(r.transform)) continue;
 
-                    string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
+                    string hierarchyPath = BuildHierarchyPath(r.transform);
                     var shared = r.sharedMaterials;
                     if (shared == null) continue;
 
@@ -335,8 +430,20 @@ namespace IronManColorMod
                     {
                         var m = shared[j];
                         if (m == null) continue;
-                        string label = $"{objName} {m.name}";
-                        if (ContainsAny(label, _config.ExcludeKeywords))
+                        string matName = m.name ?? string.Empty;
+                        string shaderName = m.shader != null ? m.shader.name : string.Empty;
+                        string label = $"{hierarchyPath} {matName}";
+
+                        // Always skip UI/env/Malibu/Garage meshes and non-PBR UI shaders
+                        if (ContainsAny(label, _config.ExcludeKeywords) || IsExcludedShader(shaderName))
+                            continue;
+
+                        // If an exact material allowlist is configured, only touch those materials
+                        if (hasAllowlist && !ContainsAny(matName, _config.ExactMaterialAllowlist))
+                            continue;
+
+                        // Safety gate: never recolor arbitrary scene props unless they sit inside a suit anchor
+                        if (!hasAllowlist && _config.RequireSuitHierarchy && !ContainsAny(label, _config.SuitAnchorKeywords))
                             continue;
 
                         if (ContainsAny(label, _config.VisorKeywords))
@@ -367,7 +474,7 @@ namespace IronManColorMod
                 if (touched != _lastAppliedCount)
                 {
                     _lastAppliedCount = touched;
-                    LoggerInstance.Msg($"Applied '{_config.PresetName}' across {touched} active material slots in '{_activeSceneName}'.");
+                    LoggerInstance.Msg($"Applied '{_config.PresetName}' across {touched} suit material slots in '{_activeSceneName}'.");
                 }
             }
             catch (Exception ex)
