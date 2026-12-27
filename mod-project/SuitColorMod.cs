@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -7,11 +8,12 @@ using System.Text.Json;
 using HarmonyLib;
 using Il2CppSalmon;
 using Il2CppSalmon.Garage.SuitStation.Views;
+using Il2CppSalmon.Garage.Views.SuitCustomization;
 using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.2.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.3.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -46,12 +48,13 @@ namespace IronManColorMod
         public string[] ExcludeKeywords { get; set; } = new[] { "reactorglass", "glass", "shadow", "ui", "hud", "malibu", "floor" };
     }
 
-    // Standard MelonMod lifecycle + targeted Harmony hooks on verified Camouflaj classes:
-    // - Il2CppSalmon.SuitDecoApplicator
-    // - Il2CppSalmon.PlayerSuitRenderers
-    // - Il2CppSalmon.Garage.SuitStation.Views.SuitDecosDisplay
-    // - Il2CppSalmon.Garage.SuitStation.Views.SuitHolotableUIScreenDecos
-    // Zero global FindObjectsOfType<Renderer>() recoloring — Malibu Garage can NEVER be tinted.
+    // v1.3.0: Strictly targets verified Camouflaj suit classes (zero global Renderer scan, Malibu Garage stays clean):
+    // - SuitDecoApplicator (ActiveMaterials, StaticRenderers, ActiveDynamicRenderers + children)
+    // - SuitDecosDisplay (DecoApplicator, _materialsMapper + children)
+    // - PlayerSuitRenderers (ArmorRenderers + children)
+    // - GarageSuitColorManager (_suitMaterial, _runtimeMaterials, _meshRenderers + children)
+    // Also supports MaterialPropertyBlock overrides, auto-discovered shader Color properties,
+    // and GarageSuitColorShaderSettings HSV groups (_hsvGroupCurrent01..03).
     public sealed class SuitColorMod : MelonMod
     {
         private static readonly string BaseDir =
@@ -63,10 +66,30 @@ namespace IronManColorMod
         private static readonly string DumpPath =
             Path.Combine(BaseDir, "MelonLoader", "SuitDump.txt");
 
-        private static readonly string[] AlbedoProps = { "_BaseColor", "_Color", "_AlbedoColor", "_TintColor", "_MainColor", "_DiffuseColor", "_Color01" };
-        private static readonly string[] EmissionProps = { "_EmissionColor", "_EmissiveColor", "_GlowColor" };
-        private static readonly string[] MetallicProps = { "_Metallic", "_Metalness" };
-        private static readonly string[] SmoothnessProps = { "_Smoothness", "_Glossiness", "_Roughness" };
+        private static readonly string[] KnownAlbedoProps =
+        {
+            "_BaseColor", "_Color", "_AlbedoColor", "_TintColor", "_MainColor",
+            "_DiffuseColor", "_Color01", "_Color1", "_PrimaryColor", "_SecondaryColor",
+            "_Tint", "_MainTint", "_BaseTint", "_AlbedoTint", "_SurfaceColor", "_PaintColor"
+        };
+
+        private static readonly string[] KnownEmissionProps =
+        {
+            "_EmissionColor", "_EmissiveColor", "_GlowColor", "_EmissiveTint", "_EmitColor"
+        };
+
+        private static readonly string[] MetallicProps = { "_Metallic", "_Metalness", "_Metal" };
+        private static readonly string[] SmoothnessProps = { "_Smoothness", "_Glossiness", "_Roughness", "_Gloss" };
+
+        private static readonly string[] HsvCurrentProps =
+        {
+            "_hsvGroupCurrent01", "_hsvGroupCurrent02", "_hsvGroupCurrent03"
+        };
+
+        private static readonly string[] ColorSkipSubstrings =
+        {
+            "shadow", "fog", "ambient", "outline", "emiss", "glow", "rim", "fresnel", "glass", "dust", "dirt", "scorch", "burn", "hit", "damage"
+        };
 
         private static readonly JsonSerializerOptions JsonOpts = new()
         {
@@ -89,6 +112,8 @@ namespace IronManColorMod
         private SuitHolotableUIScreenDecos? _activeDecosTablet;
         private readonly HashSet<string> _dumpedShaders = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedMaterials = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, List<string>> _shaderColorPropsCache = new();
+        private bool _loggedShaderSummaryForScene;
 
         public ModConfig Config => _config;
 
@@ -98,7 +123,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.2.0 preset '{_config.PresetName}' (SuitDecoApplicator + CUSTOM DECOS tablet hooks).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.3.0 preset '{_config.PresetName}' (deep SuitDecoApplicator + GarageSuitColorManager + MPB support).");
         }
 
         private void InstallHarmonyPatches()
@@ -142,6 +167,11 @@ namespace IronManColorMod
                 AccessTools.Method(typeof(PlayerSuitRenderers), "ShowArmor", Type.EmptyTypes),
                 nameof(Postfix_PlayerArmorShown),
                 "PlayerSuitRenderers.ShowArmor");
+
+            TryPatch(
+                AccessTools.Method(typeof(GarageSuitColorManager), "SwapColorSchemes", Type.EmptyTypes),
+                nameof(Postfix_GarageColorManagerUpdated),
+                "GarageSuitColorManager.SwapColorSchemes");
         }
 
         private void TryPatch(MethodInfo? target, string postfixName, string label)
@@ -177,10 +207,10 @@ namespace IronManColorMod
                 if (_instance._config.ShowOnDecosTablet)
                 {
                     _instance._console?.AttachToDecosTablet(__instance.transform);
-                    _instance.LoggerInstance.Msg("[DecosTablet] Opened — attached Armor Forge controls to CUSTOM DECOS.");
+                    _instance.LoggerInstance.Msg("[DecosTablet] Opened — attached Armour Design Center.");
                 }
                 if (_instance._config.CustomOverrideEnabled)
-                    _instance.ApplyPaletteToSuits("DecosTablet.Show");
+                    _instance.ApplyPaletteToSuits("DecosTablet.Show", verbose: true);
             }
             catch (Exception ex)
             {
@@ -216,34 +246,34 @@ namespace IronManColorMod
         private static void Postfix_DecoChangeFinished()
         {
             if (_instance == null || _suppressReapply || !_instance._config.CustomOverrideEnabled) return;
-            _instance.ApplyPaletteToSuits("EndDecoChange");
+            _instance.ApplyPaletteToSuits("EndDecoChange", verbose: true);
         }
 
         private static void Postfix_SuitDecoApplied(SuitDecoApplicator __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
-            if (_instance._config.DumpMaterialsOnBoot)
-                _instance.DumpObjectSuitMaterials(__instance.gameObject, "SuitDecoApplicator");
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToGameObject(__instance.gameObject, "SuitDecoApplicator");
+                _instance.ApplyPaletteToSuits("SuitDecoApplicator", verbose: false);
         }
 
         private static void Postfix_GarageDecoDisplayFinished(SuitDecosDisplay __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
-            if (_instance._config.DumpMaterialsOnBoot)
-                _instance.DumpObjectSuitMaterials(__instance.gameObject, "SuitDecosDisplay");
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToGameObject(__instance.gameObject, "SuitDecosDisplay");
+                _instance.ApplyPaletteToSuits("SuitDecosDisplay", verbose: true);
         }
 
         private static void Postfix_PlayerArmorShown(PlayerSuitRenderers __instance)
         {
             if (_instance == null || _suppressReapply || __instance == null) return;
-            if (_instance._config.DumpMaterialsOnBoot)
-                _instance.DumpObjectSuitMaterials(__instance.gameObject, "PlayerSuitRenderers");
             if (_instance._config.CustomOverrideEnabled)
-                _instance.ApplyPaletteToGameObject(__instance.gameObject, "PlayerSuitRenderers");
+                _instance.ApplyPaletteToSuits("PlayerSuitRenderers", verbose: false);
+        }
+
+        private static void Postfix_GarageColorManagerUpdated()
+        {
+            if (_instance == null || _suppressReapply || !_instance._config.CustomOverrideEnabled) return;
+            _instance.ApplyPaletteToSuits("GarageSuitColorManager", verbose: true);
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -251,6 +281,7 @@ namespace IronManColorMod
             _activeSceneName = sceneName ?? string.Empty;
             _isNonPlayableScene = IsNonPlayableScene(_activeSceneName);
             _loggedFirstUpdate = false;
+            _loggedShaderSummaryForScene = false;
             _lastAppliedCount = -1;
             _activeDecosTablet = null;
             _sceneReadyTime = UnityEngine.Time.unscaledTime + 2.5f;
@@ -283,7 +314,6 @@ namespace IronManColorMod
                 LoggerInstance.Msg($"[SafeBoot] Active in scene '{_activeSceneName}'.");
             }
 
-            // Auto-hide tablet panel if the native CUSTOM DECOS screen became inactive
             if (_activeDecosTablet != null &&
                 (_activeDecosTablet.gameObject == null || !_activeDecosTablet.gameObject.activeInHierarchy))
             {
@@ -320,7 +350,7 @@ namespace IronManColorMod
 
             if (_config.CustomOverrideEnabled)
             {
-                ApplyPaletteToSuits("Periodic");
+                ApplyPaletteToSuits("Periodic", verbose: !_loggedShaderSummaryForScene);
             }
         }
 
@@ -328,7 +358,7 @@ namespace IronManColorMod
         {
             if (_config.CustomOverrideEnabled)
             {
-                ApplyPaletteToSuits(reason);
+                ApplyPaletteToSuits(reason, verbose: true);
             }
             else
             {
@@ -342,7 +372,7 @@ namespace IronManColorMod
             _config.CustomOverrideEnabled = enabled;
             if (enabled)
             {
-                ApplyPaletteToSuits("OverrideEnabled");
+                ApplyPaletteToSuits("OverrideEnabled", verbose: true);
             }
             else
             {
@@ -381,7 +411,10 @@ namespace IronManColorMod
 
         public void DumpCurrentSceneMaterials()
         {
-            DumpAllSuitShaders();
+            _dumpedMaterials.Clear();
+            _dumpedShaders.Clear();
+            var targets = CollectSuitTargets(out string countsLabel);
+            WriteSuitDump(targets, forceLogSummary: true, countsLabel);
         }
 
         public void SaveConfig()
@@ -397,6 +430,595 @@ namespace IronManColorMod
             {
                 LoggerInstance.Warning($"Could not save config at {ConfigPath}: {ex.Message}");
             }
+        }
+
+        private sealed class SuitTargets
+        {
+            public readonly Dictionary<int, Renderer> Renderers = new();
+            public readonly Dictionary<int, Material> DirectMaterials = new();
+            public readonly Dictionary<int, string> Sources = new();
+        }
+
+        private SuitTargets CollectSuitTargets(out string countsLabel)
+        {
+            var targets = new SuitTargets();
+            int nApps = 0, nDisps = 0, nArmor = 0, nColorMgr = 0;
+
+            try
+            {
+                var apps = UnityEngine.Object.FindObjectsOfType<SuitDecoApplicator>(true);
+                if (apps != null)
+                {
+                    nApps = apps.Length;
+                    for (int i = 0; i < apps.Length; i++)
+                    {
+                        var app = apps[i];
+                        if (app == null) continue;
+                        AddChildrenRenderers(app.gameObject, "SuitDecoApplicator", targets);
+                        ExtractMemberTargets(app, "StaticRenderers", "SuitDecoApplicator.Static", targets);
+                        ExtractMemberTargets(app, "_staticRenderers", "SuitDecoApplicator._static", targets);
+                        ExtractMemberTargets(app, "ActiveDynamicRenderers", "SuitDecoApplicator.Dyn", targets);
+                        ExtractMemberTargets(app, "_dynamicRenderers", "SuitDecoApplicator._dyn", targets);
+                        ExtractMemberTargets(app, "ActiveMaterials", "SuitDecoApplicator.ActiveMats", targets);
+                        ExtractMemberTargets(app, "_runtimeMaterials", "SuitDecoApplicator._runtimeMats", targets);
+                    }
+                }
+            }
+            catch (Exception ex) { LoggerInstance.Warning($"Collect SuitDecoApplicator error: {ex.Message}"); }
+
+            try
+            {
+                var disps = UnityEngine.Object.FindObjectsOfType<SuitDecosDisplay>(true);
+                if (disps != null)
+                {
+                    nDisps = disps.Length;
+                    for (int i = 0; i < disps.Length; i++)
+                    {
+                        var disp = disps[i];
+                        if (disp == null) continue;
+                        AddChildrenRenderers(disp.gameObject, "SuitDecosDisplay", targets);
+                        ExtractMemberTargets(disp, "DecoApplicator", "SuitDecosDisplay.App", targets);
+                        ExtractMemberTargets(disp, "_suitDecoApplicator", "SuitDecosDisplay._app", targets);
+                        ExtractMemberTargets(disp, "_materialsMapper", "SuitDecosDisplay.Mapper", targets);
+                    }
+                }
+            }
+            catch (Exception ex) { LoggerInstance.Warning($"Collect SuitDecosDisplay error: {ex.Message}"); }
+
+            try
+            {
+                var armor = UnityEngine.Object.FindObjectsOfType<PlayerSuitRenderers>(true);
+                if (armor != null)
+                {
+                    nArmor = armor.Length;
+                    for (int i = 0; i < armor.Length; i++)
+                    {
+                        var pa = armor[i];
+                        if (pa == null) continue;
+                        AddChildrenRenderers(pa.gameObject, "PlayerSuitRenderers", targets);
+                        ExtractMemberTargets(pa, "ArmorRenderers", "PlayerSuitRenderers.Armor", targets);
+                        ExtractMemberTargets(pa, "_armorRenderers", "PlayerSuitRenderers._armor", targets);
+                    }
+                }
+            }
+            catch (Exception ex) { LoggerInstance.Warning($"Collect PlayerSuitRenderers error: {ex.Message}"); }
+
+            try
+            {
+                var mgrs = UnityEngine.Object.FindObjectsOfType<GarageSuitColorManager>(true);
+                if (mgrs != null)
+                {
+                    nColorMgr = mgrs.Length;
+                    for (int i = 0; i < mgrs.Length; i++)
+                    {
+                        var mgr = mgrs[i];
+                        if (mgr == null) continue;
+                        AddChildrenRenderers(mgr.gameObject, "GarageSuitColorManager", targets);
+                        ExtractMemberTargets(mgr, "_meshRenderers", "GarageColorMgr.Renderers", targets);
+                        ExtractMemberTargets(mgr, "_suitMaterial", "GarageColorMgr.SuitMat", targets);
+                        ExtractMemberTargets(mgr, "_runtimeMaterials", "GarageColorMgr.RuntimeMats", targets);
+                    }
+                }
+            }
+            catch (Exception ex) { LoggerInstance.Warning($"Collect GarageSuitColorManager error: {ex.Message}"); }
+
+            countsLabel = $"apps={nApps} disps={nDisps} armor={nArmor} colorMgr={nColorMgr} | renderers={targets.Renderers.Count} directMats={targets.DirectMaterials.Count}";
+            return targets;
+        }
+
+        private static void AddChildrenRenderers(GameObject? go, string source, SuitTargets targets)
+        {
+            if (go == null) return;
+            try
+            {
+                var renderers = go.GetComponentsInChildren<Renderer>(true);
+                if (renderers == null) return;
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    var r = renderers[i];
+                    if (r == null || IsInsideConsole(r.transform)) continue;
+                    int id = r.GetInstanceID();
+                    targets.Renderers[id] = r;
+                    if (!targets.Sources.ContainsKey(id))
+                        targets.Sources[id] = source;
+                }
+            }
+            catch { }
+        }
+
+        private static void ExtractMemberTargets(object? host, string memberName, string source, SuitTargets targets, int depth = 0)
+        {
+            if (host == null || depth > 2) return;
+            try
+            {
+                object? val = GetMemberValue(host, memberName);
+                if (val == null) return;
+                CollectObjectValue(val, source, targets, depth + 1);
+            }
+            catch { }
+        }
+
+        private static void CollectObjectValue(object? val, string source, SuitTargets targets, int depth)
+        {
+            if (val == null || depth > 3) return;
+
+            if (val is Material mat)
+            {
+                if (mat != null)
+                {
+                    int id = mat.GetInstanceID();
+                    targets.DirectMaterials[id] = mat;
+                    if (!targets.Sources.ContainsKey(id))
+                        targets.Sources[id] = source;
+                }
+                return;
+            }
+
+            if (val is Renderer rend)
+            {
+                if (rend != null && !IsInsideConsole(rend.transform))
+                {
+                    int id = rend.GetInstanceID();
+                    targets.Renderers[id] = rend;
+                    if (!targets.Sources.ContainsKey(id))
+                        targets.Sources[id] = source;
+                }
+                return;
+            }
+
+            if (val is Component comp && comp != null)
+            {
+                // Recurse into referenced SuitDecoApplicator
+                if (comp is SuitDecoApplicator subApp)
+                {
+                    AddChildrenRenderers(subApp.gameObject, source, targets);
+                    ExtractMemberTargets(subApp, "StaticRenderers", source + ".Static", targets, depth);
+                    ExtractMemberTargets(subApp, "ActiveMaterials", source + ".ActiveMats", targets, depth);
+                    return;
+                }
+                AddChildrenRenderers(comp.gameObject, source, targets);
+                return;
+            }
+
+            if (val is Array arr)
+            {
+                for (int i = 0; i < arr.Length; i++)
+                    CollectObjectValue(arr.GetValue(i), source, targets, depth + 1);
+                return;
+            }
+
+            if (val is IEnumerable en && val is not string)
+            {
+                foreach (var item in en)
+                    CollectObjectValue(item, source, targets, depth + 1);
+                return;
+            }
+
+            // Il2Cpp generic List / Dictionary support via Count + get_Item
+            try
+            {
+                var countProp = val.GetType().GetProperty("Count", BindingFlags.Instance | BindingFlags.Public);
+                var itemMethod = val.GetType().GetMethod("get_Item", BindingFlags.Instance | BindingFlags.Public);
+                if (countProp != null && itemMethod != null && itemMethod.GetParameters().Length == 1)
+                {
+                    var paramType = itemMethod.GetParameters()[0].ParameterType;
+                    if (paramType == typeof(int))
+                    {
+                        int count = Convert.ToInt32(countProp.GetValue(val));
+                        int max = Math.Min(count, 128);
+                        for (int i = 0; i < max; i++)
+                        {
+                            CollectObjectValue(itemMethod.Invoke(val, new object[] { i }), source, targets, depth + 1);
+                        }
+                        return;
+                    }
+                }
+            }
+            catch { }
+
+            // SuitDecoMaterialMapper or wrapper object holding _renderer / _material
+            if (depth <= 2)
+            {
+                ExtractMemberTargets(val, "_renderer", source, targets, depth);
+                ExtractMemberTargets(val, "_renderers", source, targets, depth);
+                ExtractMemberTargets(val, "_material", source, targets, depth);
+                ExtractMemberTargets(val, "_materials", source, targets, depth);
+            }
+        }
+
+        private static object? GetMemberValue(object host, string name)
+        {
+            Type t = host.GetType();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var prop = t.GetProperty(name, flags);
+            if (prop != null && prop.CanRead && prop.GetIndexParameters().Length == 0)
+            {
+                try { return prop.GetValue(host); } catch { }
+            }
+            var field = t.GetField(name, flags);
+            if (field != null)
+            {
+                try { return field.GetValue(host); } catch { }
+            }
+            return null;
+        }
+
+        private void ApplyPaletteToSuits(string reason, bool verbose)
+        {
+            try
+            {
+                var targets = CollectSuitTargets(out string countsLabel);
+
+                if (_config.DumpMaterialsOnBoot && (verbose || !_loggedShaderSummaryForScene))
+                {
+                    WriteSuitDump(targets, forceLogSummary: verbose || !_loggedShaderSummaryForScene, countsLabel);
+                }
+
+                Color primary = ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f));
+                Color secondary = ParseHex(_config.SecondaryColor, new Color(0.83f, 0.64f, 0.27f, 1f));
+                Color arcGlow = ParseHex(_config.ArcReactorColor, new Color(0.55f, 0.91f, 1f, 1f));
+                Color repulsorGlow = ParseHex(_config.RepulsorColor, new Color(0.66f, 0.94f, 1f, 1f));
+                Color visorGlow = ParseHex(_config.VisorColor, new Color(0.85f, 0.98f, 1f, 1f));
+
+                bool hasAllowlist = _config.ExactMaterialAllowlist != null && _config.ExactMaterialAllowlist.Length > 0;
+                var seenMats = new HashSet<int>();
+                var touchedProps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                int touched = 0;
+
+                // 1) Renderers + MaterialPropertyBlock handling
+                foreach (var kv in targets.Renderers)
+                {
+                    var r = kv.Value;
+                    if (r == null || IsInsideConsole(r.transform)) continue;
+                    string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
+
+                    Material[]? shared = null;
+                    try { shared = r.sharedMaterials; } catch { }
+                    if (shared == null) continue;
+
+                    for (int j = 0; j < shared.Length; j++)
+                    {
+                        var m = shared[j];
+                        if (m == null) continue;
+                        string matName = m.name ?? string.Empty;
+                        string label = $"{objName} {matName}";
+
+                        if (ContainsAny(label, _config.ExcludeKeywords))
+                            continue;
+                        if (hasAllowlist && !ContainsAny(matName, _config.ExactMaterialAllowlist))
+                            continue;
+
+                        bool isVisor = ContainsAny(label, _config.VisorKeywords);
+                        bool isGlow = !isVisor && ContainsAny(label, _config.GlowKeywords);
+                        bool isSecondary = !isVisor && !isGlow && ContainsAny(label, _config.SecondaryKeywords);
+                        bool isRepulsor = label.IndexOf("repulsor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                          label.IndexOf("thruster", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        Color chosen = isVisor ? visorGlow :
+                                       isGlow ? (isRepulsor ? repulsorGlow : arcGlow) :
+                                       isSecondary ? secondary : primary;
+
+                        int matId = m.GetInstanceID();
+                        if (seenMats.Add(matId))
+                        {
+                            if (isVisor || isGlow)
+                                ApplyEmission(m, chosen, _config.EmissionIntensity, touchedProps);
+                            else
+                                ApplyArmor(m, chosen, primary, secondary, _config.Metallic, _config.Smoothness, touchedProps);
+                            touched++;
+                        }
+
+                        // If the renderer carries a MaterialPropertyBlock, mirror the color there so it can't override us
+                        try
+                        {
+                            if (r.HasPropertyBlock())
+                            {
+                                var mpb = new MaterialPropertyBlock();
+                                r.GetPropertyBlock(mpb);
+                                foreach (var prop in KnownAlbedoProps)
+                                    if (m.HasProperty(prop)) mpb.SetColor(prop, chosen);
+                                if (isVisor || isGlow)
+                                {
+                                    Color hdr = chosen * _config.EmissionIntensity;
+                                    foreach (var prop in KnownEmissionProps)
+                                        if (m.HasProperty(prop)) mpb.SetColor(prop, hdr);
+                                }
+                                r.SetPropertyBlock(mpb);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                // 2) Direct material references (e.g. ActiveMaterials / _suitMaterial / _runtimeMaterials)
+                foreach (var kv in targets.DirectMaterials)
+                {
+                    var m = kv.Value;
+                    if (m == null || !seenMats.Add(m.GetInstanceID())) continue;
+                    string matName = m.name ?? string.Empty;
+                    if (ContainsAny(matName, _config.ExcludeKeywords))
+                        continue;
+                    if (hasAllowlist && !ContainsAny(matName, _config.ExactMaterialAllowlist))
+                        continue;
+
+                    bool isVisor = ContainsAny(matName, _config.VisorKeywords);
+                    bool isGlow = !isVisor && ContainsAny(matName, _config.GlowKeywords);
+                    bool isSecondary = !isVisor && !isGlow && ContainsAny(matName, _config.SecondaryKeywords);
+                    bool isRepulsor = matName.IndexOf("repulsor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                      matName.IndexOf("thruster", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                    if (isVisor)
+                        ApplyEmission(m, visorGlow, _config.EmissionIntensity, touchedProps);
+                    else if (isGlow)
+                        ApplyEmission(m, isRepulsor ? repulsorGlow : arcGlow, _config.EmissionIntensity, touchedProps);
+                    else
+                        ApplyArmor(m, isSecondary ? secondary : primary, primary, secondary, _config.Metallic, _config.Smoothness, touchedProps);
+                    touched++;
+                }
+
+                if (verbose || touched != _lastAppliedCount)
+                {
+                    _lastAppliedCount = touched;
+                    string propsStr = touchedProps.Count > 0 ? string.Join(",", touchedProps) : "NONE";
+                    LoggerInstance.Msg($"[SuitColor] {reason}: '{_config.PresetName}' | {countsLabel} | touchedMats={touched} | props=[{propsStr}]");
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"ApplyPaletteToSuits error: {ex.Message}");
+            }
+        }
+
+        private void WriteSuitDump(SuitTargets targets, bool forceLogSummary, string countsLabel)
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                int added = 0;
+                var summaryLines = new List<string>();
+
+                foreach (var kv in targets.Renderers)
+                {
+                    var r = kv.Value;
+                    if (r == null) continue;
+                    string src = targets.Sources.TryGetValue(kv.Key, out string? s) ? s : "Renderer";
+                    Material[]? mats = null;
+                    try { mats = r.sharedMaterials; } catch { }
+                    if (mats == null) continue;
+
+                    for (int j = 0; j < mats.Length; j++)
+                    {
+                        var m = mats[j];
+                        if (m == null) continue;
+                        AppendMaterialDump(m, src, r.gameObject?.name ?? "?", sb, summaryLines, ref added);
+                    }
+                }
+
+                foreach (var kv in targets.DirectMaterials)
+                {
+                    var m = kv.Value;
+                    if (m == null) continue;
+                    string src = targets.Sources.TryGetValue(kv.Key, out string? s) ? s : "DirectMat";
+                    AppendMaterialDump(m, src, "(direct)", sb, summaryLines, ref added);
+                }
+
+                if (added > 0)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(DumpPath)!);
+                    File.AppendAllText(DumpPath, $"\n# === Scene '{_activeSceneName}' | {countsLabel} ({DateTime.UtcNow:u}) ===\n" + sb);
+                }
+
+                if (forceLogSummary && (!_loggedShaderSummaryForScene || added > 0))
+                {
+                    _loggedShaderSummaryForScene = true;
+                    LoggerInstance.Msg($"[SuitDump] {countsLabel} -> wrote {added} new entries to {DumpPath}");
+                    int maxLog = Math.Min(summaryLines.Count, 12);
+                    for (int i = 0; i < maxLog; i++)
+                        LoggerInstance.Msg("  " + summaryLines[i]);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"WriteSuitDump error: {ex.Message}");
+            }
+        }
+
+        private void AppendMaterialDump(Material m, string src, string objName, StringBuilder sb, List<string> summaryLines, ref int added)
+        {
+            string matName = m.name ?? "(unnamed)";
+            string shaderName = m.shader != null ? m.shader.name : "(none)";
+            string matKey = $"{src}|{objName}|{matName}|{shaderName}";
+            if (_dumpedMaterials.Add(matKey))
+            {
+                string line = $"[{src}] {objName} | {matName} | {shaderName}";
+                sb.AppendLine(line);
+                if (summaryLines.Count < 16) summaryLines.Add(line);
+                added++;
+            }
+
+            if (m.shader != null && _dumpedShaders.Add(shaderName))
+            {
+                sb.AppendLine($"  SHADER PROPS ({shaderName}):");
+                try
+                {
+                    int count = m.shader.GetPropertyCount();
+                    var propNames = new List<string>();
+                    var colorNames = new List<string>();
+                    for (int p = 0; p < count; p++)
+                    {
+                        var pType = m.shader.GetPropertyType(p);
+                        string pName = m.shader.GetPropertyName(p);
+                        if (pType == ShaderPropertyType.Color ||
+                            pType == ShaderPropertyType.Float ||
+                            pType == ShaderPropertyType.Range ||
+                            pType == ShaderPropertyType.Vector)
+                        {
+                            string entry = $"{pName}:{pType}";
+                            if (pType == ShaderPropertyType.Color)
+                            {
+                                try
+                                {
+                                    Color c = m.GetColor(pName);
+                                    entry += $"=#{ColorUtility.ToHtmlStringRGBA(c)}";
+                                }
+                                catch { }
+                                colorNames.Add(entry);
+                            }
+                            propNames.Add(entry);
+                        }
+                    }
+                    sb.AppendLine("    " + string.Join(", ", propNames));
+                    summaryLines.Add($"SHADER '{shaderName}' COLORS: {string.Join(", ", colorNames)}");
+                }
+                catch (Exception ex)
+                {
+                    sb.AppendLine($"    (error enumerating shader props: {ex.Message})");
+                }
+            }
+        }
+
+        private List<string> GetAutoColorProps(Material m)
+        {
+            var result = new List<string>();
+            if (m.shader == null) return result;
+            int id = m.shader.GetInstanceID();
+            if (_shaderColorPropsCache.TryGetValue(id, out var cached))
+                return cached;
+
+            try
+            {
+                int count = m.shader.GetPropertyCount();
+                for (int p = 0; p < count; p++)
+                {
+                    if (m.shader.GetPropertyType(p) != ShaderPropertyType.Color)
+                        continue;
+                    string pName = m.shader.GetPropertyName(p);
+                    if (string.IsNullOrEmpty(pName)) continue;
+                    string low = pName.ToLowerInvariant();
+                    if (low.Contains("color") || low.Contains("tint") || low.Contains("albedo") || low.Contains("paint"))
+                    {
+                        if (!ContainsAny(low, ColorSkipSubstrings))
+                            result.Add(pName);
+                    }
+                }
+            }
+            catch { }
+
+            _shaderColorPropsCache[id] = result;
+            return result;
+        }
+
+        private void ApplyArmor(Material m, Color color, Color primary, Color secondary, float metallic, float smoothness, HashSet<string> touchedProps)
+        {
+            for (int i = 0; i < KnownAlbedoProps.Length; i++)
+            {
+                string prop = KnownAlbedoProps[i];
+                if (m.HasProperty(prop))
+                {
+                    m.SetColor(prop, color);
+                    touchedProps.Add(prop);
+                }
+            }
+
+            // Auto-apply any custom Alloy/Camouflaj shader color property discovered on this material
+            var autoProps = GetAutoColorProps(m);
+            for (int i = 0; i < autoProps.Count; i++)
+            {
+                string prop = autoProps[i];
+                if (m.HasProperty(prop))
+                {
+                    m.SetColor(prop, color);
+                    touchedProps.Add(prop);
+                }
+            }
+
+            // GarageSuitColorShaderSettings HSV groups if present
+            if (m.HasProperty(HsvCurrentProps[0]))
+            {
+                SetHsvProp(m, HsvCurrentProps[0], primary, touchedProps);
+                if (m.HasProperty(HsvCurrentProps[1])) SetHsvProp(m, HsvCurrentProps[1], secondary, touchedProps);
+                if (m.HasProperty(HsvCurrentProps[2])) SetHsvProp(m, HsvCurrentProps[2], color, touchedProps);
+            }
+
+            for (int i = 0; i < MetallicProps.Length; i++)
+            {
+                if (m.HasProperty(MetallicProps[i]))
+                    m.SetFloat(MetallicProps[i], metallic);
+            }
+            for (int i = 0; i < SmoothnessProps.Length; i++)
+            {
+                string prop = SmoothnessProps[i];
+                if (m.HasProperty(prop))
+                {
+                    float value = prop.IndexOf("rough", StringComparison.OrdinalIgnoreCase) >= 0 ? 1f - smoothness : smoothness;
+                    m.SetFloat(prop, value);
+                }
+            }
+        }
+
+        private static void SetHsvProp(Material m, string prop, Color c, HashSet<string> touchedProps)
+        {
+            try
+            {
+                Color.RGBToHSV(c, out float h, out float s, out float v);
+                m.SetVector(prop, new Vector4(h, s, v, 1f));
+                touchedProps.Add(prop);
+            }
+            catch { }
+        }
+
+        private static void ApplyEmission(Material m, Color color, float intensity, HashSet<string> touchedProps)
+        {
+            Color hdr = color * intensity;
+            for (int i = 0; i < KnownEmissionProps.Length; i++)
+            {
+                string prop = KnownEmissionProps[i];
+                if (m.HasProperty(prop))
+                {
+                    m.SetColor(prop, hdr);
+                    touchedProps.Add(prop);
+                }
+            }
+            for (int i = 0; i < KnownAlbedoProps.Length; i++)
+            {
+                string prop = KnownAlbedoProps[i];
+                if (m.HasProperty(prop))
+                {
+                    m.SetColor(prop, color);
+                    touchedProps.Add(prop);
+                }
+            }
+        }
+
+        private static bool IsInsideConsole(Transform? t)
+        {
+            while (t != null)
+            {
+                if (t.name == "ArmorForge_GarageConsole")
+                    return true;
+                t = t.parent;
+            }
+            return false;
         }
 
         private static bool IsNonPlayableScene(string sceneName)
@@ -460,7 +1082,7 @@ namespace IronManColorMod
                     _lastConfigWriteUtc = writeUtc;
                     LoggerInstance.Msg($"Hot-reloaded preset '{_config.PresetName}' from IronManColorMod.json.");
                     if (_config.CustomOverrideEnabled)
-                        ApplyPaletteToSuits("HotReload");
+                        ApplyPaletteToSuits("HotReload", verbose: true);
                     else
                         RestoreVanillaDecos();
                 }
@@ -468,310 +1090,6 @@ namespace IronManColorMod
             catch (Exception ex)
             {
                 LoggerInstance.Warning($"Hot-reload failed: {ex.Message}");
-            }
-        }
-
-        private void DumpAllSuitShaders()
-        {
-            try
-            {
-                int found = 0;
-                var applicators = UnityEngine.Object.FindObjectsOfType<SuitDecoApplicator>(true);
-                if (applicators != null)
-                {
-                    for (int i = 0; i < applicators.Length; i++)
-                    {
-                        if (applicators[i] != null)
-                        {
-                            DumpObjectSuitMaterials(applicators[i].gameObject, "SuitDecoApplicator");
-                            found++;
-                        }
-                    }
-                }
-                var displays = UnityEngine.Object.FindObjectsOfType<SuitDecosDisplay>(true);
-                if (displays != null)
-                {
-                    for (int i = 0; i < displays.Length; i++)
-                    {
-                        if (displays[i] != null)
-                        {
-                            DumpObjectSuitMaterials(displays[i].gameObject, "SuitDecosDisplay");
-                            found++;
-                        }
-                    }
-                }
-                var armor = UnityEngine.Object.FindObjectsOfType<PlayerSuitRenderers>(true);
-                if (armor != null)
-                {
-                    for (int i = 0; i < armor.Length; i++)
-                    {
-                        if (armor[i] != null)
-                        {
-                            DumpObjectSuitMaterials(armor[i].gameObject, "PlayerSuitRenderers");
-                            found++;
-                        }
-                    }
-                }
-                LoggerInstance.Msg($"Dumped suit materials from {found} suit component(s) to {DumpPath}");
-            }
-            catch (Exception ex)
-            {
-                LoggerInstance.Warning($"DumpAllSuitShaders failed: {ex.Message}");
-            }
-        }
-
-        private void DumpObjectSuitMaterials(GameObject? go, string source)
-        {
-            if (go == null) return;
-            try
-            {
-                var renderers = go.GetComponentsInChildren<Renderer>(true);
-                if (renderers == null || renderers.Length == 0) return;
-
-                var sb = new StringBuilder();
-                int added = 0;
-
-                for (int i = 0; i < renderers.Length; i++)
-                {
-                    var r = renderers[i];
-                    if (r == null || IsInsideConsole(r.transform)) continue;
-                    var mats = r.sharedMaterials;
-                    if (mats == null) continue;
-
-                    for (int j = 0; j < mats.Length; j++)
-                    {
-                        var m = mats[j];
-                        if (m == null) continue;
-                        string matName = m.name ?? "(unnamed)";
-                        string shaderName = m.shader != null ? m.shader.name : "(none)";
-                        string matKey = $"{source}|{r.gameObject?.name}|{matName}|{shaderName}";
-                        if (_dumpedMaterials.Add(matKey))
-                        {
-                            sb.AppendLine($"[{source}] {r.gameObject?.name} | {matName} | {shaderName}");
-                            added++;
-                        }
-
-                        if (m.shader != null && _dumpedShaders.Add(shaderName))
-                        {
-                            sb.AppendLine($"  SHADER PROPS ({shaderName}):");
-                            try
-                            {
-                                int count = m.shader.GetPropertyCount();
-                                var propNames = new List<string>();
-                                for (int p = 0; p < count; p++)
-                                {
-                                    var pType = m.shader.GetPropertyType(p);
-                                    if (pType == ShaderPropertyType.Color ||
-                                        pType == ShaderPropertyType.Float ||
-                                        pType == ShaderPropertyType.Range)
-                                    {
-                                        propNames.Add($"{m.shader.GetPropertyName(p)}:{pType}");
-                                    }
-                                }
-                                sb.AppendLine("    " + string.Join(", ", propNames));
-                            }
-                            catch (Exception ex)
-                            {
-                                sb.AppendLine($"    (could not enumerate shader properties: {ex.Message})");
-                            }
-                        }
-                    }
-                }
-
-                if (added > 0)
-                {
-                    File.AppendAllText(DumpPath, $"\n# === {source} in '{_activeSceneName}' ({DateTime.UtcNow:u}) ===\n" + sb);
-                }
-            }
-            catch (Exception ex)
-            {
-                LoggerInstance.Warning($"DumpObjectSuitMaterials error ({source}): {ex.Message}");
-            }
-        }
-
-        private void ApplyPaletteToSuits(string reason)
-        {
-            try
-            {
-                int totalTouched = 0;
-                var seenMats = new HashSet<int>();
-
-                var applicators = UnityEngine.Object.FindObjectsOfType<SuitDecoApplicator>(true);
-                if (applicators != null)
-                {
-                    for (int i = 0; i < applicators.Length; i++)
-                    {
-                        var app = applicators[i];
-                        if (app == null) continue;
-                        if (_config.DumpMaterialsOnBoot)
-                            DumpObjectSuitMaterials(app.gameObject, "SuitDecoApplicator");
-                        totalTouched += ApplyToSuitRenderers(app.gameObject, seenMats);
-                    }
-                }
-
-                var displays = UnityEngine.Object.FindObjectsOfType<SuitDecosDisplay>(true);
-                if (displays != null)
-                {
-                    for (int i = 0; i < displays.Length; i++)
-                    {
-                        var disp = displays[i];
-                        if (disp == null) continue;
-                        if (_config.DumpMaterialsOnBoot)
-                            DumpObjectSuitMaterials(disp.gameObject, "SuitDecosDisplay");
-                        totalTouched += ApplyToSuitRenderers(disp.gameObject, seenMats);
-                    }
-                }
-
-                var playerArmor = UnityEngine.Object.FindObjectsOfType<PlayerSuitRenderers>(true);
-                if (playerArmor != null)
-                {
-                    for (int i = 0; i < playerArmor.Length; i++)
-                    {
-                        var pa = playerArmor[i];
-                        if (pa == null) continue;
-                        if (_config.DumpMaterialsOnBoot)
-                            DumpObjectSuitMaterials(pa.gameObject, "PlayerSuitRenderers");
-                        totalTouched += ApplyToSuitRenderers(pa.gameObject, seenMats);
-                    }
-                }
-
-                if (totalTouched != _lastAppliedCount)
-                {
-                    _lastAppliedCount = totalTouched;
-                    LoggerInstance.Msg($"Applied '{_config.PresetName}' strictly to {totalTouched} suit material(s) ({reason}).");
-                }
-            }
-            catch (Exception ex)
-            {
-                LoggerInstance.Warning($"ApplyPaletteToSuits error: {ex.Message}");
-            }
-        }
-
-        private void ApplyPaletteToGameObject(GameObject? go, string source)
-        {
-            if (go == null) return;
-            var seenMats = new HashSet<int>();
-            int touched = ApplyToSuitRenderers(go, seenMats);
-            if (touched > 0)
-            {
-                LoggerInstance.Msg($"Applied '{_config.PresetName}' to {touched} {source} material(s).");
-            }
-        }
-
-        private int ApplyToSuitRenderers(GameObject root, HashSet<int> seenMats)
-        {
-            Color primary = ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f));
-            Color secondary = ParseHex(_config.SecondaryColor, new Color(0.83f, 0.64f, 0.27f, 1f));
-            Color arcGlow = ParseHex(_config.ArcReactorColor, new Color(0.55f, 0.91f, 1f, 1f));
-            Color repulsorGlow = ParseHex(_config.RepulsorColor, new Color(0.66f, 0.94f, 1f, 1f));
-            Color visorGlow = ParseHex(_config.VisorColor, new Color(0.85f, 0.98f, 1f, 1f));
-
-            bool hasAllowlist = _config.ExactMaterialAllowlist != null && _config.ExactMaterialAllowlist.Length > 0;
-            int touched = 0;
-
-            var renderers = root.GetComponentsInChildren<Renderer>(true);
-            if (renderers == null) return 0;
-
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                var r = renderers[i];
-                if (r == null || IsInsideConsole(r.transform)) continue;
-
-                string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
-                var shared = r.sharedMaterials;
-                if (shared == null) continue;
-
-                for (int j = 0; j < shared.Length; j++)
-                {
-                    var m = shared[j];
-                    if (m == null) continue;
-                    int id = m.GetInstanceID();
-                    if (!seenMats.Add(id)) continue;
-
-                    string matName = m.name ?? string.Empty;
-                    string label = $"{objName} {matName}";
-
-                    if (ContainsAny(label, _config.ExcludeKeywords))
-                        continue;
-
-                    if (hasAllowlist && !ContainsAny(matName, _config.ExactMaterialAllowlist))
-                        continue;
-
-                    if (ContainsAny(label, _config.VisorKeywords))
-                    {
-                        ApplyEmission(m, visorGlow, _config.EmissionIntensity);
-                        touched++;
-                    }
-                    else if (ContainsAny(label, _config.GlowKeywords))
-                    {
-                        bool isRepulsor = label.IndexOf("repulsor", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                          label.IndexOf("thruster", StringComparison.OrdinalIgnoreCase) >= 0;
-                        ApplyEmission(m, isRepulsor ? repulsorGlow : arcGlow, _config.EmissionIntensity);
-                        touched++;
-                    }
-                    else if (ContainsAny(label, _config.SecondaryKeywords))
-                    {
-                        ApplyArmor(m, secondary, _config.Metallic, _config.Smoothness);
-                        touched++;
-                    }
-                    else
-                    {
-                        // Safe because this renderer belongs strictly to SuitDecoApplicator / PlayerSuitRenderers / SuitDecosDisplay
-                        ApplyArmor(m, primary, _config.Metallic, _config.Smoothness);
-                        touched++;
-                    }
-                }
-            }
-
-            return touched;
-        }
-
-        private static bool IsInsideConsole(Transform? t)
-        {
-            while (t != null)
-            {
-                if (t.name == "ArmorForge_GarageConsole")
-                    return true;
-                t = t.parent;
-            }
-            return false;
-        }
-
-        private static void ApplyArmor(Material m, Color color, float metallic, float smoothness)
-        {
-            for (int i = 0; i < AlbedoProps.Length; i++)
-            {
-                if (m.HasProperty(AlbedoProps[i]))
-                    m.SetColor(AlbedoProps[i], color);
-            }
-            for (int i = 0; i < MetallicProps.Length; i++)
-            {
-                if (m.HasProperty(MetallicProps[i]))
-                    m.SetFloat(MetallicProps[i], metallic);
-            }
-            for (int i = 0; i < SmoothnessProps.Length; i++)
-            {
-                string prop = SmoothnessProps[i];
-                if (m.HasProperty(prop))
-                {
-                    float value = prop == "_Roughness" ? 1f - smoothness : smoothness;
-                    m.SetFloat(prop, value);
-                }
-            }
-        }
-
-        private static void ApplyEmission(Material m, Color color, float intensity)
-        {
-            Color hdr = color * intensity;
-            for (int i = 0; i < EmissionProps.Length; i++)
-            {
-                if (m.HasProperty(EmissionProps[i]))
-                    m.SetColor(EmissionProps[i], hdr);
-            }
-            for (int i = 0; i < AlbedoProps.Length; i++)
-            {
-                if (m.HasProperty(AlbedoProps[i]))
-                    m.SetColor(AlbedoProps[i], color);
             }
         }
 

@@ -266,7 +266,7 @@ namespace IronManColorMod
                 // Fallback to tablet pivot
             }
 
-            Vector3 panelPos = center + Vector3.up * (halfH + 0.33f);
+            Vector3 panelPos = center + Vector3.up * (halfH + 0.29f);
             Vector3 look = panelPos - cam.transform.position;
             if (look.sqrMagnitude < 0.001f) look = cam.transform.forward;
             _panelGroup.transform.position = _snapTabletNext
@@ -274,7 +274,7 @@ namespace IronManColorMod
                 : Vector3.Lerp(_panelGroup.transform.position, panelPos, 0.25f);
             _snapTabletNext = false;
             _panelGroup.transform.rotation = Quaternion.LookRotation(look, Vector3.up);
-            _panelGroup.transform.localScale = Vector3.one * 0.78f;
+            _panelGroup.transform.localScale = Vector3.one * 0.72f;
         }
 
         private void BuildConsole()
@@ -468,7 +468,7 @@ namespace IronManColorMod
         private void BuildSteppedRow(string label, float y, List<ColorIndicator> store, int steps, Action<int> onStep)
         {
             if (_panelGroup == null) return;
-            CreateLabel(_panelGroup.transform, $"lbl_{label}", new Vector3(-0.340f, y, 0.004f), new Vector2(0.105f, 0.024f), label, Hex("#9FB0C2", 1f), Hex("#141C25", 1f), 4);
+            CreateLabel(_panelGroup.transform, $"lbl_{label}", new Vector3(-0.340f, y, 0.004f), new Vector2(0.115f, 0.032f), label, Hex("#CBD5E1", 1f), Hex("#141C25", 1f), 4);
             for (int i = 0; i < steps; i++)
             {
                 int idx = i;
