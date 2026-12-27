@@ -15,37 +15,45 @@ namespace IronManColorMod
     }
 
     // Pure-math 3D VR color console designed for the Garage (or anywhere via the dock button).
-    // v1.1.1 crash-hardening for Quest 3S / Vulkan / LemonLoader 0.6.5 (net8):
+    // v1.1.2 performance & crash fix:
+    // - Caches a single Material instance per indicator/bar at creation time (zero per-frame r.material calls)
+    // - Only writes GPU color properties when a value actually changes
+    // - Removes auto-added MeshColliders by string name (zero PhysicsModule dependency)
     // - Never builds during Bootstrap / Splash / Init scenes
-    // - Removes auto-added MeshCollider by string name (zero PhysicsModule dependency)
-    // - Uses compact scale-1 pixel label textures so creation runs in <2ms without IL2CPP stalls
-    // - Wraps build & render paths safely and disables cleanly if any shader is missing
     public sealed class SuitConsole
     {
         private sealed class ConsoleButton
         {
             public string Id = string.Empty;
             public GameObject Go = null!;
-            public Renderer Rend = null!;
+            public Material? CachedMat;
             public Action OnClick = null!;
+        }
+
+        private sealed class ColorIndicator
+        {
+            public Material? Mat;
+            public Color LastColor = new(-1f, -1f, -1f, -1f);
         }
 
         private readonly SuitColorMod _mod;
         private readonly List<ConsoleButton> _buttons = new();
-        private readonly Dictionary<ColorChannel, Renderer> _channelDots = new();
-        private readonly List<Renderer> _metallicBars = new();
-        private readonly List<Renderer> _smoothnessBars = new();
-        private readonly List<Renderer> _emissionBars = new();
+        private readonly Dictionary<ColorChannel, ColorIndicator> _channelDots = new();
+        private readonly List<ColorIndicator> _metallicBars = new();
+        private readonly List<ColorIndicator> _smoothnessBars = new();
+        private readonly List<ColorIndicator> _emissionBars = new();
 
         private GameObject? _root;
         private GameObject? _panelGroup;
         private GameObject? _dockGroup;
         private GameObject? _reticle;
         private GameObject? _dwellBar;
-        private Renderer? _dwellBarRend;
-        private Renderer? _reticleRend;
-        private Material? _unlitColorShaderMat;
-        private Material? _unlitTexShaderMat;
+        private Material? _reticleMat;
+        private Material? _dwellBarMat;
+        private Color _lastReticleColor = new(-1f, -1f, -1f, -1f);
+        private Color _lastDwellColor = new(-1f, -1f, -1f, -1f);
+        private Shader? _unlitColorShader;
+        private Shader? _unlitTexShader;
 
         private ColorChannel _selectedChannel = ColorChannel.Primary;
         private bool _isOpen;
@@ -123,8 +131,8 @@ namespace IronManColorMod
 
             if (_root == null)
             {
-                MelonLogger.Msg($"[SuitConsole] Building VR console in '{_currentSceneName}'...");
-                BuildConsole(cam);
+                MelonLogger.Msg($"[SuitConsole] Building VR console in '{_currentSceneName}' (autoOpen={_isOpen})...");
+                BuildConsole();
                 if (_root == null)
                 {
                     _disabledForScene = true;
@@ -148,7 +156,10 @@ namespace IronManColorMod
             }
 
             SyncVisibility();
-            RefreshIndicators();
+            if (_isOpen)
+            {
+                RefreshIndicators();
+            }
             UpdateGazeInteraction(cam);
         }
 
@@ -160,19 +171,16 @@ namespace IronManColorMod
                 _dockGroup.SetActive(!_isOpen);
         }
 
-        private void BuildConsole(Camera cam)
+        private void BuildConsole()
         {
-            Shader? colorShader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
-            Shader? texShader = Shader.Find("Unlit/Texture") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
+            _unlitColorShader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
+            _unlitTexShader = Shader.Find("Unlit/Texture") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
 
-            if (colorShader == null && texShader == null)
+            if (_unlitColorShader == null && _unlitTexShader == null)
             {
                 MelonLogger.Warning("[SuitConsole] No compatible unlit/default shader found — skipping VR console.");
                 return;
             }
-
-            if (colorShader != null) _unlitColorShaderMat = new Material(colorShader);
-            if (texShader != null) _unlitTexShaderMat = new Material(texShader);
 
             _root = new GameObject("ArmorForge_GarageConsole");
 
@@ -219,8 +227,8 @@ namespace IronManColorMod
                 {
                     _selectedChannel = item.Ch;
                 });
-                var dotGo = CreateQuad(_panelGroup.transform, $"ch_dot_{item.Ch}", new Vector3(x, 0.114f, -0.002f), new Vector2(0.120f, 0.010f), Hex("#333D52", 1f));
-                _channelDots[item.Ch] = dotGo.GetComponent<Renderer>();
+                var dotMat = CreateQuad(_panelGroup.transform, $"ch_dot_{item.Ch}", new Vector3(x, 0.114f, -0.002f), new Vector2(0.120f, 0.010f), Hex("#333D52", 1f));
+                _channelDots[item.Ch] = new ColorIndicator { Mat = dotMat };
             }
 
             CreateLabel(_panelGroup.transform, "LblSwatches", new Vector3(-0.28f, 0.082f, 0f), new Vector2(0.16f, 0.024f), "SWATCHES", Hex("#8A94A6", 1f), Hex("#0B0E14", 1f));
@@ -295,17 +303,15 @@ namespace IronManColorMod
                 if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
             }, parentOverride: _dockGroup);
 
-            _reticle = CreateQuad(_root.transform, "Reticle", Vector3.zero, new Vector2(0.011f, 0.011f), Hex("#E5A93B", 1f));
-            _reticleRend = _reticle.GetComponent<Renderer>();
-            _dwellBar = CreateQuad(_root.transform, "DwellBar", Vector3.zero, new Vector2(0.048f, 0.006f), Hex("#E5A93B", 1f));
-            _dwellBarRend = _dwellBar.GetComponent<Renderer>();
-            _reticle.SetActive(false);
-            _dwellBar.SetActive(false);
+            _reticleMat = CreateQuad(_root.transform, "Reticle", Vector3.zero, new Vector2(0.011f, 0.011f), Hex("#E5A93B", 1f), out _reticle);
+            _dwellBarMat = CreateQuad(_root.transform, "DwellBar", Vector3.zero, new Vector2(0.048f, 0.006f), Hex("#E5A93B", 1f), out _dwellBar);
+            if (_reticle != null) _reticle.SetActive(false);
+            if (_dwellBar != null) _dwellBar.SetActive(false);
 
             MelonLogger.Msg($"[SuitConsole] Ready ({_buttons.Count} controls) in '{_currentSceneName}'.");
         }
 
-        private void BuildSteppedRow(string label, float y, List<Renderer> store, int steps, Action<int> onStep)
+        private void BuildSteppedRow(string label, float y, List<ColorIndicator> store, int steps, Action<int> onStep)
         {
             if (_panelGroup == null) return;
             float baseX = -0.32f;
@@ -319,7 +325,7 @@ namespace IronManColorMod
                 int idx = i;
                 float x = baseX + labelW + 0.068f + i * stepGap;
                 var btn = AddColorButton(_panelGroup.transform, $"step_{label}_{i}", new Vector3(x, y, 0f), new Vector2(stepW, 0.024f), Hex("#232A38", 1f), () => onStep(idx));
-                store.Add(btn.Rend);
+                store.Add(new ColorIndicator { Mat = btn.CachedMat });
             }
         }
 
@@ -362,7 +368,7 @@ namespace IronManColorMod
                 };
                 if (kv.Key != _selectedChannel)
                     c = Color.Lerp(c, Hex("#1A2130", 1f), 0.55f);
-                SetRendererColor(kv.Value, c);
+                UpdateIndicator(kv.Value, c);
             }
 
             UpdateStepBar(_metallicBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Metallic) * 4f));
@@ -371,14 +377,21 @@ namespace IronManColorMod
             UpdateStepBar(_emissionBars, glowStep);
         }
 
-        private void UpdateStepBar(List<Renderer> bars, int activeIdx)
+        private static void UpdateIndicator(ColorIndicator ind, Color target)
+        {
+            if (ind.Mat == null) return;
+            if (ColorsEqual(ind.LastColor, target)) return;
+            ind.LastColor = target;
+            ApplySolidColor(ind.Mat, target);
+        }
+
+        private static void UpdateStepBar(List<ColorIndicator> bars, int activeIdx)
         {
             Color on = Hex("#E5A93B", 1f);
             Color off = Hex("#232A38", 1f);
             for (int i = 0; i < bars.Count; i++)
             {
-                if (bars[i] != null)
-                    SetRendererColor(bars[i], i <= activeIdx ? on : off);
+                UpdateIndicator(bars[i], i <= activeIdx ? on : off);
             }
         }
 
@@ -408,7 +421,7 @@ namespace IronManColorMod
             {
                 if (_reticle != null)
                 {
-                    _reticle.SetActive(true);
+                    if (!_reticle.activeSelf) _reticle.SetActive(true);
                     _reticle.transform.position = hitPoint - rayDir * 0.006f;
                     _reticle.transform.rotation = Quaternion.LookRotation(rayDir, Vector3.up);
                 }
@@ -426,17 +439,25 @@ namespace IronManColorMod
                 float dwellNeeded = Math.Max(0.25f, _mod.Config.GazeClickSeconds);
                 float progress = Mathf.Clamp01(_hoverTime / dwellNeeded);
 
-                if (_dwellBar != null && _dwellBarRend != null)
+                if (_dwellBar != null)
                 {
-                    _dwellBar.SetActive(true);
+                    if (!_dwellBar.activeSelf) _dwellBar.SetActive(true);
                     _dwellBar.transform.position = hitPoint - rayDir * 0.007f + cam.transform.up * -0.018f;
                     _dwellBar.transform.rotation = Quaternion.LookRotation(rayDir, Vector3.up);
                     _dwellBar.transform.localScale = new Vector3(0.048f * progress, 0.006f, 1f);
-                    SetRendererColor(_dwellBarRend, progress >= 0.99f ? Color.white : Hex("#E5A93B", 1f));
+                    Color dColor = progress >= 0.99f ? Color.white : Hex("#E5A93B", 1f);
+                    if (_dwellBarMat != null && !ColorsEqual(_lastDwellColor, dColor))
+                    {
+                        _lastDwellColor = dColor;
+                        ApplySolidColor(_dwellBarMat, dColor);
+                    }
                 }
 
-                if (_reticleRend != null)
-                    SetRendererColor(_reticleRend, Color.white);
+                if (_reticleMat != null && !ColorsEqual(_lastReticleColor, Color.white))
+                {
+                    _lastReticleColor = Color.white;
+                    ApplySolidColor(_reticleMat, Color.white);
+                }
 
                 if (_hoverTime >= dwellNeeded && Time.unscaledTime >= _clickCooldownUntil)
                 {
@@ -449,8 +470,8 @@ namespace IronManColorMod
             {
                 _hoveredId = string.Empty;
                 _hoverTime = 0f;
-                if (_reticle != null) _reticle.SetActive(false);
-                if (_dwellBar != null) _dwellBar.SetActive(false);
+                if (_reticle != null && _reticle.activeSelf) _reticle.SetActive(false);
+                if (_dwellBar != null && _dwellBar.activeSelf) _dwellBar.SetActive(false);
             }
         }
 
@@ -496,7 +517,6 @@ namespace IronManColorMod
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = name;
-            // Remove auto-added MeshCollider without referencing UnityEngine.PhysicsModule
             var col = go.GetComponent("MeshCollider");
             if (col != null)
                 UnityEngine.Object.Destroy(col);
@@ -508,12 +528,12 @@ namespace IronManColorMod
 
         private ConsoleButton AddColorButton(Transform parent, string id, Vector3 localPos, Vector2 size, Color color, Action onClick)
         {
-            var go = CreateQuad(parent, id, localPos, size, color);
+            var mat = CreateQuad(parent, id, localPos, size, color, out GameObject go);
             var btn = new ConsoleButton
             {
                 Id = id,
                 Go = go,
-                Rend = go.GetComponent<Renderer>(),
+                CachedMat = mat,
                 OnClick = onClick
             };
             _buttons.Add(btn);
@@ -527,24 +547,33 @@ namespace IronManColorMod
             var rend = go.GetComponent<Renderer>();
             int texW = Math.Max(40, text.Length * 6 + 6);
             Texture2D tex = RenderLabelTexture(text, bg, fg, texW, 11);
-            ApplyTexture(rend, tex);
+            var mat = ApplyTexture(rend, tex);
 
             var btn = new ConsoleButton
             {
                 Id = id,
                 Go = go,
-                Rend = rend,
+                CachedMat = mat,
                 OnClick = onClick
             };
             _buttons.Add(btn);
             return btn;
         }
 
-        private GameObject CreateQuad(Transform parent, string name, Vector3 localPos, Vector2 size, Color color)
+        private Material? CreateQuad(Transform parent, string name, Vector3 localPos, Vector2 size, Color color)
         {
-            var go = CreateSafeQuad(parent, name, localPos, size);
-            SetRendererColor(go.GetComponent<Renderer>(), color);
-            return go;
+            return CreateQuad(parent, name, localPos, size, color, out _);
+        }
+
+        private Material? CreateQuad(Transform parent, string name, Vector3 localPos, Vector2 size, Color color, out GameObject go)
+        {
+            go = CreateSafeQuad(parent, name, localPos, size);
+            var rend = go.GetComponent<Renderer>();
+            if (rend == null || _unlitColorShader == null) return null;
+            var mat = new Material(_unlitColorShader);
+            ApplySolidColor(mat, color);
+            rend.sharedMaterial = mat;
+            return mat;
         }
 
         private void CreateLabel(Transform parent, string name, Vector3 localPos, Vector2 size, string text, Color fg, Color bg)
@@ -555,32 +584,27 @@ namespace IronManColorMod
             ApplyTexture(go.GetComponent<Renderer>(), tex);
         }
 
-        private void SetRendererColor(Renderer r, Color color)
+        private static void ApplySolidColor(Material mat, Color color)
         {
-            if (r == null) return;
-            if (_unlitColorShaderMat != null && (r.sharedMaterial == null || r.sharedMaterial.shader != _unlitColorShaderMat.shader))
-            {
-                r.material = new Material(_unlitColorShaderMat);
-            }
-            if (r.material != null)
-            {
-                if (r.material.HasProperty("_Color")) r.material.SetColor("_Color", color);
-                if (r.material.HasProperty("_BaseColor")) r.material.SetColor("_BaseColor", color);
-            }
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
         }
 
-        private void ApplyTexture(Renderer r, Texture2D tex)
+        private Material? ApplyTexture(Renderer r, Texture2D tex)
         {
-            if (r == null) return;
-            if (_unlitTexShaderMat != null)
-            {
-                r.material = new Material(_unlitTexShaderMat);
-            }
-            if (r.material != null)
-            {
-                r.material.mainTexture = tex;
-                if (r.material.HasProperty("_Color")) r.material.SetColor("_Color", Color.white);
-            }
+            if (r == null || _unlitTexShader == null) return null;
+            var mat = new Material(_unlitTexShader);
+            mat.mainTexture = tex;
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", Color.white);
+            r.sharedMaterial = mat;
+            return mat;
+        }
+
+        private static bool ColorsEqual(Color a, Color b)
+        {
+            return Mathf.Abs(a.r - b.r) < 0.005f &&
+                   Mathf.Abs(a.g - b.g) < 0.005f &&
+                   Mathf.Abs(a.b - b.b) < 0.005f;
         }
 
         private static Camera? GetActiveCamera()
@@ -599,10 +623,7 @@ namespace IronManColorMod
                     }
                 }
             }
-            catch
-            {
-                // Camera API may not be ready during early scene transitions
-            }
+            catch { }
             return null;
         }
 
@@ -630,6 +651,8 @@ namespace IronManColorMod
             _dockGroup = null;
             _reticle = null;
             _dwellBar = null;
+            _reticleMat = null;
+            _dwellBarMat = null;
             _buttons.Clear();
             _channelDots.Clear();
             _metallicBars.Clear();
@@ -647,7 +670,6 @@ namespace IronManColorMod
             return new Color(1f, 1f, 1f, alpha);
         }
 
-        // Compact 5x7 pixel font rendered at scale=1 into tiny Texture2D (zero TMP/Font DLL deps, fast on Quest IL2CPP)
         private static readonly Dictionary<char, string[]> GlyphMap = new()
         {
             ['A'] = new[] { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" },

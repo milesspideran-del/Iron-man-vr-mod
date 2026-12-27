@@ -6,7 +6,7 @@ using System.Text.Json;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.1", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.2", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -77,7 +77,7 @@ namespace IronManColorMod
         {
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.1 preset '{_config.PresetName}' (safe startup + VR Garage Console).");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.2 preset '{_config.PresetName}' (cached VR console + Vulkan-safe materials).");
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -305,6 +305,8 @@ namespace IronManColorMod
                 int touched = 0;
                 var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
                 if (renderers == null) return;
+                if (_lastAppliedCount == 0)
+                    LoggerInstance.Msg($"[Diag] ApplyPalette scanning {renderers.Length} renderers in '{_activeSceneName}'.");
 
                 for (int i = 0; i < renderers.Length; i++)
                 {
@@ -398,7 +400,7 @@ namespace IronManColorMod
 
         private static void ApplyEmission(Material m, Color color, float intensity)
         {
-            m.EnableKeyword("_EMISSION");
+            // Skip EnableKeyword("_EMISSION") to avoid runtime Vulkan shader variant crashes on Quest
             Color hdr = color * intensity;
             for (int i = 0; i < EmissionProps.Length; i++)
             {

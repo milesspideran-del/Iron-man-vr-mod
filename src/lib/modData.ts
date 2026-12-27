@@ -224,7 +224,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.1", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.2", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -594,7 +594,7 @@ namespace IronManColorMod
 
         private static void ApplyEmission(Material m, Color color, float intensity)
         {
-            m.EnableKeyword("_EMISSION");
+            // Skip EnableKeyword("_EMISSION") to avoid runtime Vulkan shader variant crashes on Quest
             Color hdr = color * intensity;
             foreach (string prop in EmissionProps)
             {
