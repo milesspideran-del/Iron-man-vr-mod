@@ -224,7 +224,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.1.1", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -258,12 +258,14 @@ namespace IronManColorMod
     // and avoids RegisterTypeOptions.LogSuccess (LemonLoader 0.6.5 Open-Beta net8).
     public sealed class SuitColorMod : MelonMod
     {
+        private static readonly string BaseDir =
+            "/storage/emulated/0/MelonLoader/com.camouflaj.salmon";
         private static readonly string UserDataDir =
-            "/sdcard/MelonLoader/com.camouflaj.salmon/UserData";
+            Path.Combine(BaseDir, "UserData");
         private static readonly string ConfigPath =
             Path.Combine(UserDataDir, "IronManColorMod.json");
         private static readonly string DumpPath =
-            "/sdcard/MelonLoader/com.camouflaj.salmon/MelonLoader/SuitDump.txt";
+            Path.Combine(BaseDir, "MelonLoader", "SuitDump.txt");
 
         private static readonly string[] AlbedoProps = { "_BaseColor", "_Color", "_AlbedoColor", "_TintColor", "_MainColor" };
         private static readonly string[] EmissionProps = { "_EmissionColor", "_EmissiveColor", "_GlowColor" };
@@ -279,10 +281,13 @@ namespace IronManColorMod
         private ModConfig _config = new();
         private SuitConsole? _console;
         private DateTime _lastConfigWriteUtc = DateTime.MinValue;
+        private float _sceneReadyTime = float.MaxValue;
         private float _nextScanTime;
-        private bool _hasDumpedThisSession;
+        private bool _hasDumpedThisScene;
+        private bool _loggedFirstUpdate;
         private int _lastAppliedCount;
         private string _activeSceneName = string.Empty;
+        private bool _isBootstrapScene = true;
 
         public ModConfig Config => _config;
 
@@ -290,29 +295,63 @@ namespace IronManColorMod
         {
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.0 preset '{_config.PresetName}' with VR Garage Console.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.1.1 preset '{_config.PresetName}' (safe startup + VR Garage Console).");
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             _activeSceneName = sceneName ?? string.Empty;
-            LoggerInstance.Msg($"Scene loaded: {_activeSceneName} ({buildIndex})");
-            _nextScanTime = Time.unscaledTime + 1.0f;
-            _console?.OnSceneChanged(_activeSceneName);
-            if (_config.DumpMaterialsOnBoot && !_hasDumpedThisSession)
+            _isBootstrapScene = IsStartupScene(_activeSceneName);
+            _hasDumpedThisScene = false;
+            _loggedFirstUpdate = false;
+            _sceneReadyTime = Time.unscaledTime + 3.5f;
+            _nextScanTime = _sceneReadyTime;
+
+            LoggerInstance.Msg($"Scene loaded: '{_activeSceneName}' ({buildIndex}) | isStartup={_isBootstrapScene}");
+
+            try
             {
-                DumpActiveRenderers(_activeSceneName);
+                _console?.OnSceneChanged(_activeSceneName, _isBootstrapScene);
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"Console scene reset failed: {ex.Message}");
             }
         }
 
         public override void OnUpdate()
         {
-            _console?.Update();
-
-            if (Time.unscaledTime < _nextScanTime)
+            if (_isBootstrapScene)
                 return;
 
-            _nextScanTime = Time.unscaledTime + Math.Max(0.5f, _config.ScanIntervalSeconds);
+            float now = Time.unscaledTime;
+            if (now < _sceneReadyTime)
+                return;
+
+            if (!_loggedFirstUpdate)
+            {
+                _loggedFirstUpdate = true;
+                LoggerInstance.Msg($"[SafeBoot] Starting mod loop in scene '{_activeSceneName}'.");
+                if (_config.DumpMaterialsOnBoot && !_hasDumpedThisScene)
+                {
+                    DumpActiveRenderers(_activeSceneName);
+                }
+            }
+
+            try
+            {
+                _console?.Update();
+            }
+            catch (Exception ex)
+            {
+                LoggerInstance.Warning($"Console update error (disabled for this scene): {ex.Message}");
+                _console?.DisableForScene();
+            }
+
+            if (now < _nextScanTime)
+                return;
+
+            _nextScanTime = now + Math.Max(1.0f, _config.ScanIntervalSeconds);
 
             if (_config.HotReloadConfig)
             {
@@ -320,6 +359,15 @@ namespace IronManColorMod
             }
 
             ApplyPaletteToScene();
+        }
+
+        private static bool IsStartupScene(string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName)) return true;
+            return sceneName.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("splash", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("preload", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   sceneName.IndexOf("init", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void ForceApplyAndLog(string reason)
@@ -443,7 +491,7 @@ namespace IronManColorMod
                 }
 
                 File.WriteAllText(DumpPath, sb.ToString());
-                _hasDumpedThisSession = true;
+                _hasDumpedThisScene = true;
                 LoggerInstance.Msg($"Wrote {seen.Count} unique renderer entries to {DumpPath}");
             }
             catch (Exception ex)
@@ -462,12 +510,14 @@ namespace IronManColorMod
 
             int touched = 0;
             var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(false);
+            if (renderers == null) return;
+
             for (int i = 0; i < renderers.Length; i++)
             {
                 var r = renderers[i];
                 if (r == null || IsInsideConsole(r.transform)) continue;
                 string objName = r.gameObject != null ? r.gameObject.name : string.Empty;
-                var mats = r.materials;
+                var mats = r.sharedMaterials;
                 if (mats == null) continue;
 
                 foreach (var m in mats)

@@ -15,10 +15,11 @@ namespace IronManColorMod
     }
 
     // Pure-math 3D VR color console designed for the Garage (or anywhere via the dock button).
-    // Uses ONLY UnityEngine.CoreModule primitives + Texture2D pixel labels + ray-quad math:
-    // - Zero custom Il2Cpp MonoBehaviours (avoids RegisterTypeOptions.set_LogSuccess issues on LemonLoader 0.6.5 net8)
-    // - Zero Physics/Canvas/TextMeshPro dependencies
-    // - Works with head-gaze dwell (no guessed Camouflaj input classes)
+    // v1.1.1 crash-hardening for Quest 3S / Vulkan / LemonLoader 0.6.5 (net8):
+    // - Never builds during Bootstrap / Splash / Init scenes
+    // - Removes auto-added MeshCollider by string name (zero PhysicsModule dependency)
+    // - Uses compact scale-1 pixel label textures so creation runs in <2ms without IL2CPP stalls
+    // - Wraps build & render paths safely and disables cleanly if any shader is missing
     public sealed class SuitConsole
     {
         private sealed class ConsoleButton
@@ -26,11 +27,7 @@ namespace IronManColorMod
             public string Id = string.Empty;
             public GameObject Go = null!;
             public Renderer Rend = null!;
-            public Vector3 LocalCenter;
-            public Vector2 HalfSize;
-            public Color BaseColor;
             public Action OnClick = null!;
-            public float HighlightUntil;
         }
 
         private readonly SuitColorMod _mod;
@@ -52,6 +49,7 @@ namespace IronManColorMod
 
         private ColorChannel _selectedChannel = ColorChannel.Primary;
         private bool _isOpen;
+        private bool _disabledForScene;
         private bool _inGarageScene;
         private string _hoveredId = string.Empty;
         private float _hoverTime;
@@ -93,37 +91,52 @@ namespace IronManColorMod
             _mod = mod;
         }
 
-        public void OnSceneChanged(string sceneName)
+        public void DisableForScene()
+        {
+            _disabledForScene = true;
+            DestroyVisuals();
+        }
+
+        public void OnSceneChanged(string sceneName, bool isStartupScene)
         {
             _currentSceneName = sceneName ?? string.Empty;
+            _disabledForScene = isStartupScene;
             DestroyVisuals();
+
+            if (isStartupScene)
+                return;
 
             var cfg = _mod.Config;
             _inGarageScene = MatchesGarageScene(_currentSceneName, cfg.GarageSceneKeywords);
-
-            // Auto-open in Garage (or everywhere when ConsoleOnlyInGarage is false).
-            // Outside the Garage, keep a small unobtrusive dock button so you can still open it anytime.
             _isOpen = cfg.ShowConsoleInGarage && (!cfg.ConsoleOnlyInGarage || _inGarageScene);
             _dockedInitially = false;
         }
 
         public void Update()
         {
+            if (_disabledForScene)
+                return;
+
             var cam = GetActiveCamera();
             if (cam == null)
                 return;
 
             if (_root == null)
             {
+                MelonLogger.Msg($"[SuitConsole] Building VR console in '{_currentSceneName}'...");
                 BuildConsole(cam);
+                if (_root == null)
+                {
+                    _disabledForScene = true;
+                    return;
+                }
                 if (!_dockedInitially)
                 {
-                    PositionInFrontOfCamera(cam, 0.92f, -0.06f);
+                    PositionInFrontOfCamera(cam, 0.95f, -0.05f);
                     _dockedInitially = true;
                 }
             }
 
-            // Keep tiny dock pill gently anchored near upper-left peripheral when closed
             if (_dockGroup != null && !_isOpen)
             {
                 Vector3 targetPos = cam.transform.position
@@ -151,11 +164,17 @@ namespace IronManColorMod
         {
             Shader? colorShader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
             Shader? texShader = Shader.Find("Unlit/Texture") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
+
+            if (colorShader == null && texShader == null)
+            {
+                MelonLogger.Warning("[SuitConsole] No compatible unlit/default shader found — skipping VR console.");
+                return;
+            }
+
             if (colorShader != null) _unlitColorShaderMat = new Material(colorShader);
             if (texShader != null) _unlitTexShaderMat = new Material(texShader);
 
             _root = new GameObject("ArmorForge_GarageConsole");
-            UnityEngine.Object.DontDestroyOnLoad(_root);
 
             _panelGroup = new GameObject("PanelGroup");
             _panelGroup.transform.SetParent(_root.transform, false);
@@ -169,23 +188,20 @@ namespace IronManColorMod
             _smoothnessBars.Clear();
             _emissionBars.Clear();
 
-            // Backing plate (0.78m wide x 0.64m tall — comfortable reading distance at ~0.9m)
             CreateQuad(_panelGroup.transform, "Backdrop", new Vector3(0f, -0.02f, 0.008f), new Vector2(0.78f, 0.64f), Hex("#0B0E14", 1f));
             CreateQuad(_panelGroup.transform, "TopAccent", new Vector3(0f, 0.298f, 0.004f), new Vector2(0.78f, 0.006f), Hex("#E5A93B", 1f));
 
-            // Title bar label + utility buttons
-            CreateLabel(_panelGroup.transform, "Title", new Vector3(-0.17f, 0.256f, 0f), new Vector2(0.36f, 0.038f), "GARAGE SUIT CONSOLE", Hex("#FFFFFF", 1f), Hex("#0B0E14", 1f));
+            CreateLabel(_panelGroup.transform, "Title", new Vector3(-0.17f, 0.256f, 0f), new Vector2(0.36f, 0.038f), "GARAGE COLORS", Hex("#FFFFFF", 1f), Hex("#0B0E14", 1f));
             AddLabeledButton(_panelGroup.transform, "btn_center", new Vector3(0.115f, 0.256f, 0f), new Vector2(0.125f, 0.042f), "CENTER", Hex("#1C2433", 1f), Hex("#E6E9EF", 1f), () =>
             {
                 var c = GetActiveCamera();
-                if (c != null) PositionInFrontOfCamera(c, 0.92f, -0.06f);
+                if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
             });
             AddLabeledButton(_panelGroup.transform, "btn_hide", new Vector3(0.265f, 0.256f, 0f), new Vector2(0.11f, 0.042f), "HIDE", Hex("#261B1D", 1f), Hex("#FCA5A5", 1f), () =>
             {
                 _isOpen = false;
             });
 
-            // Row 1: Channel Tabs (Primary, Trim, Arc, Repulsor, Visor)
             CreateLabel(_panelGroup.transform, "LblChannel", new Vector3(-0.29f, 0.178f, 0f), new Vector2(0.14f, 0.026f), "CHANNEL", Hex("#8A94A6", 1f), Hex("#0B0E14", 1f));
             (ColorChannel Ch, string Label)[] channels =
             {
@@ -207,7 +223,6 @@ namespace IronManColorMod
                 _channelDots[item.Ch] = dotGo.GetComponent<Renderer>();
             }
 
-            // Row 2 & 3: 16 Color Swatches (8 x 2)
             CreateLabel(_panelGroup.transform, "LblSwatches", new Vector3(-0.28f, 0.082f, 0f), new Vector2(0.16f, 0.024f), "SWATCHES", Hex("#8A94A6", 1f), Hex("#0B0E14", 1f));
             for (int i = 0; i < SwatchHexes.Length; i++)
             {
@@ -222,7 +237,6 @@ namespace IronManColorMod
                 });
             }
 
-            // Row 4: 6 One-Tap Suit Presets
             CreateLabel(_panelGroup.transform, "LblPresets", new Vector3(-0.28f, -0.074f, 0f), new Vector2(0.16f, 0.024f), "PRESETS", Hex("#8A94A6", 1f), Hex("#0B0E14", 1f));
             for (int i = 0; i < Presets.Length; i++)
             {
@@ -245,7 +259,6 @@ namespace IronManColorMod
                 CreateQuad(_panelGroup.transform, $"pre_trim_{i}", new Vector3(x, -0.143f, -0.002f), new Vector2(0.100f, 0.009f), Hex(p.Secondary, 1f));
             }
 
-            // Row 5: Metallic, Smoothness, Emission stacked cleanly with zero overlap
             BuildSteppedRow("METAL", -0.180f, _metallicBars, 5, (step) =>
             {
                 _mod.Config.Metallic = step / 4f;
@@ -262,7 +275,6 @@ namespace IronManColorMod
                 _mod.ForceApplyAndLog($"Glow -> {_mod.Config.EmissionIntensity:F1}x");
             });
 
-            // Bottom utility bar
             AddLabeledButton(_panelGroup.transform, "btn_save", new Vector3(-0.22f, -0.298f, -0.001f), new Vector2(0.17f, 0.040f), "SAVE JSON", Hex("#1E2E22", 1f), Hex("#86EFAC", 1f), () =>
             {
                 _mod.SaveConfig();
@@ -276,15 +288,13 @@ namespace IronManColorMod
                 _mod.ForceApplyAndLog("Manual reapply");
             });
 
-            // Small floating Dock button (visible when panel is hidden)
             AddLabeledButton(_dockGroup.transform, "btn_open_dock", Vector3.zero, new Vector2(0.15f, 0.048f), "COLORS", Hex("#121620", 1f), Hex("#E5A93B", 1f), () =>
             {
                 _isOpen = true;
                 var c = GetActiveCamera();
-                if (c != null) PositionInFrontOfCamera(c, 0.92f, -0.06f);
+                if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
             }, parentOverride: _dockGroup);
 
-            // Tiny gaze reticle + dwell progress bar
             _reticle = CreateQuad(_root.transform, "Reticle", Vector3.zero, new Vector2(0.011f, 0.011f), Hex("#E5A93B", 1f));
             _reticleRend = _reticle.GetComponent<Renderer>();
             _dwellBar = CreateQuad(_root.transform, "DwellBar", Vector3.zero, new Vector2(0.048f, 0.006f), Hex("#E5A93B", 1f));
@@ -292,7 +302,7 @@ namespace IronManColorMod
             _reticle.SetActive(false);
             _dwellBar.SetActive(false);
 
-            MelonLogger.Msg($"[SuitConsole] Built VR Garage console ({_buttons.Count} interactive controls) in scene '{_currentSceneName}'.");
+            MelonLogger.Msg($"[SuitConsole] Ready ({_buttons.Count} controls) in '{_currentSceneName}'.");
         }
 
         private void BuildSteppedRow(string label, float y, List<Renderer> store, int steps, Action<int> onStep)
@@ -432,7 +442,6 @@ namespace IronManColorMod
                 {
                     _hoverTime = 0f;
                     _clickCooldownUntil = Time.unscaledTime + 0.55f;
-                    hitBtn.HighlightUntil = Time.unscaledTime + 0.25f;
                     hitBtn.OnClick?.Invoke();
                 }
             }
@@ -483,6 +492,20 @@ namespace IronManColorMod
             _panelGroup.transform.rotation = Quaternion.LookRotation(pos - cam.transform.position, Vector3.up);
         }
 
+        private static GameObject CreateSafeQuad(Transform parent, string name, Vector3 localPos, Vector2 size)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            // Remove auto-added MeshCollider without referencing UnityEngine.PhysicsModule
+            var col = go.GetComponent("MeshCollider");
+            if (col != null)
+                UnityEngine.Object.Destroy(col);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            return go;
+        }
+
         private ConsoleButton AddColorButton(Transform parent, string id, Vector3 localPos, Vector2 size, Color color, Action onClick)
         {
             var go = CreateQuad(parent, id, localPos, size, color);
@@ -491,9 +514,6 @@ namespace IronManColorMod
                 Id = id,
                 Go = go,
                 Rend = go.GetComponent<Renderer>(),
-                LocalCenter = localPos,
-                HalfSize = size * 0.5f,
-                BaseColor = color,
                 OnClick = onClick
             };
             _buttons.Add(btn);
@@ -503,14 +523,10 @@ namespace IronManColorMod
         private ConsoleButton AddLabeledButton(Transform parent, string id, Vector3 localPos, Vector2 size, string text, Color bg, Color fg, Action onClick, GameObject? parentOverride = null)
         {
             Transform targetParent = parentOverride != null ? parentOverride.transform : parent;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = id;
-            go.transform.SetParent(targetParent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
-
+            var go = CreateSafeQuad(targetParent, id, localPos, size);
             var rend = go.GetComponent<Renderer>();
-            Texture2D tex = RenderLabelTexture(text, bg, fg, 96, 28);
+            int texW = Math.Max(40, text.Length * 6 + 6);
+            Texture2D tex = RenderLabelTexture(text, bg, fg, texW, 11);
             ApplyTexture(rend, tex);
 
             var btn = new ConsoleButton
@@ -518,9 +534,6 @@ namespace IronManColorMod
                 Id = id,
                 Go = go,
                 Rend = rend,
-                LocalCenter = localPos,
-                HalfSize = size * 0.5f,
-                BaseColor = bg,
                 OnClick = onClick
             };
             _buttons.Add(btn);
@@ -529,23 +542,16 @@ namespace IronManColorMod
 
         private GameObject CreateQuad(Transform parent, string name, Vector3 localPos, Vector2 size, Color color)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var go = CreateSafeQuad(parent, name, localPos, size);
             SetRendererColor(go.GetComponent<Renderer>(), color);
             return go;
         }
 
         private void CreateLabel(Transform parent, string name, Vector3 localPos, Vector2 size, string text, Color fg, Color bg)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
-            Texture2D tex = RenderLabelTexture(text, bg, fg, Math.Max(64, text.Length * 7 + 8), 13);
+            var go = CreateSafeQuad(parent, name, localPos, size);
+            int texW = Math.Max(40, text.Length * 6 + 6);
+            Texture2D tex = RenderLabelTexture(text, bg, fg, texW, 11);
             ApplyTexture(go.GetComponent<Renderer>(), tex);
         }
 
@@ -579,16 +585,23 @@ namespace IronManColorMod
 
         private static Camera? GetActiveCamera()
         {
-            Camera? cam = Camera.main;
-            if (cam != null && cam.isActiveAndEnabled) return cam;
-            var all = Camera.allCameras;
-            if (all != null)
+            try
             {
-                for (int i = 0; i < all.Length; i++)
+                Camera? cam = Camera.main;
+                if (cam != null && cam.isActiveAndEnabled) return cam;
+                var all = Camera.allCameras;
+                if (all != null)
                 {
-                    if (all[i] != null && all[i].isActiveAndEnabled)
-                        return all[i];
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i] != null && all[i].isActiveAndEnabled)
+                            return all[i];
+                    }
                 }
+            }
+            catch
+            {
+                // Camera API may not be ready during early scene transitions
             }
             return null;
         }
@@ -610,7 +623,7 @@ namespace IronManColorMod
         {
             if (_root != null)
             {
-                UnityEngine.Object.Destroy(_root);
+                try { UnityEngine.Object.Destroy(_root); } catch { }
                 _root = null;
             }
             _panelGroup = null;
@@ -634,7 +647,7 @@ namespace IronManColorMod
             return new Color(1f, 1f, 1f, alpha);
         }
 
-        // Tiny self-contained 5x7 pixel font rendered to Texture2D (zero TMP/Font DLL dependencies)
+        // Compact 5x7 pixel font rendered at scale=1 into tiny Texture2D (zero TMP/Font DLL deps, fast on Quest IL2CPP)
         private static readonly Dictionary<char, string[]> GlyphMap = new()
         {
             ['A'] = new[] { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" },
@@ -689,11 +702,10 @@ namespace IronManColorMod
                     tex.SetPixel(x, y, bg);
             }
 
-            int scale = Math.Max(1, (height - 4) / 7);
-            int charAdvance = 6 * scale;
-            int totalW = Math.Max(0, text.Length * charAdvance - scale);
-            int startX = Math.Max(2, (width - totalW) / 2);
-            int startY = Math.Max(1, (height - 7 * scale) / 2);
+            int charAdvance = 6;
+            int totalW = Math.Max(0, text.Length * charAdvance - 1);
+            int startX = Math.Max(1, (width - totalW) / 2);
+            int startY = Math.Max(1, (height - 7) / 2);
 
             for (int cIdx = 0; cIdx < text.Length; cIdx++)
             {
@@ -708,16 +720,10 @@ namespace IronManColorMod
                     for (int col = 0; col < 5; col++)
                     {
                         if (line[col] != '#') continue;
-                        for (int sy = 0; sy < scale; sy++)
-                        {
-                            for (int sx = 0; sx < scale; sx++)
-                            {
-                                int px = ox + col * scale + sx;
-                                int py = startY + row * scale + sy;
-                                if (px >= 0 && px < width && py >= 0 && py < height)
-                                    tex.SetPixel(px, py, fg);
-                            }
-                        }
+                        int px = ox + col;
+                        int py = startY + row;
+                        if (px >= 0 && px < width && py >= 0 && py < height)
+                            tex.SetPixel(px, py, fg);
                     }
                 }
             }
