@@ -22,7 +22,7 @@ import {
 
 type ViewId = 'designer' | 'inspector' | 'files' | 'guide';
 
-const STORAGE_KEY = 'armor_forge_config_v2';
+const STORAGE_KEY = 'armor_forge_config_v3';
 
 const NAV_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'designer', label: 'Designer' },

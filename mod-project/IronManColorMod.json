@@ -1,5 +1,6 @@
 {
   "presetName": "Mark LXXXV",
+  "customOverrideEnabled": true,
   "primaryColor": "#A8261E",
   "secondaryColor": "#D4A244",
   "arcReactorColor": "#8BE7FF",
@@ -8,6 +9,7 @@
   "metallic": 0.88,
   "smoothness": 0.72,
   "emissionIntensity": 3.2,
+  "showOnDecosTablet": true,
   "showConsoleInGarage": false,
   "consoleOnlyInGarage": true,
   "gazeClickSeconds": 0.55,
@@ -17,38 +19,10 @@
   "scanIntervalSeconds": 3.0,
   "requireSuitHierarchy": true,
   "exactMaterialAllowlist": [],
-  "suitAnchorKeywords": [
-    "ironman", "iron_man", "player_suit", "suit_body", "suit_arm", "suit_leg",
-    "suit_torso", "suit_helmet", "armor_suit", "gauntlet", "glove", "helmet",
-    "chestplate", "pauldron", "forearm", "bicep", "thigh", "shin", "boot",
-    "arcreactor", "arc_reactor", "repulsor", "thruster", "unibeam",
-    "mk85", "mk_85", "mark85", "mark_", "tony_suit", "armored", "hands_armor"
-  ],
-  "primaryKeywords": [
-    "armor_primary", "suit_primary", "ironman", "iron_man", "helmet",
-    "torso", "chestplate", "gauntlet", "glove", "pauldron", "bicep",
-    "forearm", "thigh", "shin", "boot"
-  ],
-  "secondaryKeywords": [
-    "armor_secondary", "suit_secondary", "armor_gold", "suit_gold",
-    "armor_trim", "suit_trim", "faceplate"
-  ],
-  "glowKeywords": [
-    "arc_reactor", "arcreactor", "repulsor", "thruster", "unibeam"
-  ],
-  "visorKeywords": [
-    "visor", "helmet_eye", "eye_glow", "optic"
-  ],
-  "excludeKeywords": [
-    "hud", "ui", "sky", "terrain", "shadow", "particle", "glass",
-    "loading", "transition", "armorforge_garageconsole",
-    "malibu", "garage", "floor", "ground", "wall", "ceiling", "roof",
-    "table", "cart", "rail", "platform", "pedestal", "stage", "prop",
-    "env", "room", "lightmap", "background", "bg_", "ring", "step",
-    "stair", "wire", "cable", "deck", "bay", "window", "door", "car",
-    "screen", "tablet", "canvas", "button", "arrow", "icon", "swatch",
-    "thumbnail", "tile", "menu", "pillar", "beam", "duct", "pipe",
-    "vent", "console", "monitor", "desk", "chair", "stool", "crate",
-    "shelf", "lamp", "light", "grid", "decoui", "deco_ui"
-  ]
+  "suitAnchorKeywords": [],
+  "primaryKeywords": ["helmet", "torso", "legs", "upperarm", "gauntlet", "hand", "armor", "suit", "body"],
+  "secondaryKeywords": ["greeble", "gold", "trim", "secondary", "accent", "faceplate"],
+  "glowKeywords": ["reactor", "repulsor", "thruster", "unibeam", "glow", "emiss"],
+  "visorKeywords": ["visor", "eye", "optic"],
+  "excludeKeywords": ["reactorglass", "glass", "shadow", "ui", "hud", "malibu", "floor"]
 }

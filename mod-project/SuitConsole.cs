@@ -65,6 +65,11 @@ namespace IronManColorMod
         private float _clickCooldownUntil;
         private string _currentSceneName = string.Empty;
         private bool _dockedInitially;
+        private Transform? _attachedTablet;
+        private ColorIndicator? _overrideToggleDot;
+        private bool _snapTabletNext;
+
+        public bool IsAttachedToTablet => _attachedTablet != null;
 
         private static readonly string[] SwatchHexes =
         {
@@ -103,13 +108,34 @@ namespace IronManColorMod
         public void DisableForScene()
         {
             _disabledForScene = true;
+            _attachedTablet = null;
             DestroyVisuals();
+        }
+
+        public void AttachToDecosTablet(Transform tabletTransform)
+        {
+            _attachedTablet = tabletTransform;
+            _disabledForScene = false;
+            _isOpen = true;
+            _dockedInitially = true;
+            _snapTabletNext = true;
+        }
+
+        public void DetachFromDecosTablet()
+        {
+            _attachedTablet = null;
+            if (!_mod.Config.ShowConsoleInGarage)
+            {
+                _isOpen = false;
+                DestroyVisuals();
+            }
         }
 
         public void OnSceneChanged(string sceneName, bool isStartupScene)
         {
             _currentSceneName = sceneName ?? string.Empty;
-            _disabledForScene = isStartupScene || !_mod.Config.ShowConsoleInGarage;
+            _attachedTablet = null;
+            _disabledForScene = isStartupScene;
             DestroyVisuals();
 
             if (_disabledForScene)
@@ -123,7 +149,8 @@ namespace IronManColorMod
 
         public void Update()
         {
-            if (_disabledForScene || !_mod.Config.ShowConsoleInGarage)
+            bool allowed = _attachedTablet != null || _mod.Config.ShowConsoleInGarage;
+            if (_disabledForScene || !allowed)
             {
                 if (_root != null)
                     DestroyVisuals();
@@ -137,21 +164,25 @@ namespace IronManColorMod
             if (_root == null || _panelGroup == null || _dockGroup == null)
             {
                 DestroyVisuals();
-                MelonLogger.Msg($"[SuitConsole] Building VR console in '{_currentSceneName}' (autoOpen={_isOpen})...");
+                MelonLogger.Msg($"[SuitConsole] Building CUSTOM DECOS color panel in '{_currentSceneName}'...");
                 BuildConsole();
                 if (_root == null)
                 {
                     _disabledForScene = true;
                     return;
                 }
-                if (!_dockedInitially)
+                if (_attachedTablet == null && !_dockedInitially)
                 {
                     PositionInFrontOfCamera(cam, 0.95f, -0.05f);
                     _dockedInitially = true;
                 }
             }
 
-            if (_dockGroup != null && !_isOpen)
+            if (_attachedTablet != null && _panelGroup != null)
+            {
+                PositionAboveDecosTablet(cam, _attachedTablet);
+            }
+            else if (_dockGroup != null && !_isOpen && _mod.Config.ShowConsoleInGarage)
             {
                 Vector3 targetPos = cam.transform.position
                                     + cam.transform.forward * 1.15f
@@ -171,10 +202,61 @@ namespace IronManColorMod
 
         private void SyncVisibility()
         {
-            if (_panelGroup != null && _panelGroup.activeSelf != _isOpen)
-                _panelGroup.SetActive(_isOpen);
-            if (_dockGroup != null && _dockGroup.activeSelf == _isOpen)
-                _dockGroup.SetActive(!_isOpen);
+            bool showPanel = _isOpen && (_attachedTablet != null || _mod.Config.ShowConsoleInGarage);
+            bool showDock = !_isOpen && _attachedTablet == null && _mod.Config.ShowConsoleInGarage;
+            if (_panelGroup != null && _panelGroup.activeSelf != showPanel)
+                _panelGroup.SetActive(showPanel);
+            if (_dockGroup != null && _dockGroup.activeSelf != showDock)
+                _dockGroup.SetActive(showDock);
+        }
+
+        private void PositionAboveDecosTablet(Camera cam, Transform tablet)
+        {
+            if (_panelGroup == null || tablet == null) return;
+            Vector3 center = tablet.position;
+            float halfH = 0.20f;
+            try
+            {
+                var renderers = tablet.GetComponentsInChildren<Renderer>(false);
+                if (renderers != null && renderers.Length > 0)
+                {
+                    bool hasBounds = false;
+                    Bounds combined = new Bounds(tablet.position, Vector3.zero);
+                    for (int i = 0; i < renderers.Length; i++)
+                    {
+                        var r = renderers[i];
+                        if (r == null) continue;
+                        if (!hasBounds)
+                        {
+                            combined = r.bounds;
+                            hasBounds = true;
+                        }
+                        else
+                        {
+                            combined.Encapsulate(r.bounds);
+                        }
+                    }
+                    if (hasBounds)
+                    {
+                        center = combined.center;
+                        halfH = Mathf.Clamp(combined.extents.y, 0.14f, 0.36f);
+                    }
+                }
+            }
+            catch
+            {
+                // Fallback to tablet pivot
+            }
+
+            Vector3 panelPos = center + Vector3.up * (halfH + 0.25f);
+            Vector3 look = panelPos - cam.transform.position;
+            if (look.sqrMagnitude < 0.001f) look = cam.transform.forward;
+            _panelGroup.transform.position = _snapTabletNext
+                ? panelPos
+                : Vector3.Lerp(_panelGroup.transform.position, panelPos, 0.25f);
+            _snapTabletNext = false;
+            _panelGroup.transform.rotation = Quaternion.LookRotation(look, Vector3.up);
+            _panelGroup.transform.localScale = Vector3.one * 0.72f;
         }
 
         private void BuildConsole()
@@ -203,16 +285,18 @@ namespace IronManColorMod
             _smoothnessBars.Clear();
             _emissionBars.Clear();
 
-            CreateQuad(_panelGroup.transform, "Backdrop", new Vector3(0f, -0.02f, 0.008f), new Vector2(0.78f, 0.64f), Hex("#0B0E14", 1f));
-            CreateQuad(_panelGroup.transform, "TopAccent", new Vector3(0f, 0.298f, 0.004f), new Vector2(0.78f, 0.006f), Hex("#E5A93B", 1f));
+            CreateQuad(_panelGroup.transform, "Backdrop", new Vector3(0f, -0.02f, 0.008f), new Vector2(0.78f, 0.64f), Hex("#071522", 1f));
+            CreateQuad(_panelGroup.transform, "TopAccent", new Vector3(0f, 0.298f, 0.004f), new Vector2(0.78f, 0.008f), Hex("#19A3E8", 1f));
+            CreateQuad(_panelGroup.transform, "BottomAccent", new Vector3(0f, -0.338f, 0.004f), new Vector2(0.78f, 0.006f), Hex("#19A3E8", 1f));
 
-            CreateLabel(_panelGroup.transform, "Title", new Vector3(-0.17f, 0.256f, 0f), new Vector2(0.36f, 0.038f), "GARAGE COLORS", Hex("#FFFFFF", 1f), Hex("#0B0E14", 1f));
-            AddLabeledButton(_panelGroup.transform, "btn_center", new Vector3(0.115f, 0.256f, 0f), new Vector2(0.125f, 0.042f), "CENTER", Hex("#1C2433", 1f), Hex("#E6E9EF", 1f), () =>
+            CreateLabel(_panelGroup.transform, "Title", new Vector3(-0.19f, 0.256f, 0f), new Vector2(0.32f, 0.038f), "CUSTOM COLORS", Hex("#E8F6FF", 1f), Hex("#071522", 1f));
+            AddLabeledButton(_panelGroup.transform, "btn_toggle_override", new Vector3(0.095f, 0.256f, 0f), new Vector2(0.165f, 0.042f), "MOD ON/OFF", Hex("#0F2A3F", 1f), Hex("#8BE7FF", 1f), () =>
             {
-                var c = GetActiveCamera();
-                if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
+                _mod.SetCustomOverrideEnabled(!_mod.Config.CustomOverrideEnabled);
             });
-            AddLabeledButton(_panelGroup.transform, "btn_hide", new Vector3(0.265f, 0.256f, 0f), new Vector2(0.11f, 0.042f), "HIDE", Hex("#261B1D", 1f), Hex("#FCA5A5", 1f), () =>
+            var toggleDotMat = CreateQuad(_panelGroup.transform, "override_dot", new Vector3(0.095f, 0.228f, -0.002f), new Vector2(0.155f, 0.009f), Hex("#22C55E", 1f));
+            _overrideToggleDot = new ColorIndicator { Mat = toggleDotMat };
+            AddLabeledButton(_panelGroup.transform, "btn_hide", new Vector3(0.265f, 0.256f, 0f), new Vector2(0.11f, 0.042f), "HIDE", Hex("#3D1418", 1f), Hex("#FCA5A5", 1f), () =>
             {
                 _isOpen = false;
             });
@@ -377,6 +461,9 @@ namespace IronManColorMod
                     c = Color.Lerp(c, Hex("#1A2130", 1f), 0.55f);
                 UpdateIndicator(kv.Value, c);
             }
+
+            if (_overrideToggleDot != null)
+                UpdateIndicator(_overrideToggleDot, cfg.CustomOverrideEnabled ? Hex("#22C55E", 1f) : Hex("#64748B", 1f));
 
             UpdateStepBar(_metallicBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Metallic) * 4f));
             UpdateStepBar(_smoothnessBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Smoothness) * 4f));
