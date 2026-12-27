@@ -6,6 +6,7 @@ on:
     paths:
       - "mod-project/**"
       - ".github/workflows/build-mod.yml"
+      - "*.zip"
 
 jobs:
   build:
@@ -14,20 +15,57 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check and extract Quest reference DLLs
+      - name: Locate and extract Quest reference DLLs
         run: |
-          if [ -f "mod-project/libs/Il2CppAssemblies.zip" ]; then
-            mkdir -p mod-project/libs/Il2CppAssemblies
-            unzip -o -q -j "mod-project/libs/Il2CppAssemblies.zip" "*.dll" -d mod-project/libs/Il2CppAssemblies
+          mkdir -p mod-project/libs/Il2CppAssemblies mod-project/libs/net8
+
+          # Search anywhere in the repo so uploads at root or subfolders work automatically
+          ASM_ZIP="$(find . -maxdepth 4 -iname "Il2CppAssemblies.zip" -not -path "./.git/*" | head -n 1 || true)"
+          NET8_ZIP="$(find . -maxdepth 4 -iname "net8.zip" -not -path "./.git/*" | head -n 1 || true)"
+
+          if [ -n "$ASM_ZIP" ]; then
+            echo "Found Il2CppAssemblies archive at: $ASM_ZIP"
+            unzip -o -q -j "$ASM_ZIP" "*.dll" -d mod-project/libs/Il2CppAssemblies
           fi
-          if [ -f "mod-project/libs/net8.zip" ]; then
-            mkdir -p mod-project/libs/net8
-            unzip -o -q -j "mod-project/libs/net8.zip" "*.dll" -d mod-project/libs/net8
+
+          if [ -n "$NET8_ZIP" ]; then
+            echo "Found net8 archive at: $NET8_ZIP"
+            unzip -o -q -j "$NET8_ZIP" "*.dll" -d mod-project/libs/net8
           fi
-          if [ ! -f "mod-project/libs/net8/MelonLoader.dll" ] || [ ! -f "mod-project/libs/Il2CppAssemblies/UnityEngine.CoreModule.dll" ]; then
-            echo "::error::Upload Il2CppAssemblies.zip and net8.zip (or extracted DLLs) into mod-project/libs/ before building."
+
+          # Also support loose DLL uploads anywhere in the repo
+          if [ ! -f "mod-project/libs/Il2CppAssemblies/UnityEngine.CoreModule.dll" ]; then
+            FOUND_UNITY="$(find . -iname "UnityEngine.CoreModule.dll" -not -path "./.git/*" | head -n 1 || true)"
+            if [ -n "$FOUND_UNITY" ]; then
+              cp -f "$(dirname "$FOUND_UNITY")"/*.dll mod-project/libs/Il2CppAssemblies/ || true
+            fi
+          fi
+
+          if [ ! -f "mod-project/libs/net8/MelonLoader.dll" ]; then
+            FOUND_ML="$(find . -iname "MelonLoader.dll" -not -path "./.git/*" | head -n 1 || true)"
+            if [ -n "$FOUND_ML" ]; then
+              cp -f "$(dirname "$FOUND_ML")"/*.dll mod-project/libs/net8/ || true
+            fi
+          fi
+
+          MISSING=0
+          if [ ! -f "mod-project/libs/Il2CppAssemblies/UnityEngine.CoreModule.dll" ]; then
+            echo "::error::Missing Il2CppAssemblies.zip (UnityEngine.CoreModule.dll not found anywhere in repo)."
+            MISSING=1
+          fi
+          if [ ! -f "mod-project/libs/net8/MelonLoader.dll" ]; then
+            echo "::error::Missing net8.zip (MelonLoader.dll not found anywhere in repo). Upload MelonLoader/com.camouflaj.salmon/MelonLoader/net8 as net8.zip."
+            MISSING=1
+          fi
+
+          if [ "$MISSING" -ne 0 ]; then
+            echo "=== Zip/DLL files currently in repo ==="
+            find . -maxdepth 4 \( -iname "*.zip" -o -iname "*.dll" \) -not -path "./.git/*" || true
             exit 1
           fi
+
+          echo "Il2CppAssemblies count: $(ls -1 mod-project/libs/Il2CppAssemblies/*.dll | wc -l)"
+          echo "net8 count: $(ls -1 mod-project/libs/net8/*.dll | wc -l)"
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
