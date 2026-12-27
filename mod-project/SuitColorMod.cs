@@ -253,7 +253,7 @@ namespace IronManColorMod
             _loggedFirstUpdate = false;
             _lastAppliedCount = -1;
             _activeDecosTablet = null;
-            _sceneReadyTime = Time.unscaledTime + 2.5f;
+            _sceneReadyTime = UnityEngine.Time.unscaledTime + 2.5f;
             _nextScanTime = _sceneReadyTime;
 
             LoggerInstance.Msg($"Scene loaded: '{_activeSceneName}' ({buildIndex}) | skip={_isNonPlayableScene}");
@@ -273,7 +273,7 @@ namespace IronManColorMod
             if (_isNonPlayableScene)
                 return;
 
-            float now = Time.unscaledTime;
+            float now = UnityEngine.Time.unscaledTime;
             if (now < _sceneReadyTime)
                 return;
 

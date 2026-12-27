@@ -419,7 +419,7 @@ namespace IronManColorMod
             _loggedFirstUpdate = false;
             _lastAppliedCount = -1;
             _activeDecosTablet = null;
-            _sceneReadyTime = Time.unscaledTime + 2.5f;
+            _sceneReadyTime = UnityEngine.Time.unscaledTime + 2.5f;
             _nextScanTime = _sceneReadyTime;
             LoggerInstance.Msg($"Scene loaded: '{_activeSceneName}' ({buildIndex}) | skip={_isNonPlayableScene}");
             try { _console?.OnSceneChanged(_activeSceneName, _isNonPlayableScene); }
@@ -429,7 +429,7 @@ namespace IronManColorMod
         public override void OnUpdate()
         {
             if (_isNonPlayableScene) return;
-            float now = Time.unscaledTime;
+            float now = UnityEngine.Time.unscaledTime;
             if (now < _sceneReadyTime) return;
             if (!_loggedFirstUpdate) { _loggedFirstUpdate = true; LoggerInstance.Msg($"[SafeBoot] Active in scene '{_activeSceneName}'."); }
             if (_activeDecosTablet != null && (_activeDecosTablet.gameObject == null || !_activeDecosTablet.gameObject.activeInHierarchy))
