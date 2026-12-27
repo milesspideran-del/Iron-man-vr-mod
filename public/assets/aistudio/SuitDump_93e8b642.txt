@@ -1,0 +1,1216 @@
+# Iron Man VR Suit Material Dump — Scene: Loading Scene (2026-12-27 14:45:16Z)
+
+[Debug]PlayerCoordinate(Clone) | MyriadPro-Regular SDF Hologram Health | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+MenuSuit_Geo_Legs | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+MenuSuit_Geo | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+MenuSuit_Geo | PlayerModel_Hand_R | Seared/Camouflaj/UI/Hologram Suit Menus
+Cube (1) | Red_Light_A_01 | Manta/Lit/Standard
+CH_Player_TS_Torso_Geo_old | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_RHand_Geo_old | PlayerModel_Hand_L | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_LHand_Geo_old | PlayerModel_Hand_L | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_ArcReactorGlass_Geo_old | Default-Material-SRP | Manta/Lit/Standard
+CH_Player_TS_ArcReactor_Geo_old | Default-Material-SRP | Manta/Lit/Standard
+Build Info | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+TextMeshPro | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+sphere | LoadingSceneSphere (Instance) | Seared/Camouflaj/UI/Menu Hologram Sphere
+sphere_inner_shadow | LoadingSceneSphereCircles (Instance) | Seared/Camouflaj/UI/HUD v2
+sphere_circle_load_02 | LoadingSceneSphereCircles (Instance) | Seared/Camouflaj/UI/HUD v2
+sphere_circle_dec_02 | LoadingSceneSphereCircles (Instance) | Seared/Camouflaj/UI/HUD v2
+sphere_circle_load_01 | LoadingSceneSphereCirclesWhite (Instance) | Seared/Camouflaj/UI/HUD v2
+sphere_circle_dec_01 | LoadingSceneSphereCircles (Instance) | Seared/Camouflaj/UI/HUD v2
+UIHUDGuidanceArrows | FX_Proto_InterationPointArrow (Instance) | Seared/Camouflaj/Salmon/UI/HUD/GuidanceArrows
+main_menu_room | Room Hologram | Seared/Unlit/Color
+menu_button_cube | ui_mainmenu_cube (Instance) | Seared/Camouflaj/UI/Menu Hologram Cube
+IronMan_VR_Logo_English_A_01 | IronMan_VR_Logo_Unlit_A_01_Mat (Instance) | Seared/Camouflaj/UI/Menu/Logo
+Label | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+TMP SubMesh [TextMeshProSprites] | TextMeshProSprites | Seared/TextMeshPro/Salmon/Sprite
+ImageRenderer | LoadingSceneImage (Instance) | Seared/Camouflaj/UI/Menu/Logo
+ui_movement_vignette | UIMovementVignette | Seared/Camouflaj/UI/Movement Vignette
+TextMeshPro (1) | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+CubeTrail | ui_button_trail | Seared/Camouflaj/UI/Menu/Cube Trail
+Hand (left) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Head | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Hand (right) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Label Line | UI Connection Line (Instance) | Seared/Camouflaj/UI/Menu/Laser Pointer
+Dot Laser | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+Direction | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+Label Line | UI Connection Line | Seared/Camouflaj/UI/Menu/Laser Pointer
+Particle System | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+LensFlare_Glow | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Streaks_Small | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+LensFlare_Beam | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+VFX_Unique_LogoLensFlare_A | VFX_Glow_LensFlares_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Streaks_Big | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Idle | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Pressed | VFX_WPN_REP_Flow_Beam_A_03 - Copy | Shader Graphs/VFX_Beams_RepulsorFlow_SG_A
+Particle System (5) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (1) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (6) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (10) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (9) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (3) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (7) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (8) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (4) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Particle System (2) | Suit_Hologram_DissolveParticle | VFX/Generic/VFX_Generic_Additive_B
+Body | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Corners | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Icon | ui_unityui_icons | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Icon | ui_unityui | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body | ui_unityui_icons | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Icon | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body Selected | ui_unityui_icons | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body Pressed | ui_unityui_icons | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body (2) | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body (1) | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Fill Background | ui_unityui | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body Selected | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body Pressed | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+
+# === Scene: Title Scene (2026-12-27 14:48:24Z) ===
+[Debug]PlayerCoordinate(Clone) | MyriadPro-Regular SDF Hologram Health | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+MenuSuit_Geo_Legs | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+MenuSuit_Geo | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+MenuSuit_Geo | PlayerModel_Hand_R | Seared/Camouflaj/UI/Hologram Suit Menus
+Cube (1) | Red_Light_A_01 | Manta/Lit/Standard
+CH_Player_TS_Torso_Geo_old | PlayerModel_Torso | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_RHand_Geo_old | PlayerModel_Hand_L | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_LHand_Geo_old | PlayerModel_Hand_L | Seared/Camouflaj/UI/Hologram Suit Menus
+CH_Player_TS_ArcReactorGlass_Geo_old | Default-Material-SRP | Manta/Lit/Standard
+CH_Player_TS_ArcReactor_Geo_old | Default-Material-SRP | Manta/Lit/Standard
+TextMeshPro | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+TMP SubMesh [TextMeshProSprites] | TextMeshProSprites | Seared/TextMeshPro/Salmon/Sprite
+TextMeshPro | MyriadPro-Regular SDF FadeInFix | Seared/TextMeshPro/Salmon/Mobile/Distance Field Fade In Fix
+IronMan_VR_Logo_English_A_01 | IronMan_VR_Logo_Unlit_A_01_Mat (Instance) | Seared/Camouflaj/UI/Menu/Logo
+CH_Player_TS_Torso_Geo | PlayerModel_Torso_Tutorial (Instance) | Seared/Camouflaj/UI/Hologram Suit
+CH_Player_TS_RHand_Geo | PlayerModel_Hand_R_Tutorial (Instance) | Seared/Camouflaj/UI/Hologram Suit
+Hand Forward Instruction | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+menu_button_decorations | ui_mainmenu_cube | Seared/Camouflaj/UI/Menu Hologram Cube
+IronMan_VR_Logo_A_01 | IronMan_VR_Logo_Unlit_A_01_Mat (Instance) | Seared/Camouflaj/UI/Menu/Logo
+Build Info | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+Label | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+IronMan_VR_Logo_English_A_01 | IronMan_VR_Logo_Credits_Unlit_A_01_Mat (Instance) | Seared/Camouflaj/UI/Menu/Logo
+menu_button_cube | ui_mainmenu_cube (Instance) | Seared/Camouflaj/UI/Menu Hologram Cube
+CH_Player_TS_RHand_Geo (1) | PlayerModel_Hand_R_Tutorial | Seared/Camouflaj/UI/Hologram Suit
+TextMeshPro | MyriadPro-Regular SDF Fadeout | Seared/TextMeshPro/Salmon/Mobile/Distance Field Fade Out
+Base_R_Lower_Geo | Deco_01_Hologram_IM_Part2_RightBaseGauntlet | Manta/Lit/Paint Hologram
+Base_L_Lower_Geo | Deco_01_Hologram_IM_Part2_LeftBaseGauntlet | Manta/Lit/Paint Hologram
+menu_button_cube | ui_mainmenu_cube | Seared/Camouflaj/UI/Menu Hologram Cube
+TextMeshPro (1) | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+ui_movement_vignette | UIMovementVignette | Seared/Camouflaj/UI/Movement Vignette
+Label Safety | MyriadPro-Regular SDF Material | Seared/TextMeshPro/Salmon/Mobile/Distance Field
+IronMan_VR_Logo_A_01 | IronMan_VR_Logo_Unlit_A_01_Mat | Seared/Camouflaj/UI/Menu/Logo
+IronMan_VR_Logo_English_A_01 (1) | IronMan_VR_Logo_Unlit_A_01_Mat | Seared/Camouflaj/UI/Menu/Logo
+Base_R_Upper_Geo | Deco_01_Hologram_IM_Part2_RightBaseGauntlet | Manta/Lit/Paint Hologram
+Base_L_Upper_Geo | Deco_01_Hologram_IM_Part2_LeftBaseGauntlet | Manta/Lit/Paint Hologram
+TMP SubMesh [MyriadPro-Regular SDF Fadeout] | MyriadPro-Regular SDF Fadeout | Seared/TextMeshPro/Salmon/Mobile/Distance Field Fade Out
+IronManReveal_Basic | Hidden/VFX/IronManReveal/System (1)/Output Particle Quad | Hidden/VFX/IronManReveal/System (1)/Output Particle Quad
+IronMan_VR_Logo_English_A_01 | IronMan_VR_Logo_Credits_Unlit_A_01_Mat | Seared/Camouflaj/UI/Menu/Logo
+CubeTrail | ui_button_trail | Seared/Camouflaj/UI/Menu/Cube Trail
+Dot Laser | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+Hand (left) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Head | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Hand (right) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Label Line | UI Connection Line | Seared/Camouflaj/UI/Menu/Laser Pointer
+Label Line | UI Connection Line (Instance) | Seared/Camouflaj/UI/Menu/Laser Pointer
+Direction | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+IM_R_Shoulder_Geo | Deco_01_Hologram_IM_Part1_Torso | Manta/Lit/Paint Hologram
+IM_Chest_Geo | Deco_01_Hologram_IM_Part1_Torso | Manta/Lit/Paint Hologram
+IM_Head_Geo | Deco_01_Hologram_IM_Part1_Helmet | Manta/Lit/Paint Hologram
+IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+IM_L_Shoulder_Geo | Deco_01_Hologram_IM_Part1_Torso | Manta/Lit/Paint Hologram
+IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+LensFlare_Glow | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Streaks_Small | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+LensFlare_Beam | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Pressed | VFX_WPN_REP_Flow_Beam_A_03 - Copy | Shader Graphs/VFX_Beams_RepulsorFlow_SG_A
+VFX_Unique_LogoLensFlare_A | VFX_Glow_LensFlares_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Streaks_Big | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Idle | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Corners | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Icon | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Mission Image (1) | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Mission Image | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Background | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Hover | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Press | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Icon | ui_unityui_icons | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body Pressed | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body Selected | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Fill Background | ui_unityui | Seared/Camouflaj/UI/Menu/Explosive Sprite
+Body (2) | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Body (1) | UIHUDDefault | Seared/Camouflaj/Salmon/UI/HUD/Default
+Scrolling Text (1) | UIDialogueChoiceScroll 1 | Seared/Camouflaj/UI/UIScrollTexture
+Scrolling Text | UIDialogueChoiceScroll | Seared/Camouflaj/UI/UIScrollTexture
+IronManReveal | Hidden/VFX/IronManReveal/System (1)/Output Particle Quad | Hidden/VFX/IronManReveal/System (1)/Output Particle Quad
+IronManBackgroundFog | Hidden/VFX/IronManBackground/System (1)/Output Particle Quad | Hidden/VFX/IronManBackground/System (1)/Output Particle Quad
+
+# === Scene: Cin_StarkGarage_Design_G99 (2026-12-27 14:48:50Z) ===
+[Debug]PlayerCoordinate(Clone) | MyriadPro-Regular SDF Hologram Health | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+Thrusters_7 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_6 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_5 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_4 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_3 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_2 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Thrusters_1 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_9 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_8 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_7 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_6 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_5 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_4 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_3 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_2 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Power_1 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_8 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_7 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_6 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_5 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_4 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_3 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_2 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Chassis_1 | Suit_Part_Hologram_Generic_Two (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+P_IrnM_Eq_Base_Repulsor_L_Geo_Gameplay | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+CH_IM_Weapon_L_RailCannon_A_01_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_SingularityBomb_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_BombCore_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Bomb_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_WeaponBay_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_FrontOuter_Micro_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_FrontInner_Micro_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_BackOuter_Micro_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_BackInner_Micro_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Bomb03_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Bomb02_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Bomb01_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_OuterBarrel_03_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_OuterBarrel_02_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_OuterBarrel_01_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_LinnerBarrel_02_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_InnerBarrel_03_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_InnerBarrel_01_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_BarrelHolder_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Missile_Center_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Missile_Attach_Outer_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Missile_Attach_Inner_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Cannister_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Barrel_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Supports_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_OuterBarrelTip_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_OuterBarrel_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_InnerBarrelTip_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_InnerBarrel_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_Housing_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingRotator_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingMissile_05_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingMissile_04_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingMissile_03_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingMissile_02_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingMissile_01_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+L_HomingInternals_Geo | Suit_Part_Hologram (Instance) | Seared/Camouflaj/UI/Hologram Suit Projected Light Garage
+Scrolling Text (1) | UIDialogueChoiceScroll 1 | Seared/Camouflaj/UI/UIScrollTexture
+Scrolling Text | UIDialogueChoiceScroll | Seared/Camouflaj/UI/UIScrollTexture
+notification_progress_bar | HUD_objective_pins_banners_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+text | MyriadPro-Regular SDF Hologram NoHack | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+mesh | HUD_objective_pins_banners_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+icon | HUD_objective_pins_icons | Seared/Camouflaj/UI/UIHologramOverlay
+target_circle | HUD_objective_pins (Instance) | Seared/Camouflaj/UI/HUD Overlay
+outer_circle | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+inner_circle | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+gaze_fill | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+gaze_background | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+direction_arrow | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+background | HUD_objective_pins_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+icons | HUD_objective_pins_icons_overlay | Seared/Camouflaj/UI/UIHologramOverlay
+text | MyriadPro-Regular SDF Hologram OverlayNH | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+mesh | HUD_notifications_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+notification_progress_bar | HUD_notifications_cinematics (Instance) | Seared/Camouflaj/UI/HUD v2
+text | MyriadPro-Regular SDF Overlay | Seared/TextMeshPro/Salmon/Mobile/Distance Field Overlay
+damage_sphere | HUD_damage_sphere_cinematics | Seared/Camouflaj/UI/HUD
+UIHUDGuidanceArrows (Teleport Node)(Clone) | LoadingSceneGuidingArrows (Instance) | Seared/Camouflaj/Salmon/UI/HUD/GuidanceArrows
+Line | TeleportNodeLine (Instance) | Seared/Camouflaj/UI/Menu/Laser Pointer
+teleport_node_top | TeleportNodeLockedBorderInverse (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+teleport_node_outer | TeleportNodeLockedBorder (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+Outer_Low_Cylinder | TeleportNodeBorder | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+Glow_Pointer | 19 - Default | Manta/Lit/Standard
+Base_Outer_Circle | TeleportNodeLockedBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Line | TeleportNodeLockedBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Dotted_Circle | TeleportNodeLockedBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Center_Circle | TeleportNodeLockedBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+teleport_node_top | TeleportNodeImportantBorderInverse (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+teleport_node_outer | TeleportNodeImportantBorder (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+Base_Outer_Circle | TeleportNodeImportantBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Line | TeleportNodeImportantBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Dotted_Circle | TeleportNodeImportantBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Center_Circle | TeleportNodeImportantBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+teleport_node_top | TeleportNodeBorderInverse (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+teleport_node_outer | TeleportNodeBorder (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Border
+Base_Outer_Circle | TeleportNodeBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Line | TeleportNodeBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Dotted_Circle | TeleportNodeBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+Base_Center_Circle | TeleportNodeBase (Instance) | Seared/Camouflaj/UI/Teleport/Teleport Node Base
+CH_Player_TS_Torso_Geo | CH_TS_Undersuit | Manta/Lit/Standard
+CH_Player_TS_Torso_Geo | CH_TS_Hand | Manta/Lit/Skin
+CH_Player_TS_Legs_Geo | CH_TS_Undersuit | Manta/Lit/Standard
+Cube (1) | Red_Light_A_01 | Manta/Lit/Standard
+Light_R_Upper_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+Light_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftLightGauntlet | Manta/Lit/Paint
+Light_R_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+Light_R_Lower_Base_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+Light_R_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+Light_L_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftLightGauntlet | Manta/Lit/Paint
+Light_L_Lower_Base_Geo | Deco_01_Base_IM_Part2_LeftLightGauntlet | Manta/Lit/Paint
+Light_L_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftLightGauntlet | Manta/Lit/Paint
+Heavy_R_Upper_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_R_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_RightHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+Heavy_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_LargeCliff_Top_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Mid_A_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_LargeCliff_Mid_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_SmallCliff_Mid_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_SmallCliff_Mid_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_LargeCliff_Top_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_SmallCliff_Base_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Top_A_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Base_A_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_SmallCliff_Base_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_LargeCliff_Mid_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_SmallCliff_Top_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_NBlend_Grass_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Top_A_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Mid_A_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_LargeCliff_Base_A_01_Geo_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+ForeGr_MBATRC_MedCliff_Base_A_LOD3 | MBM_Rock_Cliffs_A_01_DistanceBlend_Mat | Manta/Lit/LayeredSalmon
+SingleMesh ForeGr_Cin_StarkGarageAL_CeilingSconce_A_01_atlas | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_D_01_BaseStructureLMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+Cin_Stark_Garage_EmissiveProp_Atlas | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_02_LOD2 | ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_02_Mat_LOD2 | Manta/Lit/Standard
+Cin_Garage_Emissive_Atlas | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAP_Monitor_E_01_atlas | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_CenterStairs_A_01_Emissive_LOD2 | ForeGr_Cin_StarkGarageAA_CenterStairs_A_01_Emissive_Mat_LOD2 | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_DroneHall_Emissive_A_01_LOD2 | ForeGr_Cin_StarkGarageAA_DroneHall_Emissive_A_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_Wall_Emissive_E_01 | ForeGr_Cin_StarkGarageAA_Wall_Emissive_E_01_Mat | Shader Graphs/EmissiveTexture_Distance_Fade
+SingleMesh ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_01 | ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_KitchenCeiling_Emissive_A_01_LOD2 | ForeGr_Cin_StarkGarageAA_KitchenCeiling_Emissive_A_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_KitchenFloor_Emissive_A_01_LOD2 | ForeGr_Cin_StarkGarageAA_KitchenFloor_Emissive_A_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_01 | ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_02_Mat | Shader Graphs/Emissive_Distance_Fade
+SingleMesh ForeGr_Cin_StarkGarageAA_Wall_Emissive_G_01 | ForeGr_Cin_StarkGarageAA_Wall_Emissive_G_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Plate_A_01_Mat | ForeGr_Cin_StarkGarageAP_Plate_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_01 | ForeGr_Cin_StarkGarageAA_Stairs_Emissive_A_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAA_Wall_Emissive_C_01_LOD2 | ForeGr_Cin_StarkGarageAA_Wall_Emissive_C_02_Mat_LOD2 | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAL_Light_Emissive_B_01 | ForeGr_Cin_StarkGarageAL_Light_Emissive_B_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_KitchenHood_B_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_01_Mat | Manta/Lit/Standard
+SingleMesh ForeGr_Cin_StarkGarageAP_Cable_F_01_Geo | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_Int_StarkGarage_BasketballArcade_Hoop_A_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_Emissive_G_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_Wall_Emissive_G_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_KitchenFloor_Emissive_A_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_KitchenFloor_Emissive_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Elevator_Bake_C_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_KitchenMonitor_A_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_KitchenHood_B_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_KitchenHood_Emissive_B_02_Mat | Shader Graphs/Emissive_Distance_Fade
+ForeGr_Cin_StarkGarageAA_Stairs_H_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAVL_Arc_A_01 | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_FloorCenter_A_01_BaseStructureLMS (1) | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+Cin_Int_StarkGarage_Juicer_A_01_Geo_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_FloorCenter_A_01_BaseStructureLMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_KitchenCeiling_Emissive_A_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_KitchenCeiling_Emissive_A_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_Light_E_01 | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_LightBase_E_01 | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_CeilingSconce_A_01_LMS (1) | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Monitor_Screen_D_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_Light_Emissive_B_01_ImportantLMS | ForeGr_Cin_StarkGarageAL_Light_Emissive_B_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Monitor_Screen_C_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_B_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_G_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_I_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_FridayPanel_A_01_ImportantLMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_FridayPanel_A_01_LMS (1) | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_K_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_Stairs_Emissive_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageInt_BoxingGloves_Frame_A_01_LMS | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Elevator_Bake_A_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageInt_BoxingGloves_Arms_A_01_LMS | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_G_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Window_Trim_C_01_LMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Monitor_Screen_A_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Monitor_E_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_F_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Ceiling_Trim_A_01_BaseStructureLMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+Cin_Int_Fridge_Inside_Shelf_A_Geo_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Window_Trim_B_01_LMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneConveyor_A_01_LMS (2) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneConveyor_A_01_LMS (1) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneConveyor_A_01_LMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_Emissive_E_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_Wall_Emissive_E_01_Mat | Shader Graphs/EmissiveTexture_Distance_Fade
+ForeGr_Cin_StarkGarageAA_Window_Trim_A_01_LMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_KitchenMonitor_C_01_ImportantLMS | Cin_Stark_Garage_EmissiveProp_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_D_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_CenterStairs_A_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_CenterStairs_A_01_Emissive_ImportantLMS | ForeGr_Cin_StarkGarageAA_CenterStairs_A_01_Emissive_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_CenterStand_Emissive_A_01_ImportantLMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_F_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HallSupport_A_01_LMS (2) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HallSupport_A_01_LMS (3) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HallSupport_A_01_LMS (1) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HallSupport_A_01_LMS (4) | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_Light_Emissive_C_01_ImportantLMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageInt_PullUpBar_Frame_A_01_LMS | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_Emissive_C_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_Wall_Emissive_C_02_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Plate_A_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Plate_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_J_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+Cin_Int_Fridge_A_02_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageInt_PunchingBag_Frame_A_01_LMS (2) | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Stairs_E_01_LMS | ForeGr_Cin_StarkGarageAA_SharedMaterialStairs_01 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HoloProjectorFloor_A_01_ImportantLMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_E_01_BaseStructureLMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_Int_StarkGarage_BasketballArcade_A_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneCrane_A_01_LMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_Light_C_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_02_ImportantLMS | ForeGr_Cin_StarkGarageAA_Wall_Emissive_B_02_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneHall_Emissive_A_01_ImportantLMS | ForeGr_Cin_StarkGarageAA_DroneHall_Emissive_A_01_Mat_LOD2 | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_C_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_E_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_FrameKitchen_A_01_LMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Elevator_Bake_B_01_LMS | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_HallSupport_A_01_LMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneDoorFrame_A_01_LMS | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_DroneHall_A_01_BaseStructureLMS | ForeGr_Cin_StarkGarageAA_Trim_A_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAL_Light_Emissive_A_01_ImportantLMS (1) | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_Int_StarkGarage_BasketballArcade_Net_A_01_LMS | Cin_StarkGarageMA_Steel_B_01_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAP_Cable_A_01_LMSNOShadow | ForeGr_Cin_StarkGarageAP_Cable_Trim_A_01_Mat | Manta/Lit/Standard
+CupHighlight_Render | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Hint (Instance) | Seared/Camouflaj/Hologram
+globe_pin_sphere | GarageGlobePinSphere (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Satellite
+Digit_2 | Cin_Int_StarkGarage_BasketballArcade_Digits_Mat_LOD1 (Instance) | VFX/Generic/VFX_Generic_Additive_B
+drone_station_depth | drone_holotable_depth | Seared/Camouflaj/UI/Hologram Table Terrain Box
+drone_station_surface | drone_holotable_terrain | Seared/Camouflaj/UI/Garage Hologram Table Light
+drone_station_surface | drone_holotable_layer | Seared/Camouflaj/UI/Garage Hologram Table Terrain
+PS4_Sony_Trophies_Gold_A_01_DynamicLPE (1) | PS4_Sony_Trophies_Gold_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Frame_A_01_DynamicLPE (1) | ForeGr_Cin_StarkGarageAA_Frame_A_01_Mat_LOD2 | Manta/Lit/Standard
+Surface IK - Boxing Glove Center Bar | Default-Material-SRP | Manta/Lit/Standard
+CapsuleHighlight_Glass | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Hint (Instance) | Seared/Camouflaj/Hologram
+globe_easter_egg_location | garage_ui_easter_egg_meta (Instance) | Seared/Camouflaj/UI/HUD v2
+Digit_1 | Cin_Int_StarkGarage_BasketballArcade_Digits_Mat | VFX/Generic/VFX_Generic_Additive_B
+CapsuleHighlight_Body | Cin_Int_StarkGarage_Juicer_A_01_Feedback_InRange (Instance) | Seared/Camouflaj/Hologram
+drone_station_mask | drone_holotable_mask | Seared/Camouflaj/UI/Hologram Table Terrain Box Mask
+globe_rotation_ring_inner_new | GarageGlobeRotationCircle (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Text
+Score | Cin_Int_StarkGarage_BasketballArcade_Score_Mat | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+hologram_top | hologram_ui_top | Seared/Camouflaj/UI/HUD v2
+city_terrain_layer_03 | drone_holotable_terrain | Seared/Camouflaj/UI/Garage Hologram Table Light
+city_terrain_mirror_depth | suit_holotable_depth_fixed | Seared/Camouflaj/UI/Garage Hologram Table Mirror
+city_terrain_layer_01 | suit_holotable_layer | Seared/Camouflaj/UI/Garage Hologram Table Terrain
+hologram_air_grid_lines | hologram_air_grid_lines | Seared/Camouflaj/UI/Hologram Table
+hologram_air_grid_crosses | hologram_air_grid | Seared/Camouflaj/UI/Hologram Table Terrain Light
+city_terrain_mirror_mask | drone_holotable_mask | Seared/Camouflaj/UI/Hologram Table Terrain Box Mask
+ForeGr_Cin_StarkGarageAA_Frame_A_01_DynamicLPE_LOD3 (1) | ForeGr_Cin_StarkGarageAA_Frame_A_01_Mat_LOD3 | Manta/Lit/Standard
+Digit_2 | Cin_Int_StarkGarage_BasketballArcade_Digits_Mat | VFX/Generic/VFX_Generic_Additive_B
+CapsuleHighlight_Body | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Fail_PodBody | Seared/Camouflaj/Hologram
+TextMeshPro | MyriadPro-Regular SDF Hologram | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+ForeGr_Cin_StarkGarageAA_Elevator_A_01_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+globe_rotation_ring_highlight | GarageGlobeRotationCircle (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Text
+globe_satellite | GarageGlobeSatellite (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Satellite
+ForeGr_Cin_StarkGarageAA_Elevator_B_01_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+ForeGr_Cin_OverLookAP_Plate_A_01_LMSNOShadow | Cin_Garage_Prop_Atlas | Manta/Lit/Standard
+PressButton | Cin_Int_StarkGarage_BasketballArcade_PressButton_Mat | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+globe_satellite_orbit | GarageGlobeSatelliteOrbit (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Satellite
+Cin_Int_Fridge_Inside_Shelf_A_Geo_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+globe_rotation_ring_inner | GarageGlobeRotationCircle (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Text
+ForeGr_Cin_StarkGarageAA_Frame_A_01_DynamicLPE_LOD2 (1) | ForeGr_Cin_StarkGarageAA_Frame_A_01_Mat_LOD2 | Manta/Lit/Standard
+ui_movement_vignette | UIMovementVignette | Seared/Camouflaj/UI/Movement Vignette
+Cin_Int_Fridge_A_01_Geo_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+globe_rotation_ring_main | GarageGlobeRotationCircle (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Text
+globe_lowpoly | GarageGlobeHull (Instance) | Seared/Camouflaj/UI/Garage/Globe Hull
+globe_background_text | GarageGlobeBackgroundText | Seared/Camouflaj/UI/Garage/Garage Globe Text
+globe_lowpoly_wires | GarageGlobeHull (Instance) | Seared/Camouflaj/UI/Garage/Globe Hull
+Quad | GlobeUICircle | Seared/Camouflaj/Salmon/UI/HUD/HUD_Paralax_Basic CODE
+globe_grid | GarageGlobeGrid (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Grid
+Sphere001 | GlobeHologram (Instance) | Seared/Camouflaj/Hologram
+globe | GarageGlobe (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe
+ForeGr_Cin_StarkGarageAA_Frame_A_01_DynamicLPE_LOD1 (1) | ForeGr_Cin_StarkGarageAA_Frame_A_01_Mat_LOD1 | Manta/Lit/Standard
+Digit_1 | Cin_Int_StarkGarage_BasketballArcade_Digits_Mat_LOD1 (Instance) | VFX/Generic/VFX_Generic_Additive_B
+CapsuleHighlight_Glass | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Fail_PodGlass | Seared/Camouflaj/Hologram
+CapsuleHighlight_Body | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Hint (Instance) | Seared/Camouflaj/Hologram
+Flash | VFX_Cin_Int_BasketBall_ButtonFlash_A_01 | VFX/Generic/VFX_Generic_PanningRibbonEmissive_Amp_A
+Cin_Int_StarkGarage_BasketballArcade_A_01_GamePlayMaster | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+Cin_Int_StarkGarage_Juicer_A_01_Geo_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+HiScore | Cin_Int_StarkGarage_BasketballArcade_HiScore_Mat | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+ForeGr_Cin_Int_StarkGarage_BasketballArcade_Button_A_01_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+Surface IK - Boxing Glove Table R | Default-Material-SRP | Manta/Lit/Standard
+ForeGr_Cin_Int_StarkGarage_BasketballArcade_Hoop_A_01_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+CapsuleHighlight_Glass | Cin_Int_StarkGarage_Juicer_A_01_Feedback_InRange (Instance) | Seared/Camouflaj/Hologram
+PressButton_LOD1 | Cin_Int_StarkGarage_BasketballArcade_PressButton_Mat_LOD1 | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+Surface IK - Boxing Glove Table L | Default-Material-SRP | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageAA_Elevator_C_01_DynamicLPE | Cin_Garage_Emissive_Atlas | Manta/Lit/Standard
+CupHighlight_InRange_Render | Cin_Int_StarkGarage_Juicer_A_01_Feedback_InRange (Instance) | Seared/Camouflaj/Hologram
+CupHighlight_Error | Cin_Int_StarkGarage_Juicer_A_01_Feedback_Fail_Cup | Seared/Camouflaj/Hologram
+Time | Cin_Int_StarkGarage_BasketballArcade_Time_Mat | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+HiScore_LOD1 | Cin_Int_StarkGarage_BasketballArcade_HiScore_Mat_LOD1 | VFX/Interactibles/VFX_Interactibles_BasketBallScreenText_A
+MainMesh | Default Color Red | Alloy/Core
+Label_showname | MyriadPro-Regular SDF Hologram NoHack | Seared/TextMeshPro/Salmon/Mobile/Distance Field Hologram
+globe_rotation_ring_main_new | GarageGlobeRotationCircle (Instance) | Seared/Camouflaj/UI/Garage/Garage Globe Text
+Cin_Int_StarkGarage_BasketballArcade_ProgressText_A_01 | Cin_Int_StarkGarage_BasketballArcade_ProgressText_A_01_Mat (Instance) | VFX/Generic/VFX_Generic_Additive_B
+iron_man_lowpoly | IronManHull (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Optimized
+Decos Change VFX Grid | IronManDecosChangeVFXGrid | Seared/Camouflaj/UI/Garage/Iron Man Hull
+iron_man_lowpoly_grid | IronManHull (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Optimized
+Decos Change VFX | IronManDecosChangeVFX (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Suit
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_Legs_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_RHand_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_LHand_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_Torso_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_Helmet_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_LUpperArm_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+IronMan_SuitStationPose_Processed_Hologram | CH_IronMan_Hologram_RUpperArm_A_01_Mat (Instance) | Seared/Camouflaj/UI/Hologram Suit Garage Optimized
+trail | GarageGlobeTrail | Seared/Camouflaj/UI/Hologram Table Particle
+Hand (left) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Head | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Hand (right) | AimLineMat | Seared/Camouflaj/Salmon/UI/HUD/Laser
+Line Open | garage_ui_connection_line | Seared/Camouflaj/UI/Menu/Laser Pointer Color Correction
+Line | garage_ui_connection_line (Instance) | Seared/Camouflaj/UI/Menu/Laser Pointer Color Correction
+Location Pin Line | garage_ui_connection_line | Seared/Camouflaj/UI/Menu/Laser Pointer Color Correction
+Dot Laser | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+Location Pin Line (1) | GlobeUISprites | Seared/Camouflaj/Toolkit/VRGUI/Sprites/Default
+Direction | Laser Pointer Left | Seared/Camouflaj/UI/Menu/Laser Pointer
+Connection Line | garage_ui_connection_line | Seared/Camouflaj/UI/Menu/Laser Pointer Color Correction
+Friday_Eyelash_Geo | Friday_Part1_Eyelash | Shader Graphs/Friday_eyelashes
+FD_Head_Geo_old | GenericEyes_AO_Mat | Manta/Lit/Standard
+FD_Eyes_Geo_old | GenericEyes_Cornea_Mat | Manta/Lit/Standard
+ForeGr_Cin_StarkGarageInt_BoxingGlovesR_A_01_Geo | ForeGr_Cin_StarkGarageInt_BoxingGlovesR_A_01_Mat | Manta/Lit/Standard
+IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+IM_Chest_ArcWell_Geo | DefaultLit | Manta/Lit/Standard
+IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+ForeGr_Cin_StarkGarageInt_BoxingGlovesL_A_01_Geo | ForeGr_Cin_StarkGarageInt_BoxingGlovesR_A_01_Mat | Manta/Lit/Standard
+UI_Animated | FX_FRI_UI_A_01 | Seared/Camouflaj/UI/Hologram Table Particle
+Bubbles_Whole | VFX_CHR_FRI_GlowImpact | VFX/Generic/VFX_Generic_SimpleEmissive_Amp_A
+Bubbles_Small | CH_FD_FloatingParticles_A_03_Bubbles_Spawn | Hidden/InternalErrorShader
+EdgeParticle | VFX_Glow_LensFlares_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+LensFlare_Glow | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Streaks_Small | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+LensFlare_Beam | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+JuiceLongSquirt - mat (3) | VFX_Glow_Spark_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+VFX_CHR_FRI_Step_B_01 | CH_FD_FloatingParticles_A_05_GroundGlow | VFX/Generic/VFX_Generic_Additive_B
+FX_GroundGlow_Foot_R_TechLines | CH_FD_FloatingParticles_A_06_TechLines | VFX/Unique/VFX_Unique_TechLines_A
+Dust (1) | VFX_ALY_SJT_Thruster_Smoke_A_01 | VFX/Smoke/VFX_Smoke_Basic_Amp_B
+UI_Animated (1) | FX_FRI_UI_A_01 | Seared/Camouflaj/UI/Hologram Table Particle
+UI_Animated (2) | FX_FRI_UI_A_01 | Seared/Camouflaj/UI/Hologram Table Particle
+Streaks_Big | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Idle | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Splash | VFX_CIN_INT_Juicer_Splashes_A_01 | VFX/Generic/VFX_Generic_SimpleEmissive_Amp_A
+Pool(Color) (1) | VFX_CIN_INT_Juicer_Splashes_A_02 | VFX/EmissiveGrad/VFX_EmissiveGrad_VertShift2Sided_Amp_A
+JuiceLongSquirt - mat (2) | VFX_Glow_Spark_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Explosion | VFX_Glow_Streak_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+GlowLines | VFX_Glow_Spark_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Glow_Big | VFX_Glow_Spark_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Pool | VFX_CIN_INT_Juicer_Splashes_A_02 | VFX/EmissiveGrad/VFX_EmissiveGrad_VertShift2Sided_Amp_A
+Bubbles_Big | CH_FD_FloatingParticles_A_03_Bubbles_Spawn | Hidden/InternalErrorShader
+Glow_Lines | VFX_Glow_LensFlares_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Ground_Glow | VFX_Glow_NoTexture_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Glows_Burst | VFX_Glow_LensFlares_AMP_A | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+FX_FRI_PS_Circles_L | FX_FRI_Ring | VFX/Generic/VFX_Generic_MultiplyEmissive_Amp_A
+FX_FRI_PS_Circles_M | FX_FRI_Ring | VFX/Generic/VFX_Generic_MultiplyEmissive_Amp_A
+FX_FRI_PS_Circles_S | FX_FRI_Ring | VFX/Generic/VFX_Generic_MultiplyEmissive_Amp_A
+Bubbles_Trailing | CH_FD_FloatingParticles_A_03_Bubbles_Spawn | Hidden/InternalErrorShader
+Pressed | VFX_WPN_REP_Flow_Beam_A_03 - Copy | Shader Graphs/VFX_Beams_RepulsorFlow_SG_A
+Icon | VFX_CIN_Error_A_01_mat | VFX/Generic/VFX_Generic_Glow_Add_AMP_A
+Splash(Color) | VFX_CIN_INT_Juicer_Splashes_A_01 | VFX/Generic/VFX_Generic_SimpleEmissive_Amp_A
+UI | FX_FRI_UI_A_01 | Seared/Camouflaj/UI/Hologram Table Particle
+Sprite | garage_ui_easter_egg (Instance) | Seared/Camouflaj/UI/HUD v2
+HoloVoxels | Hidden/VFX/HoloVoxels_SuitStation/System (1)/Output Particle Quad | Hidden/VFX/HoloVoxels_SuitStation/System (1)/Output Particle Quad
+IronManHologramVFX | Hidden/VFX/IronManHologram/System (1)/Output Particle Quad | Hidden/VFX/IronManHologram/System (1)/Output Particle Quad
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:20:44Z) ===
+[SuitDecoApplicator] CH_Player_TS_Arm_L_Geo | DefaultLit | Manta/Lit/Standard
+  SHADER PROPS (Manta/Lit/Standard):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] CH_Player_TS_Arm_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_L_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Torso_Geo | CH_TS_Hand | Manta/Lit/Skin
+  SHADER PROPS (Manta/Lit/Skin):
+    _BaseColor:Color, _Cutoff:Range, _BumpScale:Float, _Smoothness:Range, _BumpMapMinMipLevel:Range, _Transmission:Range, _Thickness:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableWrinkleMap:Float, _WrinkleMaskCount:Range, _EnableTransmission:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] IM_Chest_ArcWell_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+  SHADER PROPS (Manta/Lit/Paint):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float, _DirectMode:Float, _IndirectMode:Float, _CubeMapBlend:Range, _UseSliderForPaintMetallic:Float, _PaintMetallic:Range, _UseSliderForPaintRoughness:Float, _PaintRoughness:Range, _PaintSpecularSaturation:Float, _EmissionWeight:Float
+[SuitDecoApplicator] IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_01_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_02_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_03_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_04_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_05_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingRotator_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_02_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_03_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_04_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_05_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingRotator_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_palm_marker | Default-Material-SRP | Manta/Lit/Standard
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_01_Base_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] R_Base_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+  SHADER PROPS (Hidden/InternalErrorShader):
+    
+[SuitDecoApplicator] R_InnerBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Housing_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Supports_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_InnerBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Housing_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Supports_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_WeaponBay_Geo | IM_Weapons | Manta/Lit/Paint
+
+# === SuitDecosDisplay in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:20:44Z) ===
+[SuitDecosDisplay] Decos Change VFX | IronManDecosChangeVFX (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Suit
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull Suit):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+[SuitDecosDisplay] Decos Change VFX Grid | IronManDecosChangeVFXGrid | Seared/Camouflaj/UI/Garage/Iron Man Hull
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:20:45Z) ===
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_01_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_01_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:22:03Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_07_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_07_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_07_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_07_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_07_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_07_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_07_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_07_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_07_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_07_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_07_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_07_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_07_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_07_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_07_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_07_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_07_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_07_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_07_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_07_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_07_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_07_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_07_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_07_Base_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_07_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_07_Base_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:37:06Z) ===
+[SuitDecoApplicator] CH_Player_TS_Arm_L_Geo | DefaultLit | Manta/Lit/Standard
+  SHADER PROPS (Manta/Lit/Standard):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] CH_Player_TS_Arm_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_L_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Torso_Geo | CH_TS_Hand | Manta/Lit/Skin
+  SHADER PROPS (Manta/Lit/Skin):
+    _BaseColor:Color, _Cutoff:Range, _BumpScale:Float, _Smoothness:Range, _BumpMapMinMipLevel:Range, _Transmission:Range, _Thickness:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableWrinkleMap:Float, _WrinkleMaskCount:Range, _EnableTransmission:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] IM_Chest_ArcWell_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+  SHADER PROPS (Manta/Lit/Paint):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float, _DirectMode:Float, _IndirectMode:Float, _CubeMapBlend:Range, _UseSliderForPaintMetallic:Float, _PaintMetallic:Range, _UseSliderForPaintRoughness:Float, _PaintRoughness:Range, _PaintSpecularSaturation:Float, _EmissionWeight:Float
+[SuitDecoApplicator] IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_01_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_02_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_03_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_04_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_05_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingRotator_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_02_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_03_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_04_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_05_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingRotator_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_palm_marker | Default-Material-SRP | Manta/Lit/Standard
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_01_Base_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] R_Base_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+  SHADER PROPS (Hidden/InternalErrorShader):
+    
+[SuitDecoApplicator] R_InnerBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Housing_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Supports_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_InnerBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Housing_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Supports_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_WeaponBay_Geo | IM_Weapons | Manta/Lit/Paint
+
+# === SuitDecosDisplay in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:37:06Z) ===
+[SuitDecosDisplay] Decos Change VFX | IronManDecosChangeVFX (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Suit
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull Suit):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+[SuitDecosDisplay] Decos Change VFX Grid | IronManDecosChangeVFXGrid | Seared/Camouflaj/UI/Garage/Iron Man Hull
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:37:06Z) ===
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_01_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_01_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:38:12Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_O_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_O_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_O_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_O_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_O_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_O_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_O_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_O_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_O_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_O_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_O_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_O_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_O_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_O_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_O_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_O_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_O_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_O_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_O_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_O_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_O_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_O_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_O_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_O_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_O_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_O_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:38:26Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_M_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_M_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_M_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_M_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_M_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_M_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_M_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_M_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_M_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_M_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_M_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_M_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_M_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_M_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_M_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_M_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_M_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_M_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_M_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_M_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_M_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_M_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_M_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_M_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_M_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_M_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:38:36Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_A_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_A_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_A_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_A_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_A_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_A_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_A_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_A_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_A_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_A_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_A_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_A_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_A_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_A_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_A_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_A_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_A_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_A_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_A_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_A_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_A_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_A_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_A_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_A_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_A_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_A_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:38:44Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_N_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_N_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_N_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_N_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_N_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_N_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_N_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_N_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_N_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_N_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_N_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_N_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_N_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:44:18Z) ===
+[SuitDecoApplicator] CH_Player_TS_Arm_L_Geo | DefaultLit | Manta/Lit/Standard
+  SHADER PROPS (Manta/Lit/Standard):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] CH_Player_TS_Arm_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_L_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Torso_Geo | CH_TS_Hand | Manta/Lit/Skin
+  SHADER PROPS (Manta/Lit/Skin):
+    _BaseColor:Color, _Cutoff:Range, _BumpScale:Float, _Smoothness:Range, _BumpMapMinMipLevel:Range, _Transmission:Range, _Thickness:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableWrinkleMap:Float, _WrinkleMaskCount:Range, _EnableTransmission:Float, _EnableAlphaClip:Float
+[SuitDecoApplicator] IM_Chest_ArcWell_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+  SHADER PROPS (Manta/Lit/Paint):
+    _BaseColor:Color, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color, _MacroColor:Color, _MacroSmoothness:Float, _MicroColor:Color, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float, _DirectMode:Float, _IndirectMode:Float, _CubeMapBlend:Range, _UseSliderForPaintMetallic:Float, _PaintMetallic:Range, _UseSliderForPaintRoughness:Float, _PaintRoughness:Range, _PaintSpecularSaturation:Float, _EmissionWeight:Float
+[SuitDecoApplicator] IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_01_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_02_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_03_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_04_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_05_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingRotator_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_02_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_03_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_04_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_05_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingRotator_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_palm_marker | Default-Material-SRP | Manta/Lit/Standard
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_01_Base_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] R_Base_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+  SHADER PROPS (Hidden/InternalErrorShader):
+    
+[SuitDecoApplicator] R_InnerBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Housing_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Supports_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_InnerBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Housing_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Supports_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_WeaponBay_Geo | IM_Weapons | Manta/Lit/Paint
+
+# === SuitDecosDisplay in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:44:19Z) ===
+[SuitDecosDisplay] Decos Change VFX | IronManDecosChangeVFX (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Suit
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull Suit):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+[SuitDecosDisplay] Decos Change VFX Grid | IronManDecosChangeVFXGrid | Seared/Camouflaj/UI/Garage/Iron Man Hull
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:44:19Z) ===
+[SuitDecoApplicator] IM_Chest_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Head_Geo | Deco_N_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_N_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_N_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_N_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_N_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_N_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_N_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_N_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_N_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_N_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_N_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_N_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_N_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_N_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_N_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_N_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_N_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === SuitDecoApplicator in 'Cin_StarkGarage_Design_G99' (2026-12-27 15:44:37Z) ===
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_01_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_01_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+
+# === Scene 'Cin_StarkGarage_Design_G99' | apps=1 disps=1 armor=0 colorMgr=0 | renderers=145 directMats=0 (2026-12-27 15:52:39Z) ===
+[SuitDecoApplicator] CH_Player_TS_Arm_L_Geo | DefaultLit | Manta/Lit/Standard
+  SHADER PROPS (Manta/Lit/Standard):
+    _BaseColor:Color=#FFFFFFFF, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color=#000000FF, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color=#808080FF, _MacroColor:Color=#808080FF, _MacroSmoothness:Float, _MicroColor:Color=#808080FF, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float, _WireframeSettings:Vector
+[SuitDecoApplicator] CH_Player_TS_Arm_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_L_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Hand_R_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] CH_Player_TS_Torso_Geo | CH_TS_Hand | Manta/Lit/Skin
+  SHADER PROPS (Manta/Lit/Skin):
+    _BaseColor:Color=#FFFFFFFF, _Cutoff:Range, _BumpScale:Float, _Smoothness:Range, _BumpMapMinMipLevel:Range, _Transmission:Range, _Thickness:Range, _WrinkleMaskWeight0:Vector, _WrinkleMaskWeight1:Vector, _WrinkleMaskWeight2:Vector, _WrinkleMaskWeight3:Vector, _WrinkleMaskWeight4:Vector, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableWrinkleMap:Float, _WrinkleMaskCount:Range, _EnableTransmission:Float, _EnableAlphaClip:Float, _WireframeSettings:Vector
+[SuitDecoApplicator] IM_Chest_ArcWell_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_Chest_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+  SHADER PROPS (Manta/Lit/Paint):
+    _BaseColor:Color=#FFFFFFFF, _Cutoff:Range, _Smoothness:Range, _Metallic:Range, _EmissionColor:Color=#FFFFFFFF, _GrungeLeaks:Float, _GrungeScratches:Float, _GrungeCracks:Float, _GrungeContrast:Float, _GrungeAlbedoIntensity:Float, _GrungeSmoothness:Range, _GrungeAlbedo:Color=#FFFFFFFF, _MacroColor:Color=#808080FF, _MacroSmoothness:Float, _MicroColor:Color=#808080FF, _MicroSmoothness:Float, _GeoSpecAAScreenSpaceVariance:Range, _GeoSpecAAThreshold:Range, _Blend:Float, _SrcBlend:Float, _DstBlend:Float, _ZWrite:Float, _Cull:Float, _RenderMode:Float, _RenderQueueOffset:Float, _EnableNormalMap:Float, _EnableThreeWayGrunge:Float, _EnableGeoSpecAA:Float, _EnableLinearCentroid:Float, _EnablePlanarReflection:Float, _EnableDebugParameters:Float, _EnableAlphaClip:Float, _DirectMode:Float, _IndirectMode:Float, _CubeMapBlend:Range, _UseSliderForPaintMetallic:Float, _PaintMetallic:Range, _UseSliderForPaintRoughness:Float, _PaintRoughness:Range, _PaintSpecularSaturation:Float, _EmissionWeight:Float, _WireframeSettings:Vector
+[SuitDecoApplicator] IM_Head_Geo | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Lower_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Arm_Upper_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Hand_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_L_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Lower_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Arm_Upper_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Hand_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | IM_Part1 | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Preview_Hand_Geo | DefaultLit | Manta/Lit/Standard
+[SuitDecoApplicator] IM_R_Shoulder_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Upper_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_L_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo_old | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_HousingGreeble_Geo | Deco_01_Base_IM_Part2_LeftHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Bottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerBottom_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_LnnerTop_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_Top_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Base_TopRear_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Inner_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Heavy_L_Lower_Outer_Panel_Wing_Geo | Deco_01_Base_IM_Part2_LeftHeavyGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_01_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_02_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_03_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_04_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingMissile_05_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingRotator_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] L_HomingInternals_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_02_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_03_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_04_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingMissile_05_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_HomingRotator_A_01_Geo_old | CH_IM_Weapon_Homing_Missile_A_01_Mat | Manta/Lit/Standard
+[SuitDecoApplicator] L_palm_marker | Default-Material-SRP | Manta/Lit/Standard
+[SuitDecoApplicator] Light_R_Upper_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_ForearmLowBase_Geo | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Inner_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Base_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Lower_Greebles_Geo | Deco_01_Base_IM_Part2_RightHeavyGreeble | Manta/Lit/Paint
+[SuitDecoApplicator] Light_R_Outer_Panel_Geo | Deco_01_Base_IM_Part2_RightLightGauntlet | Manta/Lit/Paint
+[SuitDecoApplicator] R_Base_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+  SHADER PROPS (Hidden/InternalErrorShader):
+    
+[SuitDecoApplicator] R_InnerBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrelTip_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_OuterBarrel_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Housing_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_Supports_A_01_Geo_old | CH_IM_Weapon_WristCannon_A_01_Mat | Hidden/InternalErrorShader
+[SuitDecoApplicator] R_InnerBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_InnerBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrelTip_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_OuterBarrel_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Housing_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_Supports_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecoApplicator] R_WeaponBay_Geo | IM_Weapons | Manta/Lit/Paint
+[SuitDecosDisplay] Decos Change VFX | IronManDecosChangeVFX (Instance) | Seared/Camouflaj/UI/Garage/Iron Man Hull Suit
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull Suit):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color=#FFFFFFFF, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color=#5AA6FFFF, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _Spotlight1:Vector, _Spotlight2:Vector, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+[SuitDecosDisplay] Decos Change VFX Grid | IronManDecosChangeVFXGrid | Seared/Camouflaj/UI/Garage/Iron Man Hull
+  SHADER PROPS (Seared/Camouflaj/UI/Garage/Iron Man Hull):
+    _Alpha:Range, _UseBaseColor:Range, _Color:Color=#FFFFFFFF, _MinAlpha:Range, _MinAlphaUsePosition:Range, _MinAlphaPos:Range, _FresnelColor:Color=#5AA6FFFF, _FresnelBias:Range, _FresnelScale:Range, _FresnelPower:Range, _FresnelInverse:Range, _FresnelBackfaces:Range, _FresnelStepMin:Range, _FresnelStepMax:Range, _ColorChannelBloom:Range, _NoiseSize:Range, _NoiseScale:Range, _NoiseSpeed:Range, _SpotlightEffect:Range, _Spotlight1:Vector, _Spotlight2:Vector, _SpotlightRadius:Range, _SpotlightRadiusPow:Range, _SpotlightNoiseSpeed:Range, _SpotlightNoiseScale:Range, _SpotlightNoiseSize:Range, _SpotlightVertexOffset:Range, _SpotlightVertexOffsetPow:Range, _AllowHologramCollapse:Float, _ApplyHackEffect:Range, _ApplyColorOverride:Range, _NoiseAmount:Range, _HackedNoiseSize:Range, _HackedNoiseSpeed:Float, _HackedNoiseSpeedMult:Float
+
+# === Scene 'Cin_StarkGarage_Design_G99' | apps=1 disps=1 armor=0 colorMgr=0 | renderers=145 directMats=0 (2026-12-27 15:53:06Z) ===
+[SuitDecoApplicator] IM_R_Leg_Lower_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_R_Leg_Upper_Geo | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcGlass_A_01_Geo | Deco_01_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecoApplicator] IM_ArcReactor_A_01_Geo | Deco_01_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecoApplicator] IM_Torso_Break_01_A_01_Geo | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_L_A_01_Geo | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecoApplicator] Base_Repulsor_R_A_01_Geo | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part1_Legs | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part1_Torso | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part1_Helmet | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_RightHand | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_LeftHand | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_LeftUpperArm | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_RightUpperArm | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_LeftBaseGauntlet | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_ReactorGlass | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_Reactor | Manta/Lit/Paint
+[SuitDecosDisplay.Mapper] IronMan_SuitStationPose_Base | Deco_01_Base_IM_Part2_RightBaseGauntlet | Manta/Lit/Paint

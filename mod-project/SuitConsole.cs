@@ -445,7 +445,7 @@ namespace IronManColorMod
             CreateQuad(_panelGroup.transform, "TestBtnTrim", new Vector3(0.2225f, -0.306f, 0.012f), new Vector2(0.335f, 0.056f), Hex("#E8D39E", 1f), 3);
             AddLabeledButton(_panelGroup.transform, "btn_test_armour", new Vector3(0.2225f, -0.306f, 0f), new Vector2(0.325f, 0.046f), "TEST ARMOUR", Hex("#C6983E", 1f), Hex("#0B0E14", 1f), () =>
             {
-                _mod.SetCustomOverrideEnabled(true);
+                _mod.Config.CustomOverrideEnabled = true;
                 _mod.ForceApplyAndLog("TEST ARMOUR applied");
             }, layer: 5);
 
@@ -636,7 +636,7 @@ namespace IronManColorMod
                 if (_hoverTime >= dwellNeeded && Time.unscaledTime >= _clickCooldownUntil)
                 {
                     _hoverTime = 0f;
-                    _clickCooldownUntil = Time.unscaledTime + 0.55f;
+                    _clickCooldownUntil = Time.unscaledTime + 0.90f;
                     hitBtn.OnClick?.Invoke();
                 }
             }
