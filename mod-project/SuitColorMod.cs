@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.6", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.9.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.6 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.9.0 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
         }
 
         private void InstallHarmonyPatches()
