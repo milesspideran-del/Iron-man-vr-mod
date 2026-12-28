@@ -9,6 +9,14 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
   const sheenOpacity = Math.max(0.08, Math.min(0.65, config.metallic * 0.42 + config.smoothness * 0.28));
   const specHighlight = Math.max(0.12, Math.min(0.85, config.smoothness * 0.85));
 
+  const leftArmColor = config.leftArmColor || config.armsColor || config.primaryColor;
+  const rightArmColor = config.rightArmColor || config.armsColor || config.primaryColor;
+  const torsoColor = config.torsoColor || config.primaryColor;
+  const helmetColor = config.helmetColor || config.primaryColor;
+  const trimColor = config.trimColor || config.secondaryColor;
+  const undersuitColor = config.undersuitColor || '#7C3AED';
+  const lightsColor = config.lightsColor || config.repulsorColor;
+
   return (
     <div className="relative flex flex-col items-center justify-between overflow-hidden rounded-lg border border-[#3B4A59] bg-gradient-to-b from-[#17202A] via-[#0E151D] to-[#111821] p-4 sm:p-5 h-full">
       {/* Subtle cylindrical chamber spotlight beam */}
@@ -41,15 +49,33 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
               <stop offset="100%" stopColor="#0E151D" stopOpacity="0" />
             </radialGradient>
 
-            <linearGradient id="armor-primary-grad" x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stopColor={config.primaryColor} />
-              <stop offset="48%" stopColor={config.primaryColor} />
+            <linearGradient id="armor-torso-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor={torsoColor} />
+              <stop offset="48%" stopColor={torsoColor} />
+              <stop offset="100%" stopColor="#090C11" stopOpacity="0.92" />
+            </linearGradient>
+
+            <linearGradient id="armor-helmet-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor={helmetColor} />
+              <stop offset="48%" stopColor={helmetColor} />
+              <stop offset="100%" stopColor="#090C11" stopOpacity="0.92" />
+            </linearGradient>
+
+            <linearGradient id="armor-left-arm-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor={leftArmColor} />
+              <stop offset="48%" stopColor={leftArmColor} />
+              <stop offset="100%" stopColor="#090C11" stopOpacity="0.92" />
+            </linearGradient>
+
+            <linearGradient id="armor-right-arm-grad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor={rightArmColor} />
+              <stop offset="48%" stopColor={rightArmColor} />
               <stop offset="100%" stopColor="#090C11" stopOpacity="0.92" />
             </linearGradient>
 
             <linearGradient id="armor-secondary-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={config.secondaryColor} />
-              <stop offset="55%" stopColor={config.secondaryColor} />
+              <stop offset="0%" stopColor={trimColor} />
+              <stop offset="55%" stopColor={trimColor} />
               <stop offset="100%" stopColor="#181512" stopOpacity="0.88" />
             </linearGradient>
 
@@ -86,14 +112,14 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           {/* Shoulders / Pauldrons */}
           <path
             d="M118 164 L54 188 L36 244 L56 268 L96 244 L118 214 Z"
-            fill="url(#armor-primary-grad)"
+            fill="url(#armor-left-arm-grad)"
             stroke="#0A0D12"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
           <path
             d="M302 164 L366 188 L384 244 L364 268 L324 244 L302 214 Z"
-            fill="url(#armor-primary-grad)"
+            fill="url(#armor-right-arm-grad)"
             stroke="#0A0D12"
             strokeWidth="2.5"
             strokeLinejoin="round"
@@ -118,13 +144,13 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           {/* Outer upper arms */}
           <path
             d="M52 268 L44 336 L74 348 L96 264 Z"
-            fill="url(#armor-secondary-grad)"
+            fill="url(#armor-left-arm-grad)"
             stroke="#0A0D12"
             strokeWidth="2"
           />
           <path
             d="M368 268 L376 336 L346 348 L324 264 Z"
-            fill="url(#armor-secondary-grad)"
+            fill="url(#armor-right-arm-grad)"
             stroke="#0A0D12"
             strokeWidth="2"
           />
@@ -132,7 +158,7 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           {/* Torso / Upper chest base */}
           <path
             d="M116 154 L152 138 L268 138 L304 154 L318 228 L294 332 L262 396 L158 396 L126 332 L102 228 Z"
-            fill="url(#armor-primary-grad)"
+            fill="url(#armor-torso-grad)"
             stroke="#0A0D12"
             strokeWidth="2.5"
             strokeLinejoin="round"
@@ -152,16 +178,46 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
             strokeWidth="2"
           />
 
+          {/* Undersuit / flexible bodysuit joints (collar, underarms, rib seams) */}
+          <path
+            d="M174 126 L164 154 L256 154 L246 126 Z"
+            fill={undersuitColor}
+            stroke="#0A0D12"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M96 244 L118 214 L114 262 Z"
+            fill={undersuitColor}
+            stroke="#0A0D12"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M324 244 L302 214 L306 262 Z"
+            fill={undersuitColor}
+            stroke="#0A0D12"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M112 246 L142 308 L126 332 L102 228 Z"
+            fill={undersuitColor}
+            opacity="0.85"
+          />
+          <path
+            d="M308 246 L278 308 L294 332 L318 228 Z"
+            fill={undersuitColor}
+            opacity="0.85"
+          />
+
           {/* Chest pec plates */}
           <path
             d="M116 176 L176 178 L188 214 L156 262 L112 246 L106 206 Z"
-            fill={config.primaryColor}
+            fill={torsoColor}
             stroke="#0A0D12"
             strokeWidth="2"
           />
           <path
             d="M304 176 L244 178 L232 214 L264 262 L308 246 L314 206 Z"
-            fill={config.primaryColor}
+            fill={torsoColor}
             stroke="#0A0D12"
             strokeWidth="2"
           />
@@ -175,6 +231,30 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
             fill="url(#metallic-sheen)"
             opacity="0.55"
           />
+
+          {/* Glowing neon accent lights & seam lines */}
+          <g filter="url(#soft-glow)">
+            <path
+              d="M122 186 L170 188 L152 236"
+              fill="none"
+              stroke={lightsColor}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              opacity="0.95"
+            />
+            <path
+              d="M298 186 L250 188 L268 236"
+              fill="none"
+              stroke={lightsColor}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              opacity="0.95"
+            />
+            <line x1="58" y1="210" x2="88" y2="228" stroke={lightsColor} strokeWidth="2" strokeLinecap="round" opacity="0.9" />
+            <line x1="362" y1="210" x2="332" y2="228" stroke={lightsColor} strokeWidth="2" strokeLinecap="round" opacity="0.9" />
+            <line x1="52" y1="300" x2="72" y2="320" stroke={lightsColor} strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+            <line x1="368" y1="300" x2="348" y2="320" stroke={lightsColor} strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+          </g>
 
           {/* Rib & abdominal secondary segments */}
           <path
@@ -203,7 +283,7 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           />
           <path
             d="M192 288 L228 288 L232 384 L188 384 Z"
-            fill={config.primaryColor}
+            fill={torsoColor}
             stroke="#0A0D12"
             strokeWidth="2"
           />
@@ -231,7 +311,7 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           {/* Helmet dome */}
           <path
             d="M168 62 C168 34 188 22 210 22 C232 22 252 34 252 62 L256 106 C256 130 236 146 210 146 C184 146 164 130 164 106 Z"
-            fill="url(#armor-primary-grad)"
+            fill="url(#armor-helmet-grad)"
             stroke="#0A0D12"
             strokeWidth="2.5"
           />
@@ -264,7 +344,7 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
 
           {/* Left & Right Repulsor palm indicators */}
           <g>
-            <circle cx="58" cy="398" r="24" fill="#10141C" stroke={config.primaryColor} strokeWidth="3" />
+            <circle cx="58" cy="398" r="24" fill="#10141C" stroke={leftArmColor} strokeWidth="3" />
             <circle cx="58" cy="398" r="20" fill="url(#repulsor-glow-grad)" opacity="0.7" />
             <circle cx="58" cy="398" r="9.5" fill={config.repulsorColor} filter="url(#soft-glow)" />
             <circle cx="58" cy="398" r="5" fill="#FFFFFF" opacity="0.9" />
@@ -274,7 +354,7 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
           </g>
 
           <g>
-            <circle cx="362" cy="398" r="24" fill="#10141C" stroke={config.primaryColor} strokeWidth="3" />
+            <circle cx="362" cy="398" r="24" fill="#10141C" stroke={rightArmColor} strokeWidth="3" />
             <circle cx="362" cy="398" r="20" fill="url(#repulsor-glow-grad)" opacity="0.7" />
             <circle cx="362" cy="398" r="9.5" fill={config.repulsorColor} filter="url(#soft-glow)" />
             <circle cx="362" cy="398" r="5" fill="#FFFFFF" opacity="0.9" />

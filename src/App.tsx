@@ -24,10 +24,20 @@ type ViewId = 'designer' | 'inspector' | 'files' | 'guide';
 
 type ColorChannelKey = keyof Pick<
   SuitConfig,
-  'primaryColor' | 'secondaryColor' | 'arcReactorColor' | 'repulsorColor' | 'visorColor'
+  | 'torsoColor'
+  | 'helmetColor'
+  | 'leftArmColor'
+  | 'rightArmColor'
+  | 'legsColor'
+  | 'trimColor'
+  | 'undersuitColor'
+  | 'lightsColor'
+  | 'arcReactorColor'
+  | 'repulsorColor'
+  | 'visorColor'
 >;
 
-const STORAGE_KEY = 'armor_forge_config_v3';
+const STORAGE_KEY = 'armor_forge_config_v4';
 
 const NAV_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'designer', label: 'Armour Center' },
@@ -49,8 +59,14 @@ const ARMOUR_COLOUR_MATRIX: string[] = [
 ];
 
 const SUIT_PARTS: { key: ColorChannelKey; label: string; hint: string }[] = [
-  { key: 'primaryColor', label: 'Armor Primary', hint: 'Helmet dome, torso, legs' },
-  { key: 'secondaryColor', label: 'Armor Trim', hint: 'Faceplate, ribs, accents' },
+  { key: 'torsoColor', label: 'Torso Armor', hint: 'Chest & main body plates' },
+  { key: 'helmetColor', label: 'Helmet Dome', hint: 'Helmet dome & faceplate' },
+  { key: 'leftArmColor', label: 'Left Arm', hint: 'Left shoulder, bicep & gauntlet' },
+  { key: 'rightArmColor', label: 'Right Arm', hint: 'Right shoulder, bicep & gauntlet' },
+  { key: 'legsColor', label: 'Legs Armor', hint: 'Thighs, calves & boots' },
+  { key: 'trimColor', label: 'Armor Trim', hint: 'Ribs, greebles & gold accents' },
+  { key: 'undersuitColor', label: 'Bodysuit Fabric', hint: 'Inner mesh & undersuit cloth' },
+  { key: 'lightsColor', label: 'Armor Lights', hint: 'Glowing neon armor lines & seams' },
   { key: 'arcReactorColor', label: 'Arc Reactor', hint: 'Chest core emission' },
   { key: 'repulsorColor', label: 'Repulsor Glow', hint: 'Palms & flight thrusters' },
   { key: 'visorColor', label: 'Helmet Eyes', hint: 'Visor optic slit emission' },
@@ -77,7 +93,7 @@ function loadSavedConfig(): SuitConfig {
 export default function App() {
   const [view, setView] = useState<ViewId>('designer');
   const [config, setConfig] = useState<SuitConfig>(loadSavedConfig);
-  const [selectedChannel, setSelectedChannel] = useState<ColorChannelKey>('primaryColor');
+  const [selectedChannel, setSelectedChannel] = useState<ColorChannelKey>('torsoColor');
   const [symbols, setSymbols] = useState<ScannedSymbol[]>([]);
   const [scanSummary, setScanSummary] = useState('');
   const [toast, setToast] = useState<string | null>(null);
@@ -102,6 +118,15 @@ export default function App() {
       presetName: preset.name,
       primaryColor: preset.primaryColor,
       secondaryColor: preset.secondaryColor,
+      torsoColor: preset.primaryColor,
+      helmetColor: preset.primaryColor,
+      leftArmColor: preset.primaryColor,
+      rightArmColor: preset.primaryColor,
+      armsColor: preset.primaryColor,
+      legsColor: preset.primaryColor,
+      trimColor: preset.secondaryColor,
+      undersuitColor: '#7C3AED',
+      lightsColor: preset.repulsorColor,
       arcReactorColor: preset.arcReactorColor,
       repulsorColor: preset.repulsorColor,
       visorColor: preset.visorColor,

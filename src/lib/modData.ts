@@ -8,6 +8,15 @@ export interface SuitConfig {
   customOverrideEnabled: boolean;
   primaryColor: string;
   secondaryColor: string;
+  torsoColor: string;
+  helmetColor: string;
+  leftArmColor: string;
+  rightArmColor: string;
+  armsColor: string;
+  legsColor: string;
+  trimColor: string;
+  undersuitColor: string;
+  lightsColor: string;
   arcReactorColor: string;
   repulsorColor: string;
   visorColor: string;
@@ -132,6 +141,15 @@ export const DEFAULT_CONFIG: SuitConfig = {
   customOverrideEnabled: true,
   primaryColor: '#A8261E',
   secondaryColor: '#D4A244',
+  torsoColor: '#A8261E',
+  helmetColor: '#A8261E',
+  leftArmColor: '#A8261E',
+  rightArmColor: '#A8261E',
+  armsColor: '#A8261E',
+  legsColor: '#A8261E',
+  trimColor: '#D4A244',
+  undersuitColor: '#7C3AED',
+  lightsColor: '#38BDF8',
   arcReactorColor: '#8BE7FF',
   repulsorColor: '#A8F0FF',
   visorColor: '#D8FAFF',
@@ -196,6 +214,15 @@ export function generateConfigJson(config: SuitConfig): string {
     customOverrideEnabled: config.customOverrideEnabled,
     primaryColor: config.primaryColor.toUpperCase(),
     secondaryColor: config.secondaryColor.toUpperCase(),
+    torsoColor: (config.torsoColor || config.primaryColor).toUpperCase(),
+    helmetColor: (config.helmetColor || config.primaryColor).toUpperCase(),
+    leftArmColor: (config.leftArmColor || config.armsColor || config.primaryColor).toUpperCase(),
+    rightArmColor: (config.rightArmColor || config.armsColor || config.primaryColor).toUpperCase(),
+    armsColor: (config.armsColor || config.primaryColor).toUpperCase(),
+    legsColor: (config.legsColor || config.primaryColor).toUpperCase(),
+    trimColor: (config.trimColor || config.secondaryColor).toUpperCase(),
+    undersuitColor: (config.undersuitColor || '#7C3AED').toUpperCase(),
+    lightsColor: (config.lightsColor || '#38BDF8').toUpperCase(),
     arcReactorColor: config.arcReactorColor.toUpperCase(),
     repulsorColor: config.repulsorColor.toUpperCase(),
     visorColor: config.visorColor.toUpperCase(),
