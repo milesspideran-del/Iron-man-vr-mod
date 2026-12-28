@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.1", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.2", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.1 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}'.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.2 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
         }
 
         private void InstallHarmonyPatches()
@@ -314,6 +314,7 @@ namespace IronManColorMod
             if (_instance == null || __instance == null) return;
             try
             {
+                _instance._isNonPlayableScene = false;
                 _instance._activeDecosTablet = __instance;
                 if (_instance._config.ShowOnDecosTablet)
                 {
@@ -396,8 +397,21 @@ namespace IronManColorMod
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            _activeSceneName = sceneName ?? string.Empty;
-            _isNonPlayableScene = IsNonPlayableScene(_activeSceneName);
+            string loadedName = sceneName ?? string.Empty;
+            bool skipThis = IsNonPlayableScene(loadedName);
+
+            // Iron Man VR loads many scenes additively; if a helper/init/transition scene finishes
+            // after we are already inside a playable scene, do not lock OnUpdate or wipe cached suit state.
+            if (skipThis && !string.IsNullOrEmpty(_activeSceneName) && !IsNonPlayableScene(_activeSceneName) &&
+                loadedName.IndexOf("loading", StringComparison.OrdinalIgnoreCase) < 0 &&
+                loadedName.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                LoggerInstance.Msg($"Additive helper scene ignored: '{loadedName}' ({buildIndex}) — staying active in '{_activeSceneName}'.");
+                return;
+            }
+
+            _activeSceneName = loadedName;
+            _isNonPlayableScene = skipThis;
             _loggedFirstUpdate = false;
             _loggedShaderSummaryForScene = false;
             _lastAppliedCount = -1;
@@ -680,6 +694,7 @@ namespace IronManColorMod
 
                 int texSwapped = 0;
                 int colorFallback = 0;
+                int matErrors = 0;
 
                 for (int i = 0; i < _activeSuitMats.Count; i++)
                 {
@@ -687,90 +702,99 @@ namespace IronManColorMod
                     var m = st.Mat;
                     if (m == null || st.IsExcluded) continue;
 
-                    Color targetAlbedo = st.PartKind switch
+                    try
                     {
-                        SuitPartKind.Reactor => arcGlow,
-                        SuitPartKind.Helmet => helmetCol,
-                        SuitPartKind.LeftArm => leftArmCol,
-                        SuitPartKind.RightArm => rightArmCol,
-                        SuitPartKind.LeftGauntlet => leftGntCol,
-                        SuitPartKind.RightGauntlet => rightGntCol,
-                        SuitPartKind.Legs => legsCol,
-                        SuitPartKind.Trim => trimCol,
-                        _ => torsoCol
-                    };
-
-                    // Always keep OriginalEmissionTex intact so ONLY glowing slits/lines emit (never the whole plate!)
-                    if (st.EmissionProp != null && st.OriginalEmissionTex != null)
-                    {
-                        try { m.SetTexture(st.EmissionProp, st.OriginalEmissionTex); } catch { }
-                    }
-
-                    bool isSelfLit = st.PartKind == SuitPartKind.Reactor;
-
-                    if (st.AlbedoProp != null)
-                    {
-                        if (keepPattern && !isSelfLit && st.OriginalAlbedoTex != null)
+                        Color targetAlbedo = st.PartKind switch
                         {
-                            m.SetTexture(st.AlbedoProp, st.OriginalAlbedoTex);
+                            SuitPartKind.Reactor => arcGlow,
+                            SuitPartKind.Helmet => helmetCol,
+                            SuitPartKind.LeftArm => leftArmCol,
+                            SuitPartKind.RightArm => rightArmCol,
+                            SuitPartKind.LeftGauntlet => leftGntCol,
+                            SuitPartKind.RightGauntlet => rightGntCol,
+                            SuitPartKind.Legs => legsCol,
+                            SuitPartKind.Trim => trimCol,
+                            _ => torsoCol
+                        };
+
+                        // Always keep OriginalEmissionTex intact so ONLY glowing slits/lines emit (never the whole plate!)
+                        if (st.EmissionProp != null && st.OriginalEmissionTex != null)
+                        {
+                            try { m.SetTexture(st.EmissionProp, st.OriginalEmissionTex); } catch { }
+                        }
+
+                        bool isSelfLit = st.PartKind == SuitPartKind.Reactor;
+
+                        if (st.AlbedoProp != null)
+                        {
+                            if (keepPattern && !isSelfLit && st.OriginalAlbedoTex != null)
+                            {
+                                m.SetTexture(st.AlbedoProp, st.OriginalAlbedoTex);
+                                if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
+                                colorFallback++;
+                            }
+                            else
+                            {
+                                Texture2D swatch = st.PartKind switch
+                                {
+                                    SuitPartKind.Reactor => arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow),
+                                    SuitPartKind.Helmet => helmetSwatch ??= GetOrCreateSwatchTexture(_config.HelmetColor, helmetCol),
+                                    SuitPartKind.LeftArm => leftArmSwatch ??= GetOrCreateSwatchTexture(_config.LeftArmColor, leftArmCol),
+                                    SuitPartKind.RightArm => rightArmSwatch ??= GetOrCreateSwatchTexture(_config.RightArmColor, rightArmCol),
+                                    SuitPartKind.LeftGauntlet => leftGntSwatch ??= GetOrCreateSwatchTexture(_config.LeftGauntletColor, leftGntCol),
+                                    SuitPartKind.RightGauntlet => rightGntSwatch ??= GetOrCreateSwatchTexture(_config.RightGauntletColor, rightGntCol),
+                                    SuitPartKind.Legs => legsSwatch ??= GetOrCreateSwatchTexture(_config.LegsColor, legsCol),
+                                    SuitPartKind.Trim => trimSwatch ??= GetOrCreateSwatchTexture(_config.TrimColor, trimCol),
+                                    _ => torsoSwatch ??= GetOrCreateSwatchTexture(_config.TorsoColor, torsoCol)
+                                };
+                                m.SetTexture(st.AlbedoProp, swatch);
+                                if (st.HasBaseColor && !isSelfLit) m.SetColor("_BaseColor", Color.white);
+                                texSwapped++;
+                            }
+                        }
+                        else
+                        {
                             if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
                             colorFallback++;
                         }
+
+                        if (st.PartKind == SuitPartKind.Reactor)
+                        {
+                            try { m.EnableKeyword("_EMISSION"); } catch { }
+                            Color hdrArc = arcGlow * (glowMult * 1.35f);
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrArc);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult * 1.35f);
+                            if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow * Math.Max(1.0f, glowMult * 0.45f));
+                        }
                         else
                         {
-                            Texture2D swatch = st.PartKind switch
+                            if (st.HasUsePaintMet) m.SetFloat("_UseSliderForPaintMetallic", 1f);
+                            if (st.HasPaintMet) m.SetFloat("_PaintMetallic", met);
+                            if (st.HasUsePaintRough) m.SetFloat("_UseSliderForPaintRoughness", 1f);
+                            if (st.HasPaintRough) m.SetFloat("_PaintRoughness", rough);
+                            if (st.HasMetallic) m.SetFloat("_Metallic", met);
+                            if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
+
+                            try { m.EnableKeyword("_EMISSION"); } catch { }
+                            if (st.PartKind == SuitPartKind.Helmet)
                             {
-                                SuitPartKind.Reactor => arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow),
-                                SuitPartKind.Helmet => helmetSwatch ??= GetOrCreateSwatchTexture(_config.HelmetColor, helmetCol),
-                                SuitPartKind.LeftArm => leftArmSwatch ??= GetOrCreateSwatchTexture(_config.LeftArmColor, leftArmCol),
-                                SuitPartKind.RightArm => rightArmSwatch ??= GetOrCreateSwatchTexture(_config.RightArmColor, rightArmCol),
-                                SuitPartKind.LeftGauntlet => leftGntSwatch ??= GetOrCreateSwatchTexture(_config.LeftGauntletColor, leftGntCol),
-                                SuitPartKind.RightGauntlet => rightGntSwatch ??= GetOrCreateSwatchTexture(_config.RightGauntletColor, rightGntCol),
-                                SuitPartKind.Legs => legsSwatch ??= GetOrCreateSwatchTexture(_config.LegsColor, legsCol),
-                                SuitPartKind.Trim => trimSwatch ??= GetOrCreateSwatchTexture(_config.TrimColor, trimCol),
-                                _ => torsoSwatch ??= GetOrCreateSwatchTexture(_config.TorsoColor, torsoCol)
-                            };
-                            m.SetTexture(st.AlbedoProp, swatch);
-                            if (st.HasBaseColor && !isSelfLit) m.SetColor("_BaseColor", Color.white);
-                            texSwapped++;
+                                Color hdrVisor = visorGlow * (glowMult * 1.45f);
+                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrVisor);
+                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.20f));
+                            }
+                            else
+                            {
+                                Color hdrLights = lightsCol * (glowMult * 1.30f);
+                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrLights);
+                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(0.8f, glowMult * 1.15f));
+                            }
                         }
                     }
-                    else
+                    catch (Exception matEx)
                     {
-                        if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
-                        colorFallback++;
-                    }
-
-                    if (st.PartKind == SuitPartKind.Reactor)
-                    {
-                        try { m.EnableKeyword("_EMISSION"); } catch { }
-                        Color hdrArc = arcGlow * (glowMult * 1.35f);
-                        if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrArc);
-                        if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult * 1.35f);
-                        if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow * Math.Max(1.0f, glowMult * 0.45f));
-                    }
-                    else
-                    {
-                        if (st.HasUsePaintMet) m.SetFloat("_UseSliderForPaintMetallic", 1f);
-                        if (st.HasPaintMet) m.SetFloat("_PaintMetallic", met);
-                        if (st.HasUsePaintRough) m.SetFloat("_UseSliderForPaintRoughness", 1f);
-                        if (st.HasPaintRough) m.SetFloat("_PaintRoughness", rough);
-                        if (st.HasMetallic) m.SetFloat("_Metallic", met);
-                        if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
-
-                        try { m.EnableKeyword("_EMISSION"); } catch { }
-                        if (st.PartKind == SuitPartKind.Helmet)
-                        {
-                            Color hdrVisor = visorGlow * (glowMult * 1.45f);
-                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrVisor);
-                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.20f));
-                        }
-                        else
-                        {
-                            Color hdrLights = lightsCol * (glowMult * 1.30f);
-                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrLights);
-                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(0.8f, glowMult * 1.15f));
-                        }
+                        matErrors++;
+                        if (matErrors <= 3)
+                            LoggerInstance.Warning($"[SuitPaint] Failed on '{st.MatName}' [{st.PartKind}]: {matEx.Message}");
                     }
                 }
 
@@ -778,9 +802,9 @@ namespace IronManColorMod
                 _lastAppliedSignature = sig;
                 _lastAppliedCount = _activeSuitMats.Count;
 
-                if (verbose)
+                if (verbose || matErrors > 0 || _activeSuitMats.Count == 0 || (texSwapped == 0 && colorFallback == 0))
                 {
-                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} tint={colorFallback}");
+                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} override={_config.CustomOverrideEnabled} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} tint={colorFallback} errs={matErrors}");
                 }
             }
             catch (Exception ex)
@@ -1009,6 +1033,7 @@ namespace IronManColorMod
 
             var tex = new Texture2D(4, 4);
             tex.name = $"ArmorForge_Swatch_{key}";
+            tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
             tex.filterMode = FilterMode.Bilinear;
             tex.wrapMode = TextureWrapMode.Repeat;
             for (int y = 0; y < 4; y++)
