@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.2", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.3", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.2 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.3 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
         }
 
         private void InstallHarmonyPatches()
@@ -809,7 +809,7 @@ namespace IronManColorMod
             }
             catch (Exception ex)
             {
-                LoggerInstance.Warning($"ApplyPaletteToSuits error: {ex.Message}");
+                LoggerInstance.Warning($"ApplyPaletteToSuits error: {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}");
             }
         }
 
@@ -1021,21 +1021,29 @@ namespace IronManColorMod
             }
 
             _cachedMats[id] = st;
-            LoggerInstance.Msg($"[SuitPaint] Cached '{st.MatName}' [{kind}] | albedo={st.AlbedoProp ?? "NONE"} ({(st.OriginalAlbedoTex != null ? $"{st.OriginalAlbedoTex.name} {st.OriginalAlbedoTex.width}x{st.OriginalAlbedoTex.height}" : "-")}) | emiss={st.EmissionProp ?? "NONE"} w={st.OriginalEmissionWeight:F2} col=#{ColorUtility.ToHtmlStringRGB(st.OriginalEmissionColor)}");
+            LoggerInstance.Msg($"[SuitPaint] Cached '{st.MatName}' [{kind}] | albedo={st.AlbedoProp ?? "NONE"} ({(st.OriginalAlbedoTex != null ? $"{st.OriginalAlbedoTex.name} {st.OriginalAlbedoTex.width}x{st.OriginalAlbedoTex.height}" : "-")}) | emiss={st.EmissionProp ?? "NONE"} w={st.OriginalEmissionWeight:F2} col=#{ToHexRgb(st.OriginalEmissionColor)}");
             return st;
+        }
+
+        private static string ToHexRgb(Color c)
+        {
+            int r = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f), 0, 255);
+            int g = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f), 0, 255);
+            int b = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f), 0, 255);
+            return $"{r:X2}{g:X2}{b:X2}";
         }
 
         private Texture2D GetOrCreateSwatchTexture(string hexKey, Color c)
         {
-            string key = string.IsNullOrWhiteSpace(hexKey) ? $"#{ColorUtility.ToHtmlStringRGB(c)}" : hexKey.Trim();
+            string key = string.IsNullOrWhiteSpace(hexKey) ? $"#{ToHexRgb(c)}" : hexKey.Trim();
             if (_swatchTextures.TryGetValue(key, out var existing) && existing != null)
                 return existing;
 
             var tex = new Texture2D(4, 4);
-            tex.name = $"ArmorForge_Swatch_{key}";
-            tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
-            tex.filterMode = FilterMode.Bilinear;
-            tex.wrapMode = TextureWrapMode.Repeat;
+            try { tex.name = $"ArmorForge_Swatch_{key}"; } catch { }
+            try { tex.hideFlags = HideFlags.DontUnloadUnusedAsset; } catch { }
+            try { tex.filterMode = FilterMode.Bilinear; } catch { }
+            try { tex.wrapMode = TextureWrapMode.Repeat; } catch { }
             for (int y = 0; y < 4; y++)
             {
                 for (int x = 0; x < 4; x++)
@@ -1147,10 +1155,11 @@ namespace IronManColorMod
                 return existing;
 
             const int N = 128;
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
-            tex.name = $"ArmorForge_Arc_{shape}";
-            tex.filterMode = FilterMode.Bilinear;
-            tex.wrapMode = TextureWrapMode.Clamp;
+            var tex = new Texture2D(N, N);
+            try { tex.name = $"ArmorForge_Arc_{shape}"; } catch { }
+            try { tex.hideFlags = HideFlags.DontUnloadUnusedAsset; } catch { }
+            try { tex.filterMode = FilterMode.Bilinear; } catch { }
+            try { tex.wrapMode = TextureWrapMode.Clamp; } catch { }
 
             Color frameCol = new Color(0.06f, 0.08f, 0.11f, 1f);
             Color rimCol = new Color(0.18f, 0.22f, 0.28f, 1f);
