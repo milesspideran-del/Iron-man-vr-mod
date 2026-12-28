@@ -24,6 +24,11 @@ namespace IronManColorMod
         public bool CustomOverrideEnabled { get; set; } = true;
         public string PrimaryColor { get; set; } = "#A8261E";
         public string SecondaryColor { get; set; } = "#D4A244";
+        public string TorsoColor { get; set; } = "#A8261E";
+        public string HelmetColor { get; set; } = "#A8261E";
+        public string ArmsColor { get; set; } = "#A8261E";
+        public string LegsColor { get; set; } = "#A8261E";
+        public string TrimColor { get; set; } = "#D4A244";
         public string ArcReactorColor { get; set; } = "#8BE7FF";
         public string RepulsorColor { get; set; } = "#A8F0FF";
         public string VisorColor { get; set; } = "#D8FAFF";
@@ -101,10 +106,14 @@ namespace IronManColorMod
             public float OriginalPaintRough;
             public float OriginalMetallic;
             public float OriginalSmoothness;
-            public bool IsReactor;
+            public bool IsTorso;
             public bool IsHelmet;
-            public bool IsHand;
-            public bool IsTrimPart;
+            public bool IsArms;
+            public bool IsLegs;
+            public bool IsTrim;
+            public bool IsReactor;
+            public bool IsRepulsor;
+            public bool IsVisor;
             public bool IsExcluded;
             public bool HasBaseColor;
             public bool HasEmissionColor;
@@ -570,6 +579,11 @@ namespace IronManColorMod
                 if (!force && sig == _lastAppliedSignature && _activeSuitMats.Count == _lastAppliedCount)
                     return;
 
+                Color torsoCol = ParseHex(_config.TorsoColor, ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f)));
+                Color helmetCol = ParseHex(_config.HelmetColor, ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f)));
+                Color armsCol = ParseHex(_config.ArmsColor, ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f)));
+                Color legsCol = ParseHex(_config.LegsColor, ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f)));
+                Color trimCol = ParseHex(_config.TrimColor, ParseHex(_config.SecondaryColor, new Color(0.83f, 0.64f, 0.27f, 1f)));
                 Color primary = ParseHex(_config.PrimaryColor, new Color(0.66f, 0.15f, 0.12f, 1f));
                 Color secondary = ParseHex(_config.SecondaryColor, new Color(0.83f, 0.64f, 0.27f, 1f));
                 Color arcGlow = ParseHex(_config.ArcReactorColor, new Color(0.55f, 0.91f, 1f, 1f));
@@ -582,9 +596,16 @@ namespace IronManColorMod
                 float glowMult = Math.Max(1.0f, _config.EmissionIntensity);
                 float partGlowWeight = Math.Max(0.8f, _config.EmissionIntensity * 0.65f);
 
+                Texture2D? torsoSwatch = null;
+                Texture2D? helmetSwatch = null;
+                Texture2D? armsSwatch = null;
+                Texture2D? legsSwatch = null;
+                Texture2D? trimSwatch = null;
                 Texture2D? primarySwatch = null;
                 Texture2D? secondarySwatch = null;
                 Texture2D? arcSwatch = null;
+                Texture2D? repulsorSwatch = null;
+                Texture2D? visorSwatch = null;
 
                 int texSwapped = 0;
                 int colorFallback = 0;
@@ -595,15 +616,34 @@ namespace IronManColorMod
                     var m = st.Mat;
                     if (m == null || st.IsExcluded) continue;
 
-                    Color targetAlbedo = st.IsReactor ? arcGlow : (st.IsTrimPart ? secondary : primary);
+                    Color targetAlbedo = st.IsReactor ? arcGlow :
+                                         st.IsVisor ? visorGlow :
+                                         st.IsRepulsor ? repulsorGlow :
+                                         st.IsHelmet ? helmetCol :
+                                         st.IsArms ? armsCol :
+                                         st.IsLegs ? legsCol :
+                                         st.IsTrim ? trimCol :
+                                         st.IsTorso ? torsoCol : primary;
 
                     if (st.AlbedoProp != null)
                     {
                         Texture2D swatch;
                         if (st.IsReactor)
                             swatch = arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow);
-                        else if (st.IsTrimPart)
-                            swatch = secondarySwatch ??= GetOrCreateSwatchTexture(_config.SecondaryColor, secondary);
+                        else if (st.IsVisor)
+                            swatch = visorSwatch ??= GetOrCreateSwatchTexture(_config.VisorColor, visorGlow);
+                        else if (st.IsRepulsor)
+                            swatch = repulsorSwatch ??= GetOrCreateSwatchTexture(_config.RepulsorColor, repulsorGlow);
+                        else if (st.IsHelmet)
+                            swatch = helmetSwatch ??= GetOrCreateSwatchTexture(_config.HelmetColor, helmetCol);
+                        else if (st.IsArms)
+                            swatch = armsSwatch ??= GetOrCreateSwatchTexture(_config.ArmsColor, armsCol);
+                        else if (st.IsLegs)
+                            swatch = legsSwatch ??= GetOrCreateSwatchTexture(_config.LegsColor, legsCol);
+                        else if (st.IsTrim)
+                            swatch = trimSwatch ??= GetOrCreateSwatchTexture(_config.TrimColor, trimCol);
+                        else if (st.IsTorso)
+                            swatch = torsoSwatch ??= GetOrCreateSwatchTexture(_config.TorsoColor, torsoCol);
                         else
                             swatch = primarySwatch ??= GetOrCreateSwatchTexture(_config.PrimaryColor, primary);
 
@@ -783,11 +823,31 @@ namespace IronManColorMod
                 IsExcluded = ContainsAny(matName, _config.ExcludeKeywords),
                 IsReactor = matName.IndexOf("Reactor", StringComparison.OrdinalIgnoreCase) >= 0 &&
                             matName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) < 0,
-                IsHelmet = matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0,
-                IsHand = matName.IndexOf("Hand", StringComparison.OrdinalIgnoreCase) >= 0,
-                IsTrimPart = matName.IndexOf("UpperArm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                             matName.IndexOf("Gauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                             matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsVisor = matName.IndexOf("Visor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          matName.IndexOf("Eye", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          matName.IndexOf("Optic", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsRepulsor = matName.IndexOf("Hand", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             matName.IndexOf("Repulsor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             matName.IndexOf("Palm", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsHelmet = matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                           matName.IndexOf("Mask", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsArms = matName.IndexOf("Arm", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Shoulder", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Gauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Forearm", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsLegs = matName.IndexOf("Leg", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Thigh", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Shin", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Boot", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Calf", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsTrim = matName.IndexOf("Trim", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Gold", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         matName.IndexOf("Accent", StringComparison.OrdinalIgnoreCase) >= 0,
+                IsTorso = matName.IndexOf("Torso", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          matName.IndexOf("Chest", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          matName.IndexOf("Body", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          matName.IndexOf("Spine", StringComparison.OrdinalIgnoreCase) >= 0,
                 HasBaseColor = m.HasProperty("_BaseColor"),
                 HasEmissionColor = m.HasProperty("_EmissionColor"),
                 HasEmissionWeight = m.HasProperty("_EmissionWeight"),

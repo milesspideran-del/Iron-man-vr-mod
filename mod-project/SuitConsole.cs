@@ -7,11 +7,14 @@ namespace IronManColorMod
 {
     public enum ColorChannel
     {
-        Primary = 0,
-        Secondary = 1,
-        ArcReactor = 2,
-        Repulsor = 3,
-        Visor = 4
+        Torso = 0,
+        Helmet = 1,
+        Arms = 2,
+        Legs = 3,
+        Trim = 4,
+        ArcReactor = 5,
+        Repulsor = 6,
+        Visor = 7
     }
 
     // Pure-math 3D VR "Armour Design Center" console attached above the native CUSTOM DECOS tablet.
@@ -372,12 +375,15 @@ namespace IronManColorMod
             // Vertical divider between Suit Parts (left) and Colour Selection (right)
             CreateQuad(_panelGroup.transform, "CenterDivider", new Vector3(-0.025f, 0.032f, 0.018f), new Vector2(0.006f, 0.478f), Hex("#2B3844", 1f), 2);
 
-            // LEFT COLUMN: Suit Parts / Channels
+            // LEFT COLUMN: Suit Parts / Channels (8 distinct parts)
             CreateLabel(_panelGroup.transform, "LblParts", new Vector3(-0.225f, 0.249f, 0.004f), new Vector2(0.24f, 0.022f), "SUIT PARTS", Hex("#E8B955", 1f), Hex("#090F17", 1f), 4);
             (ColorChannel Ch, string Label)[] channels =
             {
-                (ColorChannel.Primary, "ARMOR"),
-                (ColorChannel.Secondary, "TRIM"),
+                (ColorChannel.Torso, "TORSO"),
+                (ColorChannel.Helmet, "HELMET"),
+                (ColorChannel.Arms, "ARMS"),
+                (ColorChannel.Legs, "LEGS"),
+                (ColorChannel.Trim, "TRIM"),
                 (ColorChannel.ArcReactor, "ARC"),
                 (ColorChannel.Repulsor, "REPLS"),
                 (ColorChannel.Visor, "VISOR")
@@ -385,24 +391,24 @@ namespace IronManColorMod
             for (int i = 0; i < channels.Length; i++)
             {
                 var item = channels[i];
-                float y = 0.212f - i * 0.042f;
-                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(-0.225f, y, 0.012f), new Vector2(0.332f, 0.040f), Hex("#1B2733", 1f), 3);
+                float y = 0.220f - i * 0.030f;
+                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(-0.225f, y, 0.012f), new Vector2(0.332f, 0.028f), Hex("#1B2733", 1f), 3);
                 _channelBorders[item.Ch] = new ColorIndicator { Mat = borderMat };
 
-                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(-0.348f, y, 0f), new Vector2(0.072f, 0.032f), Hex("#4B5563", 1f), () =>
+                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(-0.348f, y, 0f), new Vector2(0.072f, 0.022f), Hex("#4B5563", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
                 }, 5);
                 _channelDots[item.Ch] = new ColorIndicator { Mat = swatchBtn.CachedMat };
 
-                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(-0.186f, y, 0.004f), new Vector2(0.242f, 0.034f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
+                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(-0.186f, y, 0.004f), new Vector2(0.242f, 0.024f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
                 }, layer: 4);
             }
 
             // LEFT COLUMN: Arc Reactor Core Shape Selector (OFF, RING, TRI, SHLD, PENT)
-            CreateLabel(_panelGroup.transform, "LblCore", new Vector3(-0.225f, 0.000f, 0.004f), new Vector2(0.24f, 0.020f), "ARC CORE", Hex("#8BE7FF", 1f), Hex("#090F17", 1f), 4);
+            CreateLabel(_panelGroup.transform, "LblCore", new Vector3(-0.225f, -0.025f, 0.004f), new Vector2(0.24f, 0.020f), "ARC CORE", Hex("#8BE7FF", 1f), Hex("#090F17", 1f), 4);
             string[] coreShapes = { "ORIG", "RING", "TRI", "SHLD", "PENT" };
             string[] coreLabels = { "OFF", "RING", "TRI", "SHLD", "PENT" };
             for (int i = 0; i < coreShapes.Length; i++)
@@ -410,10 +416,10 @@ namespace IronManColorMod
                 string shapeKey = coreShapes[i];
                 string shapeLbl = coreLabels[i];
                 float x = -0.357f + i * 0.066f;
-                float y = -0.036f;
-                var cBdrMat = CreateQuad(_panelGroup.transform, $"core_bdr_{shapeKey}", new Vector3(x, y, 0.012f), new Vector2(0.065f, 0.040f), Hex("#1B2733", 1f), 3);
+                float y = -0.058f;
+                var cBdrMat = CreateQuad(_panelGroup.transform, $"core_bdr_{shapeKey}", new Vector3(x, y, 0.012f), new Vector2(0.065f, 0.034f), Hex("#1B2733", 1f), 3);
                 _coreBorders[shapeKey] = new ColorIndicator { Mat = cBdrMat };
-                AddLabeledButton(_panelGroup.transform, $"core_{shapeKey}", new Vector3(x, y, 0.004f), new Vector2(0.059f, 0.032f), shapeLbl, Hex("#101A24", 1f), Hex("#DCEBFF", 1f), () =>
+                AddLabeledButton(_panelGroup.transform, $"core_{shapeKey}", new Vector3(x, y, 0.004f), new Vector2(0.059f, 0.026f), shapeLbl, Hex("#101A24", 1f), Hex("#DCEBFF", 1f), () =>
                 {
                     _mod.Config.ReactorShape = shapeKey;
                     _mod.ForceApplyAndLog($"ArcCore -> {shapeKey}", forceEnable: true);
@@ -559,11 +565,20 @@ namespace IronManColorMod
             var cfg = _mod.Config;
             switch (_selectedChannel)
             {
-                case ColorChannel.Primary:
-                    cfg.PrimaryColor = hex;
+                case ColorChannel.Torso:
+                    cfg.TorsoColor = hex;
                     break;
-                case ColorChannel.Secondary:
-                    cfg.SecondaryColor = hex;
+                case ColorChannel.Helmet:
+                    cfg.HelmetColor = hex;
+                    break;
+                case ColorChannel.Arms:
+                    cfg.ArmsColor = hex;
+                    break;
+                case ColorChannel.Legs:
+                    cfg.LegsColor = hex;
+                    break;
+                case ColorChannel.Trim:
+                    cfg.TrimColor = hex;
                     break;
                 case ColorChannel.ArcReactor:
                     cfg.ArcReactorColor = hex;
@@ -591,8 +606,11 @@ namespace IronManColorMod
             var cfg = _mod.Config;
             return _selectedChannel switch
             {
-                ColorChannel.Primary => cfg.PrimaryColor,
-                ColorChannel.Secondary => cfg.SecondaryColor,
+                ColorChannel.Torso => cfg.TorsoColor,
+                ColorChannel.Helmet => cfg.HelmetColor,
+                ColorChannel.Arms => cfg.ArmsColor,
+                ColorChannel.Legs => cfg.LegsColor,
+                ColorChannel.Trim => cfg.TrimColor,
                 ColorChannel.ArcReactor => cfg.ArcReactorColor,
                 ColorChannel.Repulsor => cfg.RepulsorColor,
                 _ => cfg.VisorColor
@@ -611,7 +629,7 @@ namespace IronManColorMod
 
             var cfg = _mod.Config;
             string activeCore = string.IsNullOrWhiteSpace(cfg.ReactorShape) ? "ORIG" : cfg.ReactorShape.Trim().ToUpperInvariant();
-            string sig = $"{_selectedChannel}|{activeCore}|{cfg.CustomOverrideEnabled}|{cfg.PrimaryColor}|{cfg.SecondaryColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
+            string sig = $"{_selectedChannel}|{activeCore}|{cfg.CustomOverrideEnabled}|{cfg.TorsoColor}|{cfg.HelmetColor}|{cfg.ArmsColor}|{cfg.LegsColor}|{cfg.TrimColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
             if (sig == _lastIndicatorSig)
                 return;
             _lastIndicatorSig = sig;
@@ -629,8 +647,11 @@ namespace IronManColorMod
             {
                 Color c = kv.Key switch
                 {
-                    ColorChannel.Primary => Hex(cfg.PrimaryColor, 1f),
-                    ColorChannel.Secondary => Hex(cfg.SecondaryColor, 1f),
+                    ColorChannel.Torso => Hex(cfg.TorsoColor, 1f),
+                    ColorChannel.Helmet => Hex(cfg.HelmetColor, 1f),
+                    ColorChannel.Arms => Hex(cfg.ArmsColor, 1f),
+                    ColorChannel.Legs => Hex(cfg.LegsColor, 1f),
+                    ColorChannel.Trim => Hex(cfg.TrimColor, 1f),
                     ColorChannel.ArcReactor => Hex(cfg.ArcReactorColor, 1f),
                     ColorChannel.Repulsor => Hex(cfg.RepulsorColor, 1f),
                     _ => Hex(cfg.VisorColor, 1f)
