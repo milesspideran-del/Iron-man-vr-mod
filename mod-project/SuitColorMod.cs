@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.7.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.7.1", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -316,7 +316,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.7.0 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' splitInvert={_config.UndersuitInvert}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.7.1 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' splitInvert={_config.UndersuitInvert}.");
         }
 
         private void InstallHarmonyPatches()
@@ -848,25 +848,32 @@ namespace IronManColorMod
                         bool appliedSplit = false;
                         if (useSplit && !isSelfLit && st.PartKind != SuitPartKind.Undersuit && st.OriginalAlbedoTex != null)
                         {
-                            var split = GetOrQueueSplitData(st.OriginalAlbedoTex);
-                            if (split != null && split.HasSplit)
+                            try
                             {
-                                var splitTex = GetOrBuildSplitTexture(m.GetInstanceID(), split, targetAlbedo, undersuitCol, invertSplit);
-                                if (splitTex != null)
+                                var split = GetOrQueueSplitData(st.OriginalAlbedoTex);
+                                if (split != null && split.HasSplit)
                                 {
-                                    m.SetTexture(st.AlbedoProp, splitTex);
-                                    if (st.HasBaseColor) m.SetColor("_BaseColor", Color.white);
-                                    splitApplied++;
-                                    appliedSplit = true;
+                                    var splitTex = GetOrBuildSplitTexture(m.GetInstanceID(), split, targetAlbedo, undersuitCol, invertSplit);
+                                    if (splitTex != null)
+                                    {
+                                        m.SetTexture(st.AlbedoProp, splitTex);
+                                        if (st.HasBaseColor) m.SetColor("_BaseColor", Color.white);
+                                        splitApplied++;
+                                        appliedSplit = true;
+                                    }
                                 }
+                            }
+                            catch (Exception ex)
+                            {
+                                LoggerInstance.Warning($"[Undersuit] Split skipped for '{st.MatName}': {ex.Message}");
                             }
                         }
 
                         if (!appliedSplit)
                         {
-                            if ((keepPattern || useSplit) && !isSelfLit && st.OriginalAlbedoTex != null)
+                            if (keepPattern && !isSelfLit && st.OriginalAlbedoTex != null)
                             {
-                                // TINT mode (or while SPLIT readback is pending / monochrome deco): keep original pattern & tint via _BaseColor
+                                // Explicit TINT mode: keep Camouflaj's original deco texture and tint via _BaseColor
                                 m.SetTexture(st.AlbedoProp, st.OriginalAlbedoTex);
                                 if (st.HasBaseColor)
                                     m.SetColor("_BaseColor", targetAlbedo);
@@ -1019,6 +1026,7 @@ namespace IronManColorMod
                 if (shared == null) continue;
 
                 bool changedShared = false;
+                var pendingClones = new List<(int Slot, Material Orig, Material Cloned, SuitPartKind Kind)>();
                 for (int j = 0; j < shared.Length; j++)
                 {
                     var m = shared[j];
@@ -1036,39 +1044,96 @@ namespace IronManColorMod
                     // repulsors split from hands, left/right arms & legs stay independent!
                     if (!alreadyClone && ShouldCloneForPart(kind, m.name ?? string.Empty))
                     {
-                        string cloneKey = $"{origId}|{kind}";
-                        if (!_clonedByKey.TryGetValue(cloneKey, out var cloned) || cloned == null)
+                        try
                         {
-                            cloned = new Material(m);
-                            cloned.name = $"{m.name}_{kind}";
-                            _clonedByKey[cloneKey] = cloned;
-                            _clonedMatIds.Add(cloned.GetInstanceID());
+                            string cloneKey = $"{origId}|{kind}";
+                            if (!_clonedByKey.TryGetValue(cloneKey, out var cloned) || cloned == null)
+                            {
+                                cloned = new Material(m);
+                                cloned.name = $"{m.name}_{kind}";
+                                _clonedByKey[cloneKey] = cloned;
+                                _clonedMatIds.Add(cloned.GetInstanceID());
+                            }
+                            pendingClones.Add((j, m, cloned, kind));
+                            shared[j] = cloned;
+                            targetMat = cloned;
+                            changedShared = true;
                         }
-                        _clonedSlots.Add(new ClonedSlot
+                        catch (Exception ex)
                         {
-                            Rend = r,
-                            SlotIndex = j,
-                            OriginalMat = m,
-                            ClonedMat = cloned
-                        });
-                        shared[j] = cloned;
-                        targetMat = cloned;
-                        changedShared = true;
+                            LoggerInstance.Warning($"[SuitPaint] Clone failed on '{gName}' slot {j} ({m.name}): {ex.Message} — using live material.");
+                            targetMat = m;
+                        }
                     }
 
-                    int targetId = targetMat.GetInstanceID();
-                    if (!seen.Add(targetId)) continue;
-
-                    var st = GetOrCaptureMaterialState(targetMat, kind);
-                    if (st != null && !st.IsExcluded)
+                    if (!changedShared || pendingClones.Count == 0 || pendingClones[pendingClones.Count - 1].Slot != j)
                     {
-                        st.PartKind = kind;
-                        _activeSuitMats.Add(st);
+                        int targetId = targetMat.GetInstanceID();
+                        if (!seen.Add(targetId)) continue;
+
+                        var st = GetOrCaptureMaterialState(targetMat, kind);
+                        if (st != null && !st.IsExcluded)
+                        {
+                            st.PartKind = kind;
+                            _activeSuitMats.Add(st);
+                        }
                     }
                 }
-                if (changedShared)
+                if (changedShared && pendingClones.Count > 0)
                 {
-                    try { r.sharedMaterials = shared; } catch { }
+                    bool assignedOk = false;
+                    try
+                    {
+                        r.sharedMaterials = shared;
+                        var verify = r.sharedMaterials;
+                        if (verify != null && verify.Length == shared.Length)
+                        {
+                            assignedOk = true;
+                            for (int p = 0; p < pendingClones.Count; p++)
+                            {
+                                var pc = pendingClones[p];
+                                if (verify[pc.Slot] == null || verify[pc.Slot].GetInstanceID() != pc.Cloned.GetInstanceID())
+                                {
+                                    assignedOk = false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggerInstance.Warning($"[SuitPaint] sharedMaterials assign failed on '{gName}': {ex.Message}");
+                    }
+
+                    if (!assignedOk)
+                    {
+                        LoggerInstance.Warning($"[SuitPaint] Renderer '{gName}' did not keep cloned sharedMaterials — falling back to live materials.");
+                    }
+
+                    for (int p = 0; p < pendingClones.Count; p++)
+                    {
+                        var pc = pendingClones[p];
+                        Material finalMat = assignedOk ? pc.Cloned : pc.Orig;
+                        if (assignedOk)
+                        {
+                            _clonedSlots.Add(new ClonedSlot
+                            {
+                                Rend = r,
+                                SlotIndex = pc.Slot,
+                                OriginalMat = pc.Orig,
+                                ClonedMat = pc.Cloned
+                            });
+                        }
+                        int targetId = finalMat.GetInstanceID();
+                        if (!seen.Add(targetId)) continue;
+
+                        var st = GetOrCaptureMaterialState(finalMat, pc.Kind);
+                        if (st != null && !st.IsExcluded)
+                        {
+                            st.PartKind = pc.Kind;
+                            _activeSuitMats.Add(st);
+                        }
+                    }
                 }
             }
 
