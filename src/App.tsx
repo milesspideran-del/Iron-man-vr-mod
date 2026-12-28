@@ -303,7 +303,7 @@ export default function App() {
                       />
                     </div>
                     <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                      {(['SPLIT', 'TINT', 'SOLID'] as const).map((mode) => {
+                      {(['SOLID', 'TINT'] as const).map((mode) => {
                         const active = config.colorMode === mode;
                         return (
                           <button
@@ -313,39 +313,19 @@ export default function App() {
                               setConfig((prev) => ({
                                 ...prev,
                                 colorMode: mode,
-                                undersuitSplitEnabled: mode === 'SPLIT',
                                 keepOriginalPattern: mode === 'TINT',
                               }))
                             }
-                            className={`rounded border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
+                            className={`rounded border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
                               active
                                 ? 'border-[#22C55E] bg-[#14291E] text-[#86EFAC]'
                                 : 'border-[#25313E] bg-[#0F1721] text-[#8A9BB0] hover:border-[#415366]'
                             }`}
                           >
-                            {mode === 'SPLIT' ? 'Split Suit' : mode === 'TINT' ? 'Tint Deco' : 'Solid'}
+                            {mode === 'TINT' ? 'Tint Deco' : 'Solid'}
                           </button>
                         );
                       })}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfig((prev) => ({
-                            ...prev,
-                            colorMode: 'SPLIT',
-                            undersuitSplitEnabled: true,
-                            keepOriginalPattern: false,
-                            undersuitInvert: !prev.undersuitInvert,
-                          }))
-                        }
-                        className={`ml-auto rounded border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
-                          config.undersuitInvert
-                            ? 'border-[#F59E0B] bg-[#2D2212] text-[#FDE68A]'
-                            : 'border-[#25313E] bg-[#0F1721] text-[#8A9BB0] hover:border-[#415366]'
-                        }`}
-                      >
-                        Swap Suit
-                      </button>
                     </div>
                     <div className="space-y-2">
                       {SUIT_PARTS.map((part) => {

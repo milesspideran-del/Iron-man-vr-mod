@@ -7,9 +7,7 @@ export interface SuitConfig {
   presetName: string;
   customOverrideEnabled: boolean;
   keepOriginalPattern: boolean;
-  undersuitSplitEnabled: boolean;
-  undersuitInvert: boolean;
-  colorMode: 'SPLIT' | 'TINT' | 'SOLID';
+  colorMode: 'SOLID' | 'TINT';
   primaryColor: string;
   secondaryColor: string;
   torsoColor: string;
@@ -148,9 +146,7 @@ export const DEFAULT_CONFIG: SuitConfig = {
   presetName: 'Mark LXXXV',
   customOverrideEnabled: true,
   keepOriginalPattern: false,
-  undersuitSplitEnabled: true,
-  undersuitInvert: false,
-  colorMode: 'SPLIT',
+  colorMode: 'SOLID',
   primaryColor: '#A8261E',
   secondaryColor: '#D4A244',
   torsoColor: '#A8261E',
@@ -229,8 +225,6 @@ export function generateConfigJson(config: SuitConfig): string {
     presetName: config.presetName,
     customOverrideEnabled: config.customOverrideEnabled,
     keepOriginalPattern: config.keepOriginalPattern,
-    undersuitSplitEnabled: config.undersuitSplitEnabled,
-    undersuitInvert: config.undersuitInvert,
     colorMode: config.colorMode,
     primaryColor: config.primaryColor.toUpperCase(),
     secondaryColor: config.secondaryColor.toUpperCase(),
@@ -287,9 +281,7 @@ export function generateSuitColorModCs(config: SuitConfig): string {
     [/(public string PresetName \{ get; set; \} = ")[^"]*(";)/, `$1${esc(config.presetName)}$2`],
     [/(public bool CustomOverrideEnabled \{ get; set; \} = )(true|false)(;)/, `$1${config.customOverrideEnabled ? "true" : "false"}$3`],
     [/(public bool KeepOriginalPattern \{ get; set; \} = )(true|false)(;)/, `$1${config.keepOriginalPattern ? "true" : "false"}$3`],
-    [/(public bool UndersuitSplitEnabled \{ get; set; \} = )(true|false)(;)/, `$1${config.undersuitSplitEnabled ? "true" : "false"}$3`],
-    [/(public bool UndersuitInvert \{ get; set; \} = )(true|false)(;)/, `$1${config.undersuitInvert ? "true" : "false"}$3`],
-    [/(public string ColorMode \{ get; set; \} = ")[^"]*(";)/, `$1${esc(config.colorMode || 'SPLIT')}$2`],
+    [/(public string ColorMode \{ get; set; \} = ")[^"]*(";)/, `$1${esc(config.colorMode || 'SOLID')}$2`],
     [/(public string PrimaryColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.primaryColor.toUpperCase()}$2`],
     [/(public string SecondaryColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.secondaryColor.toUpperCase()}$2`],
     [/(public string TorsoColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.torsoColor.toUpperCase()}$2`],

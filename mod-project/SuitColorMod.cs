@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.7.1", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.0", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -41,9 +41,7 @@ namespace IronManColorMod
         public string PresetName { get; set; } = "Mark LXXXV";
         public bool CustomOverrideEnabled { get; set; } = true;
         public bool KeepOriginalPattern { get; set; } = false;
-        public bool UndersuitSplitEnabled { get; set; } = true;
-        public bool UndersuitInvert { get; set; } = false;
-        public string ColorMode { get; set; } = "SPLIT";
+        public string ColorMode { get; set; } = "SOLID";
         public string PrimaryColor { get; set; } = "#A8261E";
         public string SecondaryColor { get; set; } = "#D4A244";
         public string TorsoColor { get; set; } = "#A8261E";
@@ -102,8 +100,6 @@ namespace IronManColorMod
             Path.Combine(UserDataDir, "IronManColorMod.json");
         private static readonly string DumpPath =
             Path.Combine(BaseDir, "MelonLoader", "SuitDump.txt");
-        private static readonly string MasksDir =
-            Path.Combine(UserDataDir, "Masks");
 
         private static readonly string[] AlbedoTexProps =
         {
@@ -168,45 +164,6 @@ namespace IronManColorMod
             public bool IsTrimPart => IsTrim;
         }
 
-        private sealed class ClonedSlot
-        {
-            public Renderer Rend = null!;
-            public int SlotIndex;
-            public Material OriginalMat = null!;
-            public Material ClonedMat = null!;
-        }
-
-        private sealed class TextureSplitData
-        {
-            public string TexKey = string.Empty;
-            public string TexName = string.Empty;
-            public int Width;
-            public int Height;
-            public byte[] Mask = Array.Empty<byte>();
-            public byte[] Shade = Array.Empty<byte>();
-            public bool HasSplit;
-            public float UndersuitRatio;
-            public string Source = string.Empty;
-        }
-
-        private sealed class PendingReadback
-        {
-            public string TexKey = string.Empty;
-            public string TexName = string.Empty;
-            public int Width;
-            public int Height;
-            public object Request = null!;
-            public float StartedAt;
-        }
-
-        private sealed class SplitTexEntry
-        {
-            public Texture2D Tex = null!;
-            public string LastSig = string.Empty;
-            public int Width;
-            public int Height;
-        }
-
         private sealed class SuitTargets
         {
             public readonly Dictionary<int, Renderer> Renderers = new();
@@ -232,25 +189,8 @@ namespace IronManColorMod
 
         private readonly Dictionary<int, CachedMaterialState> _cachedMats = new();
         private readonly List<CachedMaterialState> _activeSuitMats = new();
-        private readonly Dictionary<string, Material> _clonedByKey = new(StringComparer.Ordinal);
-        private readonly List<ClonedSlot> _clonedSlots = new();
-        private readonly HashSet<int> _clonedMatIds = new();
         private readonly Dictionary<string, Texture2D> _swatchTextures = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Texture2D> _reactorShapeTextures = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, TextureSplitData> _splitCache = new(StringComparer.Ordinal);
-        private readonly Dictionary<int, SplitTexEntry> _splitTextures = new();
-        private readonly List<PendingReadback> _pendingReadbacks = new();
-        private readonly HashSet<string> _readbackAttemptedKeys = new(StringComparer.Ordinal);
-        private bool _asyncReadbackInitDone;
-        private bool _asyncReadbackAvailable;
-        private bool _asyncReadbackUsesFormat;
-        private MethodInfo? _asyncRequestMethod;
-        private PropertyInfo? _reqDoneProp;
-        private PropertyInfo? _reqErrorProp;
-        private PropertyInfo? _reqWidthProp;
-        private PropertyInfo? _reqHeightProp;
-        private MethodInfo? _reqGetDataByteMethod;
-        private MethodInfo? _reqGetDataColor32Method;
         private readonly HashSet<string> _dumpedShaders = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _dumpedMaterials = new(StringComparer.OrdinalIgnoreCase);
         private Renderer? _reactorRenderer;
@@ -268,46 +208,24 @@ namespace IronManColorMod
 
         public string GetEffectiveColorMode()
         {
-            if (!string.IsNullOrWhiteSpace(_config.ColorMode))
-            {
-                string m = _config.ColorMode.Trim().ToUpperInvariant();
-                if (m == "SPLIT" || m == "TINT" || m == "SOLID")
-                    return m;
-            }
-            if (_config.UndersuitSplitEnabled) return "SPLIT";
             if (_config.KeepOriginalPattern) return "TINT";
+            if (!string.IsNullOrWhiteSpace(_config.ColorMode) &&
+                _config.ColorMode.Trim().Equals("TINT", StringComparison.OrdinalIgnoreCase))
+                return "TINT";
             return "SOLID";
         }
 
         public void SetColorMode(string mode)
         {
-            string m = (mode ?? "SPLIT").Trim().ToUpperInvariant();
-            if (m != "SPLIT" && m != "TINT" && m != "SOLID") m = "SPLIT";
-            _config.ColorMode = m;
-            _config.UndersuitSplitEnabled = m == "SPLIT";
-            _config.KeepOriginalPattern = m == "TINT";
-            ForceApplyAndLog($"ColorMode -> {m}", forceEnable: true);
+            bool tint = (mode ?? "SOLID").Trim().Equals("TINT", StringComparison.OrdinalIgnoreCase);
+            _config.KeepOriginalPattern = tint;
+            _config.ColorMode = tint ? "TINT" : "SOLID";
+            ForceApplyAndLog($"ColorMode -> {_config.ColorMode}", forceEnable: true);
         }
 
         public void CycleColorMode()
         {
-            string cur = GetEffectiveColorMode();
-            string next = cur switch
-            {
-                "SPLIT" => "TINT",
-                "TINT" => "SOLID",
-                _ => "SPLIT"
-            };
-            SetColorMode(next);
-        }
-
-        public void ToggleUndersuitInvert()
-        {
-            _config.UndersuitInvert = !_config.UndersuitInvert;
-            if (GetEffectiveColorMode() != "SPLIT")
-                SetColorMode("SPLIT");
-            else
-                ForceApplyAndLog($"UndersuitInvert -> {_config.UndersuitInvert}", forceEnable: true);
+            SetColorMode(GetEffectiveColorMode() == "TINT" ? "SOLID" : "TINT");
         }
 
         public override void OnInitializeMelon()
@@ -316,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.7.1 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' splitInvert={_config.UndersuitInvert}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.0 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}'.");
         }
 
         private void InstallHarmonyPatches()
@@ -490,11 +408,6 @@ namespace IronManColorMod
             _pendingApplyTime = -1f;
             _cachedMats.Clear();
             _activeSuitMats.Clear();
-            ClearSplitTextures();
-            _pendingReadbacks.Clear();
-            _readbackAttemptedKeys.Clear();
-            _splitCache.Clear();
-            ClearClonedMaterials();
             _reactorRenderer = null;
             _chestRenderer = null;
             DestroyReactorOverlay();
@@ -551,11 +464,6 @@ namespace IronManColorMod
 
             if (IsTitleScene(_activeSceneName))
                 return;
-
-            if (_pendingReadbacks.Count > 0)
-            {
-                PollPendingReadbacks();
-            }
 
             // Execute debounced Harmony hook refresh (prevents multi-fire lag spikes during deco animations)
             if (_pendingApplyTime >= 0f && now >= _pendingApplyTime)
@@ -661,9 +569,6 @@ namespace IronManColorMod
                     }
                 }
                 DestroyReactorOverlay();
-                ClearSplitTextures();
-                _pendingReadbacks.Clear();
-                ClearClonedMaterials();
                 _cachedMats.Clear();
                 _activeSuitMats.Clear();
                 _targetsDirty = true;
@@ -674,35 +579,6 @@ namespace IronManColorMod
             {
                 _suppressReapply = false;
             }
-        }
-
-        private void ClearClonedMaterials()
-        {
-            for (int i = _clonedSlots.Count - 1; i >= 0; i--)
-            {
-                var slot = _clonedSlots[i];
-                try
-                {
-                    if (slot.Rend != null && slot.OriginalMat != null)
-                    {
-                        var shared = slot.Rend.sharedMaterials;
-                        if (shared != null && slot.SlotIndex >= 0 && slot.SlotIndex < shared.Length)
-                        {
-                            shared[slot.SlotIndex] = slot.OriginalMat;
-                            slot.Rend.sharedMaterials = shared;
-                        }
-                    }
-                }
-                catch { }
-            }
-            _clonedSlots.Clear();
-
-            foreach (var kv in _clonedByKey)
-            {
-                try { if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value); } catch { }
-            }
-            _clonedByKey.Clear();
-            _clonedMatIds.Clear();
         }
 
         public void DumpCurrentSceneMaterials()
@@ -730,7 +606,7 @@ namespace IronManColorMod
 
         private string BuildConfigSignature()
         {
-            return $"{GetEffectiveColorMode()}|{_config.UndersuitInvert}|{_config.KeepOriginalPattern}|{_config.TorsoColor}|{_config.HelmetColor}|{_config.LeftArmColor}|{_config.RightArmColor}|{_config.LeftGauntletColor}|{_config.RightGauntletColor}|{_config.LeftLegColor}|{_config.RightLegColor}|{_config.LegsColor}|{_config.TrimColor}|{_config.UndersuitColor}|{_config.LightsColor}|{_config.ArcReactorColor}|{_config.RepulsorColor}|{_config.VisorColor}|{_config.ReactorShape}|{_config.Metallic:F2}|{_config.Smoothness:F2}|{_config.EmissionIntensity:F2}";
+            return $"{GetEffectiveColorMode()}|{_config.TorsoColor}|{_config.HelmetColor}|{_config.LeftArmColor}|{_config.RightArmColor}|{_config.LeftGauntletColor}|{_config.RightGauntletColor}|{_config.LegsColor}|{_config.TrimColor}|{_config.LightsColor}|{_config.ArcReactorColor}|{_config.VisorColor}|{_config.ReactorShape}|{_config.Metallic:F2}|{_config.Smoothness:F2}|{_config.EmissionIntensity:F2}";
         }
 
         private void ApplyPaletteToSuits(string reason, bool force, bool verbose)
@@ -790,9 +666,7 @@ namespace IronManColorMod
                 float smooth = Mathf.Clamp01(_config.Smoothness);
                 float glowMult = Math.Max(0.5f, _config.EmissionIntensity);
                 string colorMode = GetEffectiveColorMode();
-                bool useSplit = colorMode == "SPLIT";
                 bool keepPattern = colorMode == "TINT";
-                bool invertSplit = _config.UndersuitInvert;
 
                 Texture2D? torsoSwatch = null;
                 Texture2D? helmetSwatch = null;
@@ -800,16 +674,11 @@ namespace IronManColorMod
                 Texture2D? rightArmSwatch = null;
                 Texture2D? leftGntSwatch = null;
                 Texture2D? rightGntSwatch = null;
-                Texture2D? leftLegSwatch = null;
-                Texture2D? rightLegSwatch = null;
                 Texture2D? legsSwatch = null;
                 Texture2D? trimSwatch = null;
-                Texture2D? undersuitSwatch = null;
                 Texture2D? arcSwatch = null;
-                Texture2D? repulsorSwatch = null;
 
                 int texSwapped = 0;
-                int splitApplied = 0;
                 int colorFallback = 0;
 
                 for (int i = 0; i < _activeSuitMats.Count; i++)
@@ -821,17 +690,13 @@ namespace IronManColorMod
                     Color targetAlbedo = st.PartKind switch
                     {
                         SuitPartKind.Reactor => arcGlow,
-                        SuitPartKind.Repulsor => repulsorGlow,
                         SuitPartKind.Helmet => helmetCol,
                         SuitPartKind.LeftArm => leftArmCol,
                         SuitPartKind.RightArm => rightArmCol,
                         SuitPartKind.LeftGauntlet => leftGntCol,
                         SuitPartKind.RightGauntlet => rightGntCol,
-                        SuitPartKind.LeftLeg => leftLegCol,
-                        SuitPartKind.RightLeg => rightLegCol,
                         SuitPartKind.Legs => legsCol,
                         SuitPartKind.Trim => trimCol,
-                        SuitPartKind.Undersuit => undersuitCol,
                         _ => torsoCol
                     };
 
@@ -841,74 +706,38 @@ namespace IronManColorMod
                         try { m.SetTexture(st.EmissionProp, st.OriginalEmissionTex); } catch { }
                     }
 
-                    bool isSelfLit = st.PartKind == SuitPartKind.Reactor || st.PartKind == SuitPartKind.Repulsor;
+                    bool isSelfLit = st.PartKind == SuitPartKind.Reactor;
 
                     if (st.AlbedoProp != null)
                     {
-                        bool appliedSplit = false;
-                        if (useSplit && !isSelfLit && st.PartKind != SuitPartKind.Undersuit && st.OriginalAlbedoTex != null)
+                        if (keepPattern && !isSelfLit && st.OriginalAlbedoTex != null)
                         {
-                            try
-                            {
-                                var split = GetOrQueueSplitData(st.OriginalAlbedoTex);
-                                if (split != null && split.HasSplit)
-                                {
-                                    var splitTex = GetOrBuildSplitTexture(m.GetInstanceID(), split, targetAlbedo, undersuitCol, invertSplit);
-                                    if (splitTex != null)
-                                    {
-                                        m.SetTexture(st.AlbedoProp, splitTex);
-                                        if (st.HasBaseColor) m.SetColor("_BaseColor", Color.white);
-                                        splitApplied++;
-                                        appliedSplit = true;
-                                    }
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                LoggerInstance.Warning($"[Undersuit] Split skipped for '{st.MatName}': {ex.Message}");
-                            }
+                            m.SetTexture(st.AlbedoProp, st.OriginalAlbedoTex);
+                            if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
+                            colorFallback++;
                         }
-
-                        if (!appliedSplit)
+                        else
                         {
-                            if (keepPattern && !isSelfLit && st.OriginalAlbedoTex != null)
+                            Texture2D swatch = st.PartKind switch
                             {
-                                // Explicit TINT mode: keep Camouflaj's original deco texture and tint via _BaseColor
-                                m.SetTexture(st.AlbedoProp, st.OriginalAlbedoTex);
-                                if (st.HasBaseColor)
-                                    m.SetColor("_BaseColor", targetAlbedo);
-                                colorFallback++;
-                            }
-                            else
-                            {
-                                Texture2D swatch = st.PartKind switch
-                                {
-                                    SuitPartKind.Reactor => arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow),
-                                    SuitPartKind.Repulsor => repulsorSwatch ??= GetOrCreateSwatchTexture(_config.RepulsorColor, repulsorGlow),
-                                    SuitPartKind.Helmet => helmetSwatch ??= GetOrCreateSwatchTexture(_config.HelmetColor, helmetCol),
-                                    SuitPartKind.LeftArm => leftArmSwatch ??= GetOrCreateSwatchTexture(_config.LeftArmColor, leftArmCol),
-                                    SuitPartKind.RightArm => rightArmSwatch ??= GetOrCreateSwatchTexture(_config.RightArmColor, rightArmCol),
-                                    SuitPartKind.LeftGauntlet => leftGntSwatch ??= GetOrCreateSwatchTexture(_config.LeftGauntletColor, leftGntCol),
-                                    SuitPartKind.RightGauntlet => rightGntSwatch ??= GetOrCreateSwatchTexture(_config.RightGauntletColor, rightGntCol),
-                                    SuitPartKind.LeftLeg => leftLegSwatch ??= GetOrCreateSwatchTexture(_config.LeftLegColor, leftLegCol),
-                                    SuitPartKind.RightLeg => rightLegSwatch ??= GetOrCreateSwatchTexture(_config.RightLegColor, rightLegCol),
-                                    SuitPartKind.Legs => legsSwatch ??= GetOrCreateSwatchTexture(_config.LegsColor, legsCol),
-                                    SuitPartKind.Trim => trimSwatch ??= GetOrCreateSwatchTexture(_config.TrimColor, trimCol),
-                                    SuitPartKind.Undersuit => undersuitSwatch ??= GetOrCreateSwatchTexture(_config.UndersuitColor, undersuitCol),
-                                    _ => torsoSwatch ??= GetOrCreateSwatchTexture(_config.TorsoColor, torsoCol)
-                                };
-                                m.SetTexture(st.AlbedoProp, swatch);
-                                if (st.HasBaseColor && !isSelfLit) m.SetColor("_BaseColor", Color.white);
-                                texSwapped++;
-                            }
+                                SuitPartKind.Reactor => arcSwatch ??= GetOrCreateSwatchTexture(_config.ArcReactorColor, arcGlow),
+                                SuitPartKind.Helmet => helmetSwatch ??= GetOrCreateSwatchTexture(_config.HelmetColor, helmetCol),
+                                SuitPartKind.LeftArm => leftArmSwatch ??= GetOrCreateSwatchTexture(_config.LeftArmColor, leftArmCol),
+                                SuitPartKind.RightArm => rightArmSwatch ??= GetOrCreateSwatchTexture(_config.RightArmColor, rightArmCol),
+                                SuitPartKind.LeftGauntlet => leftGntSwatch ??= GetOrCreateSwatchTexture(_config.LeftGauntletColor, leftGntCol),
+                                SuitPartKind.RightGauntlet => rightGntSwatch ??= GetOrCreateSwatchTexture(_config.RightGauntletColor, rightGntCol),
+                                SuitPartKind.Legs => legsSwatch ??= GetOrCreateSwatchTexture(_config.LegsColor, legsCol),
+                                SuitPartKind.Trim => trimSwatch ??= GetOrCreateSwatchTexture(_config.TrimColor, trimCol),
+                                _ => torsoSwatch ??= GetOrCreateSwatchTexture(_config.TorsoColor, torsoCol)
+                            };
+                            m.SetTexture(st.AlbedoProp, swatch);
+                            if (st.HasBaseColor && !isSelfLit) m.SetColor("_BaseColor", Color.white);
+                            texSwapped++;
                         }
                     }
                     else
                     {
                         if (st.HasBaseColor) m.SetColor("_BaseColor", targetAlbedo);
-                        if (m.HasProperty("_MacroColor")) m.SetColor("_MacroColor", targetAlbedo);
-                        if (m.HasProperty("_MicroColor")) m.SetColor("_MicroColor", targetAlbedo);
-                        if (m.HasProperty("_GrungeAlbedo")) m.SetColor("_GrungeAlbedo", targetAlbedo);
                         colorFallback++;
                     }
 
@@ -920,14 +749,6 @@ namespace IronManColorMod
                         if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult * 1.35f);
                         if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow * Math.Max(1.0f, glowMult * 0.45f));
                     }
-                    else if (st.PartKind == SuitPartKind.Repulsor)
-                    {
-                        try { m.EnableKeyword("_EMISSION"); } catch { }
-                        Color hdrRep = repulsorGlow * (glowMult * 1.50f);
-                        if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrRep);
-                        if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.25f));
-                        if (st.HasBaseColor) m.SetColor("_BaseColor", repulsorGlow * Math.Max(1.0f, glowMult * 0.45f));
-                    }
                     else
                     {
                         if (st.HasUsePaintMet) m.SetFloat("_UseSliderForPaintMetallic", 1f);
@@ -937,7 +758,6 @@ namespace IronManColorMod
                         if (st.HasMetallic) m.SetFloat("_Metallic", met);
                         if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
 
-                        // Recolor emissive slits/lines cleanly via _EmissionColor & _EmissionWeight while keeping _EmissionMap intact!
                         try { m.EnableKeyword("_EMISSION"); } catch { }
                         if (st.PartKind == SuitPartKind.Helmet)
                         {
@@ -960,7 +780,7 @@ namespace IronManColorMod
 
                 if (verbose)
                 {
-                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} invert={invertSplit} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | split={splitApplied} swatch={texSwapped} tint={colorFallback}");
+                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} tint={colorFallback}");
                 }
             }
             catch (Exception ex)
@@ -1025,114 +845,22 @@ namespace IronManColorMod
                 try { shared = r.sharedMaterials; } catch { }
                 if (shared == null) continue;
 
-                bool changedShared = false;
-                var pendingClones = new List<(int Slot, Material Orig, Material Cloned, SuitPartKind Kind)>();
                 for (int j = 0; j < shared.Length; j++)
                 {
                     var m = shared[j];
                     if (m == null) continue;
+                    int id = m.GetInstanceID();
+                    if (!seen.Add(id)) continue;
                     if (!IsSuitPaintMaterial(m)) continue;
 
-                    SuitPartKind kind = ClassifySuitPart(gName, m.name ?? string.Empty);
+                    SuitPartKind kind = ClassifySuitPartByMaterial(gName, m.name ?? string.Empty);
                     if (kind == SuitPartKind.Excluded) continue;
 
-                    int origId = m.GetInstanceID();
-                    bool alreadyClone = _clonedMatIds.Contains(origId);
-                    Material targetMat = m;
-
-                    // Clone shared materials cleanly per SuitPartKind so shoulders split from torso,
-                    // repulsors split from hands, left/right arms & legs stay independent!
-                    if (!alreadyClone && ShouldCloneForPart(kind, m.name ?? string.Empty))
+                    var st = GetOrCaptureMaterialState(m, kind);
+                    if (st != null && !st.IsExcluded)
                     {
-                        try
-                        {
-                            string cloneKey = $"{origId}|{kind}";
-                            if (!_clonedByKey.TryGetValue(cloneKey, out var cloned) || cloned == null)
-                            {
-                                cloned = new Material(m);
-                                cloned.name = $"{m.name}_{kind}";
-                                _clonedByKey[cloneKey] = cloned;
-                                _clonedMatIds.Add(cloned.GetInstanceID());
-                            }
-                            pendingClones.Add((j, m, cloned, kind));
-                            shared[j] = cloned;
-                            targetMat = cloned;
-                            changedShared = true;
-                        }
-                        catch (Exception ex)
-                        {
-                            LoggerInstance.Warning($"[SuitPaint] Clone failed on '{gName}' slot {j} ({m.name}): {ex.Message} — using live material.");
-                            targetMat = m;
-                        }
-                    }
-
-                    if (!changedShared || pendingClones.Count == 0 || pendingClones[pendingClones.Count - 1].Slot != j)
-                    {
-                        int targetId = targetMat.GetInstanceID();
-                        if (!seen.Add(targetId)) continue;
-
-                        var st = GetOrCaptureMaterialState(targetMat, kind);
-                        if (st != null && !st.IsExcluded)
-                        {
-                            st.PartKind = kind;
-                            _activeSuitMats.Add(st);
-                        }
-                    }
-                }
-                if (changedShared && pendingClones.Count > 0)
-                {
-                    bool assignedOk = false;
-                    try
-                    {
-                        r.sharedMaterials = shared;
-                        var verify = r.sharedMaterials;
-                        if (verify != null && verify.Length == shared.Length)
-                        {
-                            assignedOk = true;
-                            for (int p = 0; p < pendingClones.Count; p++)
-                            {
-                                var pc = pendingClones[p];
-                                if (verify[pc.Slot] == null || verify[pc.Slot].GetInstanceID() != pc.Cloned.GetInstanceID())
-                                {
-                                    assignedOk = false;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        LoggerInstance.Warning($"[SuitPaint] sharedMaterials assign failed on '{gName}': {ex.Message}");
-                    }
-
-                    if (!assignedOk)
-                    {
-                        LoggerInstance.Warning($"[SuitPaint] Renderer '{gName}' did not keep cloned sharedMaterials — falling back to live materials.");
-                    }
-
-                    for (int p = 0; p < pendingClones.Count; p++)
-                    {
-                        var pc = pendingClones[p];
-                        Material finalMat = assignedOk ? pc.Cloned : pc.Orig;
-                        if (assignedOk)
-                        {
-                            _clonedSlots.Add(new ClonedSlot
-                            {
-                                Rend = r,
-                                SlotIndex = pc.Slot,
-                                OriginalMat = pc.Orig,
-                                ClonedMat = pc.Cloned
-                            });
-                        }
-                        int targetId = finalMat.GetInstanceID();
-                        if (!seen.Add(targetId)) continue;
-
-                        var st = GetOrCaptureMaterialState(finalMat, pc.Kind);
-                        if (st != null && !st.IsExcluded)
-                        {
-                            st.PartKind = pc.Kind;
-                            _activeSuitMats.Add(st);
-                        }
+                        st.PartKind = kind;
+                        _activeSuitMats.Add(st);
                     }
                 }
             }
@@ -1144,7 +872,7 @@ namespace IronManColorMod
                 int id = m.GetInstanceID();
                 if (!seen.Add(id)) continue;
                 if (!IsSuitPaintMaterial(m)) continue;
-                SuitPartKind kind = ClassifySuitPart(string.Empty, m.name ?? string.Empty);
+                SuitPartKind kind = ClassifySuitPartByMaterial(string.Empty, m.name ?? string.Empty);
                 if (kind == SuitPartKind.Excluded) continue;
                 var st = GetOrCaptureMaterialState(m, kind);
                 if (st != null && !st.IsExcluded)
@@ -1155,23 +883,47 @@ namespace IronManColorMod
             }
         }
 
-        private static bool ShouldCloneForPart(SuitPartKind kind, string matName)
+        // Strict material-first classification using Camouflaj's real separate materials (NO sharedMaterials cloning!).
+        private static SuitPartKind ClassifySuitPartByMaterial(string gName, string matName)
         {
-            // Clone whenever a renderer's part could share a material with another part:
-            // - Left/Right shoulders share Torso mat
-            // - Repulsors share LeftHand/RightHand mat
-            // - Right legs sometimes use generic "IM_Part1"
-            // - Arms/Gauntlets/Legs split cleanly
-            return kind == SuitPartKind.LeftArm ||
-                   kind == SuitPartKind.RightArm ||
-                   kind == SuitPartKind.LeftGauntlet ||
-                   kind == SuitPartKind.RightGauntlet ||
-                   kind == SuitPartKind.LeftLeg ||
-                   kind == SuitPartKind.RightLeg ||
-                   kind == SuitPartKind.Repulsor ||
-                   kind == SuitPartKind.Trim ||
-                   matName.Equals("IM_Part1", StringComparison.OrdinalIgnoreCase);
+            if (gName.IndexOf("_old", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Excluded;
+
+            if (matName.IndexOf("ReactorGlass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("IM_Weapons", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Excluded;
+
+            if (matName.IndexOf("Reactor", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Reactor;
+            if (matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("Trim", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Trim;
+            if (matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Helmet;
+            if (matName.IndexOf("LeftHeavyGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("LeftLightGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("LeftBaseGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("LeftHand", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.LeftGauntlet;
+            if (matName.IndexOf("RightHeavyGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("RightLightGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("RightBaseGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                matName.IndexOf("RightHand", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.RightGauntlet;
+            if (matName.IndexOf("LeftUpperArm", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.LeftArm;
+            if (matName.IndexOf("RightUpperArm", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.RightArm;
+            if (matName.IndexOf("Legs", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                gName.IndexOf("IM_L_Leg", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                gName.IndexOf("IM_R_Leg", StringComparison.OrdinalIgnoreCase) >= 0)
+                return SuitPartKind.Legs;
+
+            return SuitPartKind.Torso;
         }
+
+        private static bool IsSuitPaintMaterial_LegacyKeep() => true;
 
         private static SuitPartKind ClassifySuitPart(string gName, string matName)
         {
@@ -1360,591 +1112,6 @@ namespace IronManColorMod
             tex.Apply();
             _swatchTextures[key] = tex;
             return tex;
-        }
-
-        private void ClearSplitTextures()
-        {
-            foreach (var kv in _splitTextures)
-            {
-                try { if (kv.Value.Tex != null) UnityEngine.Object.Destroy(kv.Value.Tex); } catch { }
-            }
-            _splitTextures.Clear();
-        }
-
-        private static string MakeTexKey(Texture tex)
-        {
-            string name = string.IsNullOrWhiteSpace(tex.name) ? "tex" : tex.name.Trim();
-            return $"{name}|{tex.width}x{tex.height}";
-        }
-
-        private static string SanitizeFileName(string name)
-        {
-            var chars = Path.GetInvalidFileNameChars();
-            var sb = new StringBuilder(name.Length);
-            for (int i = 0; i < name.Length; i++)
-            {
-                char c = name[i];
-                bool invalid = false;
-                for (int j = 0; j < chars.Length; j++)
-                {
-                    if (c == chars[j]) { invalid = true; break; }
-                }
-                sb.Append(invalid || c == ' ' ? '_' : c);
-            }
-            return sb.ToString();
-        }
-
-        private TextureSplitData? GetOrQueueSplitData(Texture origTex)
-        {
-            if (origTex == null) return null;
-            string texKey = MakeTexKey(origTex);
-            if (_splitCache.TryGetValue(texKey, out var cached))
-                return cached;
-
-            // 1) Try instant disk cache (.afmk mask)
-            string texName = string.IsNullOrWhiteSpace(origTex.name) ? "tex" : origTex.name.Trim();
-            var diskSplit = TryLoadDiskMask(texKey, texName);
-            if (diskSplit != null)
-            {
-                _splitCache[texKey] = diskSplit;
-                LoggerInstance.Msg($"[Undersuit] Loaded disk mask '{texName}' {diskSplit.Width}x{diskSplit.Height} split={diskSplit.HasSplit} ratio={diskSplit.UndersuitRatio:P1}");
-                return diskSplit;
-            }
-
-            if (!_readbackAttemptedKeys.Add(texKey))
-                return null;
-
-            // 2) Try direct CPU read if texture is marked isReadable
-            if (origTex is Texture2D t2d)
-            {
-                bool readable = false;
-                try { readable = t2d.isReadable; } catch { }
-                if (readable)
-                {
-                    try
-                    {
-                        var pixels = t2d.GetPixels32();
-                        if (pixels != null && pixels.Length > 0)
-                        {
-                            var split = BuildSplitFromColor32(texKey, texName, t2d.width, t2d.height, pixels, "CPU");
-                            _splitCache[texKey] = split;
-                            TrySaveDiskMask(split);
-                            LoggerInstance.Msg($"[Undersuit] CPU split '{texName}' {split.Width}x{split.Height} split={split.HasSplit} ratio={split.UndersuitRatio:P1}");
-                            return split;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        LoggerInstance.Warning($"[Undersuit] CPU GetPixels32 failed on '{texName}': {ex.Message}");
-                    }
-                }
-            }
-
-            // 3) Reflection-safe AsyncGPUReadback (ZERO Graphics.Blit, ZERO RenderTexture.active, Quest XR safe!)
-            TryQueueAsyncGpuReadback(origTex, texKey, texName);
-            return null;
-        }
-
-        private void InitAsyncReadbackReflection()
-        {
-            if (_asyncReadbackInitDone) return;
-            _asyncReadbackInitDone = true;
-            try
-            {
-                if (!SystemInfo.supportsAsyncGPUReadback)
-                {
-                    LoggerInstance.Msg("[Undersuit] GPU reports supportsAsyncGPUReadback=false.");
-                    return;
-                }
-
-                Type? agType = Type.GetType("UnityEngine.Rendering.AsyncGPUReadback, UnityEngine.CoreModule");
-                Type? reqType = Type.GetType("UnityEngine.Rendering.AsyncGPUReadbackRequest, UnityEngine.CoreModule");
-                if (agType == null || reqType == null)
-                {
-                    LoggerInstance.Msg("[Undersuit] AsyncGPUReadback not present in this IL2CPP build.");
-                    return;
-                }
-
-                _asyncRequestMethod = agType.GetMethod("Request", BindingFlags.Public | BindingFlags.Static, null,
-                    new[] { typeof(Texture), typeof(int), typeof(TextureFormat) }, null);
-                if (_asyncRequestMethod != null)
-                {
-                    _asyncReadbackUsesFormat = true;
-                }
-                else
-                {
-                    _asyncRequestMethod = agType.GetMethod("Request", BindingFlags.Public | BindingFlags.Static, null,
-                        new[] { typeof(Texture), typeof(int) }, null);
-                    _asyncReadbackUsesFormat = false;
-                }
-
-                _reqDoneProp = reqType.GetProperty("done", BindingFlags.Public | BindingFlags.Instance);
-                _reqErrorProp = reqType.GetProperty("hasError", BindingFlags.Public | BindingFlags.Instance);
-                _reqWidthProp = reqType.GetProperty("width", BindingFlags.Public | BindingFlags.Instance);
-                _reqHeightProp = reqType.GetProperty("height", BindingFlags.Public | BindingFlags.Instance);
-
-                var methods = reqType.GetMethods(BindingFlags.Public | BindingFlags.Instance);
-                for (int i = 0; i < methods.Length; i++)
-                {
-                    var mi = methods[i];
-                    if (mi.Name != "GetData" || !mi.IsGenericMethodDefinition) continue;
-                    var ps = mi.GetParameters();
-                    if (ps.Length == 1 && ps[0].ParameterType == typeof(int))
-                    {
-                        try { _reqGetDataByteMethod = mi.MakeGenericMethod(typeof(byte)); } catch { }
-                        try { _reqGetDataColor32Method = mi.MakeGenericMethod(typeof(Color32)); } catch { }
-                        break;
-                    }
-                }
-
-                _asyncReadbackAvailable = _asyncRequestMethod != null && _reqDoneProp != null &&
-                                          (_reqGetDataByteMethod != null || _reqGetDataColor32Method != null);
-                LoggerInstance.Msg($"[Undersuit] AsyncGPUReadback ready={_asyncReadbackAvailable} fmt={_asyncReadbackUsesFormat} byte={_reqGetDataByteMethod != null} c32={_reqGetDataColor32Method != null}");
-            }
-            catch (Exception ex)
-            {
-                _asyncReadbackAvailable = false;
-                LoggerInstance.Warning($"[Undersuit] AsyncGPUReadback init failed: {ex.Message}");
-            }
-        }
-
-        private void TryQueueAsyncGpuReadback(Texture origTex, string texKey, string texName)
-        {
-            InitAsyncReadbackReflection();
-            if (!_asyncReadbackAvailable || _asyncRequestMethod == null) return;
-            try
-            {
-                int maxDim = Math.Max(origTex.width, origTex.height);
-                int mipCount = 1;
-                try { mipCount = Math.Max(1, origTex.mipmapCount); } catch { }
-                int mip = 0;
-                while (maxDim > 256 && mip + 1 < mipCount)
-                {
-                    maxDim >>= 1;
-                    mip++;
-                }
-
-                object? req = _asyncReadbackUsesFormat
-                    ? _asyncRequestMethod.Invoke(null, new object[] { origTex, mip, TextureFormat.RGBA32 })
-                    : _asyncRequestMethod.Invoke(null, new object[] { origTex, mip });
-                if (req == null) return;
-
-                _pendingReadbacks.Add(new PendingReadback
-                {
-                    TexKey = texKey,
-                    TexName = texName,
-                    Width = Math.Max(1, origTex.width >> mip),
-                    Height = Math.Max(1, origTex.height >> mip),
-                    Request = req,
-                    StartedAt = UnityEngine.Time.unscaledTime
-                });
-            }
-            catch (Exception ex)
-            {
-                LoggerInstance.Warning($"[Undersuit] Readback request failed for '{texName}': {ex.Message}");
-                _asyncReadbackAvailable = false;
-            }
-        }
-
-        private void PollPendingReadbacks()
-        {
-            float now = UnityEngine.Time.unscaledTime;
-            bool anyCompleted = false;
-
-            for (int i = _pendingReadbacks.Count - 1; i >= 0; i--)
-            {
-                var p = _pendingReadbacks[i];
-                if (now - p.StartedAt > 8.0f)
-                {
-                    _pendingReadbacks.RemoveAt(i);
-                    LoggerInstance.Warning($"[Undersuit] Readback timed out for '{p.TexName}'.");
-                    continue;
-                }
-
-                bool done = false;
-                try { done = _reqDoneProp != null && (bool)(_reqDoneProp.GetValue(p.Request) ?? false); }
-                catch
-                {
-                    _pendingReadbacks.RemoveAt(i);
-                    _asyncReadbackAvailable = false;
-                    continue;
-                }
-                if (!done) continue;
-
-                _pendingReadbacks.RemoveAt(i);
-                bool hasErr = false;
-                try { hasErr = _reqErrorProp != null && (bool)(_reqErrorProp.GetValue(p.Request) ?? false); } catch { hasErr = true; }
-                if (hasErr)
-                {
-                    LoggerInstance.Warning($"[Undersuit] GPU readback error on '{p.TexName}'.");
-                    continue;
-                }
-
-                int rw = p.Width;
-                int rh = p.Height;
-                try { if (_reqWidthProp != null) rw = Math.Max(1, Convert.ToInt32(_reqWidthProp.GetValue(p.Request))); } catch { }
-                try { if (_reqHeightProp != null) rh = Math.Max(1, Convert.ToInt32(_reqHeightProp.GetValue(p.Request))); } catch { }
-
-                Color32[]? pixels = TryExtractReadbackPixels(p.Request, rw, rh, p.TexName);
-                if (pixels == null || pixels.Length < rw * rh)
-                {
-                    LoggerInstance.Warning($"[Undersuit] Could not decode pixels for '{p.TexName}' ({rw}x{rh}).");
-                    continue;
-                }
-
-                var split = BuildSplitFromColor32(p.TexKey, p.TexName, rw, rh, pixels, "AsyncGPU");
-                _splitCache[p.TexKey] = split;
-                TrySaveDiskMask(split);
-                LoggerInstance.Msg($"[Undersuit] AsyncGPU split '{p.TexName}' {split.Width}x{split.Height} split={split.HasSplit} ratio={split.UndersuitRatio:P1}");
-                anyCompleted = true;
-            }
-
-            if (anyCompleted && _config.CustomOverrideEnabled)
-            {
-                ApplyPaletteToSuits("UndersuitSplitReady", force: true, verbose: false);
-            }
-        }
-
-        private Color32[]? TryExtractReadbackPixels(object req, int w, int h, string texName)
-        {
-            int pixelCount = w * h;
-            if (_reqGetDataByteMethod != null)
-            {
-                try
-                {
-                    object? native = _reqGetDataByteMethod.Invoke(req, new object[] { 0 });
-                    byte[]? bytes = ExtractByteBuffer(native);
-                    if (bytes != null && bytes.Length >= pixelCount * 4)
-                    {
-                        var outPx = new Color32[pixelCount];
-                        for (int i = 0; i < pixelCount; i++)
-                        {
-                            int o = i * 4;
-                            outPx[i] = new Color32(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
-                        }
-                        return outPx;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LoggerInstance.Warning($"[Undersuit] GetData<byte> failed on '{texName}': {ex.Message}");
-                    _reqGetDataByteMethod = null;
-                }
-            }
-
-            if (_reqGetDataColor32Method != null)
-            {
-                try
-                {
-                    object? native = _reqGetDataColor32Method.Invoke(req, new object[] { 0 });
-                    if (native != null)
-                    {
-                        var toArr = native.GetType().GetMethod("ToArray", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
-                        object? arrObj = toArr?.Invoke(native, null);
-                        if (arrObj is Color32[] cArr && cArr.Length >= pixelCount)
-                            return cArr;
-                        if (arrObj is IEnumerable<Color32> cEn)
-                        {
-                            var list = new List<Color32>(pixelCount);
-                            foreach (var c in cEn) list.Add(c);
-                            if (list.Count >= pixelCount) return list.ToArray();
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LoggerInstance.Warning($"[Undersuit] GetData<Color32> failed on '{texName}': {ex.Message}");
-                    _reqGetDataColor32Method = null;
-                }
-            }
-
-            return null;
-        }
-
-        private static byte[]? ExtractByteBuffer(object? native)
-        {
-            if (native == null) return null;
-            try
-            {
-                var toArr = native.GetType().GetMethod("ToArray", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
-                object? arrObj = toArr?.Invoke(native, null);
-                if (arrObj is byte[] managed) return managed;
-                if (arrObj is IEnumerable<byte> en)
-                {
-                    var lenProp = arrObj.GetType().GetProperty("Length", BindingFlags.Public | BindingFlags.Instance);
-                    int cap = lenProp != null ? Math.Max(0, Convert.ToInt32(lenProp.GetValue(arrObj))) : 0;
-                    var outBytes = cap > 0 ? new List<byte>(cap) : new List<byte>();
-                    foreach (var b in en) outBytes.Add(b);
-                    return outBytes.ToArray();
-                }
-            }
-            catch { }
-            return null;
-        }
-
-        private static TextureSplitData BuildSplitFromColor32(string texKey, string texName, int srcW, int srcH, Color32[] src, string method)
-        {
-            // Downsample to max 256px on the longest edge so live recoloring runs in <1ms on Quest 3S
-            int dstW = srcW;
-            int dstH = srcH;
-            int maxDim = Math.Max(srcW, srcH);
-            if (maxDim > 256)
-            {
-                float s = 256f / maxDim;
-                dstW = Math.Max(16, Mathf.RoundToInt(srcW * s));
-                dstH = Math.Max(16, Mathf.RoundToInt(srcH * s));
-            }
-
-            int count = dstW * dstH;
-            var rgb = new float[count * 3];
-            var sat = new float[count];
-            var lum = new float[count];
-
-            for (int y = 0; y < dstH; y++)
-            {
-                int sy = Math.Min(srcH - 1, (y * srcH) / dstH);
-                for (int x = 0; x < dstW; x++)
-                {
-                    int sx = Math.Min(srcW - 1, (x * srcW) / dstW);
-                    Color32 c = src[sy * srcW + sx];
-                    float r = c.r / 255f;
-                    float g = c.g / 255f;
-                    float b = c.b / 255f;
-                    int idx = y * dstW + x;
-                    rgb[idx * 3] = r;
-                    rgb[idx * 3 + 1] = g;
-                    rgb[idx * 3 + 2] = b;
-
-                    float maxC = Math.Max(r, Math.Max(g, b));
-                    float minC = Math.Min(r, Math.Min(g, b));
-                    sat[idx] = maxC > 0.001f ? (maxC - minC) / maxC : 0f;
-                    lum[idx] = 0.299f * r + 0.587f * g + 0.114f * b;
-                }
-            }
-
-            // Pick 2 well-separated initial seeds (ignore pure black UV gutter pixels!)
-            int seedA = 0;
-            float bestLum = -1f;
-            int step = Math.Max(1, count / 1024);
-            for (int i = 0; i < count; i += step)
-            {
-                if (lum[i] > bestLum) { bestLum = lum[i]; seedA = i; }
-            }
-            float aR = rgb[seedA * 3], aG = rgb[seedA * 3 + 1], aB = rgb[seedA * 3 + 2], aS = sat[seedA];
-
-            int seedB = seedA;
-            float bestDist = -1f;
-            for (int i = 0; i < count; i += step)
-            {
-                if (lum[i] < 0.04f) continue;
-                float dr = rgb[i * 3] - aR;
-                float dg = rgb[i * 3 + 1] - aG;
-                float db = rgb[i * 3 + 2] - aB;
-                float ds = (sat[i] - aS) * 0.85f;
-                float d = dr * dr + dg * dg + db * db + ds * ds;
-                if (d > bestDist) { bestDist = d; seedB = i; }
-            }
-            float bR = rgb[seedB * 3], bG = rgb[seedB * 3 + 1], bB = rgb[seedB * 3 + 2], bS = sat[seedB];
-
-            // 6 iterations of lightweight 2-cluster k-means in RGB + Saturation space
-            int nA = 0, nB = 0;
-            float sumAR = 0, sumAG = 0, sumAB = 0, sumAS = 0, sumAL = 0;
-            float sumBR = 0, sumBG = 0, sumBB = 0, sumBS = 0, sumBL = 0;
-            for (int iter = 0; iter < 6; iter++)
-            {
-                nA = 0; nB = 0;
-                sumAR = sumAG = sumAB = sumAS = sumAL = 0f;
-                sumBR = sumBG = sumBB = sumBS = sumBL = 0f;
-
-                for (int i = 0; i < count; i += step)
-                {
-                    if (lum[i] < 0.03f) continue;
-                    float r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2], s = sat[i];
-                    float dA = (r - aR) * (r - aR) + (g - aG) * (g - aG) + (b - aB) * (b - aB) + 0.72f * (s - aS) * (s - aS);
-                    float dB = (r - bR) * (r - bR) + (g - bG) * (g - bG) + (b - bB) * (b - bB) + 0.72f * (s - bS) * (s - bS);
-                    if (dA <= dB)
-                    {
-                        nA++; sumAR += r; sumAG += g; sumAB += b; sumAS += s; sumAL += lum[i];
-                    }
-                    else
-                    {
-                        nB++; sumBR += r; sumBG += g; sumBB += b; sumBS += s; sumBL += lum[i];
-                    }
-                }
-                if (nA > 0) { aR = sumAR / nA; aG = sumAG / nA; aB = sumAB / nA; aS = sumAS / nA; }
-                if (nB > 0) { bR = sumBR / nB; bG = sumBG / nB; bB = sumBB / nB; bS = sumBS / nB; }
-            }
-
-            float sep = Mathf.Sqrt((aR - bR) * (aR - bR) + (aG - bG) * (aG - bG) + (aB - bB) * (aB - bB) + 0.55f * (aS - bS) * (aS - bS));
-            int total = Math.Max(1, nA + nB);
-            float fracA = nA / (float)total;
-            float fracB = nB / (float)total;
-            float meanAL = nA > 0 ? sumAL / nA : 0.5f;
-            float meanBL = nB > 0 ? sumBL / nB : 0.5f;
-
-            // Choose which cluster is the Undersuit (smaller area / higher accent saturation / darker matte fabric)
-            float scoreA = (1f - fracA) * 0.55f + aS * 0.30f + (1f - meanAL) * 0.15f;
-            float scoreB = (1f - fracB) * 0.55f + bS * 0.30f + (1f - meanBL) * 0.15f;
-            bool swapAB = scoreA > scoreB;
-
-            float armR = swapAB ? bR : aR, armG = swapAB ? bG : aG, armB = swapAB ? bB : aB, armS = swapAB ? bS : aS, armL = swapAB ? meanBL : meanAL;
-            float undR = swapAB ? aR : bR, undG = swapAB ? aG : bG, undB = swapAB ? aB : bB, undS = swapAB ? aS : bS, undL = swapAB ? meanAL : meanBL;
-            float undersuitRatio = swapAB ? fracA : fracB;
-
-            bool hasSplit = sep >= 0.14f && undersuitRatio >= 0.04f && undersuitRatio <= 0.65f;
-
-            var mask = new byte[count];
-            var shade = new byte[count];
-
-            if (hasSplit)
-            {
-                for (int i = 0; i < count; i++)
-                {
-                    float r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2], s = sat[i];
-                    float dArm = Mathf.Sqrt((r - armR) * (r - armR) + (g - armG) * (g - armG) + (b - armB) * (b - armB) + 0.72f * (s - armS) * (s - armS));
-                    float dUnd = Mathf.Sqrt((r - undR) * (r - undR) + (g - undG) * (g - undG) + (b - undB) * (b - undB) + 0.72f * (s - undS) * (s - undS));
-                    float denom = Math.Max(0.06f, (dArm + dUnd) * 0.42f);
-                    float t = Mathf.Clamp01((dArm - dUnd) / denom * 0.5f + 0.5f);
-                    // Crisp smoothstep edge around armor panel seams
-                    t = t * t * (3f - 2f * t);
-                    mask[i] = (byte)Mathf.RoundToInt(t * 255f);
-
-                    float baseLum = Math.Max(0.09f, Mathf.Lerp(armL, undL, t));
-                    float detail = Mathf.Clamp(lum[i] / baseLum, 0.55f, 1.32f);
-                    shade[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(detail * 128f), 0, 255);
-                }
-            }
-
-            return new TextureSplitData
-            {
-                TexKey = texKey,
-                TexName = texName,
-                Width = dstW,
-                Height = dstH,
-                Mask = mask,
-                Shade = shade,
-                HasSplit = hasSplit,
-                UndersuitRatio = undersuitRatio,
-                Source = method
-            };
-        }
-
-        private Texture2D? GetOrBuildSplitTexture(int matId, TextureSplitData split, Color armorCol, Color undersuitCol, bool invert)
-        {
-            if (!split.HasSplit || split.Mask.Length < split.Width * split.Height)
-                return null;
-
-            string armHex = ColorUtility.ToHtmlStringRGB(armorCol);
-            string undHex = ColorUtility.ToHtmlStringRGB(undersuitCol);
-            string sig = $"{split.TexKey}|{armHex}|{undHex}|{invert}";
-
-            if (_splitTextures.TryGetValue(matId, out var entry) && entry.Tex != null)
-            {
-                if (entry.LastSig == sig)
-                    return entry.Tex;
-                if (entry.Width != split.Width || entry.Height != split.Height)
-                {
-                    try { UnityEngine.Object.Destroy(entry.Tex); } catch { }
-                    entry.Tex = new Texture2D(split.Width, split.Height, TextureFormat.RGBA32, false);
-                    entry.Tex.filterMode = FilterMode.Bilinear;
-                    entry.Tex.wrapMode = TextureWrapMode.Repeat;
-                    entry.Width = split.Width;
-                    entry.Height = split.Height;
-                }
-            }
-            else
-            {
-                var tex = new Texture2D(split.Width, split.Height, TextureFormat.RGBA32, false);
-                tex.name = $"ArmorForge_Split_{matId}";
-                tex.filterMode = FilterMode.Bilinear;
-                tex.wrapMode = TextureWrapMode.Repeat;
-                entry = new SplitTexEntry { Tex = tex, Width = split.Width, Height = split.Height };
-                _splitTextures[matId] = entry;
-            }
-
-            int count = split.Width * split.Height;
-            var px = new Color32[count];
-            float aR = armorCol.r, aG = armorCol.g, aB = armorCol.b;
-            float uR = undersuitCol.r, uG = undersuitCol.g, uB = undersuitCol.b;
-            byte[] mask = split.Mask;
-            byte[] shade = split.Shade;
-
-            for (int i = 0; i < count; i++)
-            {
-                float t = mask[i] / 255f;
-                if (invert) t = 1f - t;
-                float d = shade[i] / 128f;
-                float r = (aR + (uR - aR) * t) * d;
-                float g = (aG + (uG - aG) * t) * d;
-                float b = (aB + (uB - aB) * t) * d;
-                px[i] = new Color32(
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(r * 255f), 0, 255),
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(g * 255f), 0, 255),
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(b * 255f), 0, 255),
-                    255);
-            }
-
-            entry.Tex.SetPixels32(px);
-            entry.Tex.Apply(false, false);
-            entry.LastSig = sig;
-            return entry.Tex;
-        }
-
-        private static TextureSplitData? TryLoadDiskMask(string texKey, string texName)
-        {
-            try
-            {
-                string path = Path.Combine(MasksDir, SanitizeFileName(texName) + ".afmk");
-                if (!File.Exists(path)) return null;
-                byte[] data = File.ReadAllBytes(path);
-                if (data.Length < 13 || data[0] != (byte)'A' || data[1] != (byte)'F' || data[2] != (byte)'M' || data[3] != (byte)'K')
-                    return null;
-                int w = BitConverter.ToInt32(data, 4);
-                int h = BitConverter.ToInt32(data, 8);
-                int count = w * h;
-                if (w < 8 || h < 8 || w > 1024 || h > 1024 || data.Length < 12 + count * 2 + 1)
-                    return null;
-                bool hasSplit = data[12] != 0;
-                var mask = new byte[count];
-                var shade = new byte[count];
-                Buffer.BlockCopy(data, 13, mask, 0, count);
-                Buffer.BlockCopy(data, 13 + count, shade, 0, count);
-                int undCount = 0;
-                for (int i = 0; i < count; i++) if (mask[i] >= 128) undCount++;
-                return new TextureSplitData
-                {
-                    TexKey = texKey,
-                    TexName = texName,
-                    Width = w,
-                    Height = h,
-                    Mask = mask,
-                    Shade = shade,
-                    HasSplit = hasSplit,
-                    UndersuitRatio = undCount / (float)count,
-                    Source = "DiskMask"
-                };
-            }
-            catch { return null; }
-        }
-
-        private static void TrySaveDiskMask(TextureSplitData split)
-        {
-            try
-            {
-                int count = split.Width * split.Height;
-                if (split.Mask.Length < count || split.Shade.Length < count) return;
-                Directory.CreateDirectory(MasksDir);
-                string path = Path.Combine(MasksDir, SanitizeFileName(split.TexName) + ".afmk");
-                byte[] data = new byte[13 + count * 2];
-                data[0] = (byte)'A'; data[1] = (byte)'F'; data[2] = (byte)'M'; data[3] = (byte)'K';
-                Buffer.BlockCopy(BitConverter.GetBytes(split.Width), 0, data, 4, 4);
-                Buffer.BlockCopy(BitConverter.GetBytes(split.Height), 0, data, 8, 4);
-                data[12] = (byte)(split.HasSplit ? 1 : 0);
-                Buffer.BlockCopy(split.Mask, 0, data, 13, count);
-                Buffer.BlockCopy(split.Shade, 0, data, 13 + count, count);
-                File.WriteAllBytes(path, data);
-            }
-            catch { }
         }
 
         private void DestroyReactorOverlay()
