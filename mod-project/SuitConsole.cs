@@ -11,14 +11,18 @@ namespace IronManColorMod
         Helmet = 1,
         LeftArm = 2,
         RightArm = 3,
-        Legs = 4,
-        Trim = 5,
-        Undersuit = 6,
-        Lights = 7,
-        ArcReactor = 8,
-        Repulsor = 9,
-        Visor = 10,
-        Arms = 11
+        LeftGauntlet = 4,
+        RightGauntlet = 5,
+        LeftLeg = 6,
+        RightLeg = 7,
+        Trim = 8,
+        Lights = 9,
+        ArcReactor = 10,
+        Repulsor = 11,
+        Visor = 12,
+        Legs = 13,
+        Arms = 14,
+        Undersuit = 15
     }
 
     // Pure-math 3D VR "Armour Design Center" console attached above the native CUSTOM DECOS tablet.
@@ -90,6 +94,8 @@ namespace IronManColorMod
         private Vector3 _lastTabletPos;
         private string _lastIndicatorSig = string.Empty;
         private ColorIndicator? _overrideToggleDot;
+        private ColorIndicator? _modeDot;
+        private ColorIndicator? _swapDot;
         private ColorIndicator? _activeColorPreview;
         private bool _snapTabletNext;
 
@@ -379,17 +385,20 @@ namespace IronManColorMod
             // Vertical divider between Suit Parts (left) and Colour Selection (right)
             CreateQuad(_panelGroup.transform, "CenterDivider", new Vector3(-0.025f, 0.032f, 0.018f), new Vector2(0.006f, 0.478f), Hex("#2B3844", 1f), 2);
 
-            // LEFT COLUMN: Suit Parts / Channels (8 distinct parts)
-            CreateLabel(_panelGroup.transform, "LblParts", new Vector3(-0.225f, 0.249f, 0.004f), new Vector2(0.24f, 0.022f), "SUIT PARTS", Hex("#E8B955", 1f), Hex("#090F17", 1f), 4);
+            // LEFT COLUMN: Suit Parts / Channels (8 rows x 2 columns — includes separate SUIT undersuit channel!)
+            CreateLabel(_panelGroup.transform, "LblParts", new Vector3(-0.225f, 0.250f, 0.004f), new Vector2(0.24f, 0.020f), "SUIT PARTS", Hex("#E8B955", 1f), Hex("#090F17", 1f), 4);
             (ColorChannel Ch, string Label)[] channels =
             {
                 (ColorChannel.Torso, "TORSO"),
                 (ColorChannel.Helmet, "HELMET"),
                 (ColorChannel.LeftArm, "L ARM"),
                 (ColorChannel.RightArm, "R ARM"),
-                (ColorChannel.Legs, "LEGS"),
-                (ColorChannel.Trim, "TRIM"),
+                (ColorChannel.LeftGauntlet, "L GNT"),
+                (ColorChannel.RightGauntlet, "R GNT"),
+                (ColorChannel.LeftLeg, "L LEG"),
+                (ColorChannel.RightLeg, "R LEG"),
                 (ColorChannel.Undersuit, "SUIT"),
+                (ColorChannel.Trim, "TRIM"),
                 (ColorChannel.Lights, "LIGHTS"),
                 (ColorChannel.ArcReactor, "ARC"),
                 (ColorChannel.Repulsor, "REPLS"),
@@ -398,19 +407,44 @@ namespace IronManColorMod
             for (int i = 0; i < channels.Length; i++)
             {
                 var item = channels[i];
-                float y = 0.225f - i * 0.0215f;
-                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(-0.225f, y, 0.012f), new Vector2(0.332f, 0.0195f), Hex("#1B2733", 1f), 3);
+                int row = i / 2;
+                int col = i % 2;
+                float cellX = col == 0 ? -0.309f : -0.141f;
+                float y = 0.219f - row * 0.0285f;
+
+                var borderMat = CreateQuad(_panelGroup.transform, $"ch_bdr_{item.Ch}", new Vector3(cellX, y, 0.012f), new Vector2(0.160f, 0.0255f), Hex("#1B2733", 1f), 3);
                 _channelBorders[item.Ch] = new ColorIndicator { Mat = borderMat };
 
-                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(-0.348f, y, 0f), new Vector2(0.072f, 0.0165f), Hex("#4B5563", 1f), () =>
+                var swatchBtn = AddColorButton(_panelGroup.transform, $"ch_sw_{item.Ch}", new Vector3(cellX - 0.056f, y, 0f), new Vector2(0.036f, 0.0195f), Hex("#4B5563", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
                 }, 5);
                 _channelDots[item.Ch] = new ColorIndicator { Mat = swatchBtn.CachedMat };
 
-                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(-0.186f, y, 0.004f), new Vector2(0.242f, 0.0175f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
+                AddLabeledButton(_panelGroup.transform, $"ch_{item.Ch}", new Vector3(cellX + 0.020f, y, 0.004f), new Vector2(0.112f, 0.0215f), item.Label, Hex("#141E28", 1f), Hex("#E6E9EF", 1f), () =>
                 {
                     _selectedChannel = item.Ch;
+                }, layer: 4);
+            }
+
+            // Row 7: SPLIT/TINT/SOLID mode toggle + SWAP SUIT mask inverter
+            {
+                float y = 0.219f - 7 * 0.0285f;
+                var modeBdrMat = CreateQuad(_panelGroup.transform, "mode_bdr", new Vector3(-0.309f, y, 0.012f), new Vector2(0.160f, 0.0255f), Hex("#22C55E", 1f), 3);
+                _modeDot = new ColorIndicator { Mat = modeBdrMat };
+                AddLabeledButton(_panelGroup.transform, "btn_toggle_pattern", new Vector3(-0.309f, y, 0.004f), new Vector2(0.148f, 0.0215f), "SPLIT MODE", Hex("#182032", 1f), Hex("#DCFCE7", 1f), () =>
+                {
+                    _mod.CycleColorMode();
+                    string mode = _mod.GetEffectiveColorMode();
+                    TriggerFlash(mode == "SPLIT" ? Hex("#22C55E", 1f) : mode == "TINT" ? Hex("#A855F7", 1f) : Hex("#94A3B8", 1f), 0.35f);
+                }, layer: 4);
+
+                var swapBdrMat = CreateQuad(_panelGroup.transform, "swap_bdr", new Vector3(-0.141f, y, 0.012f), new Vector2(0.160f, 0.0255f), Hex("#1B2733", 1f), 3);
+                _swapDot = new ColorIndicator { Mat = swapBdrMat };
+                AddLabeledButton(_panelGroup.transform, "btn_swap_split", new Vector3(-0.141f, y, 0.004f), new Vector2(0.148f, 0.0215f), "SWAP SUIT", Hex("#1F1E2E", 1f), Hex("#FDE68A", 1f), () =>
+                {
+                    _mod.ToggleUndersuitInvert();
+                    TriggerFlash(Hex("#F59E0B", 1f), 0.35f);
                 }, layer: 4);
             }
 
@@ -449,6 +483,18 @@ namespace IronManColorMod
                     cfg.PresetName = p.Label;
                     cfg.PrimaryColor = p.Primary;
                     cfg.SecondaryColor = p.Secondary;
+                    cfg.TorsoColor = p.Primary;
+                    cfg.HelmetColor = p.Primary;
+                    cfg.ArmsColor = p.Primary;
+                    cfg.LeftArmColor = p.Primary;
+                    cfg.RightArmColor = p.Primary;
+                    cfg.LeftGauntletColor = p.Secondary;
+                    cfg.RightGauntletColor = p.Secondary;
+                    cfg.LegsColor = p.Primary;
+                    cfg.LeftLegColor = p.Primary;
+                    cfg.RightLegColor = p.Primary;
+                    cfg.TrimColor = p.Secondary;
+                    cfg.LightsColor = p.Arc;
                     cfg.ArcReactorColor = p.Arc;
                     cfg.RepulsorColor = p.Repulsor;
                     cfg.VisorColor = p.Visor;
@@ -574,6 +620,7 @@ namespace IronManColorMod
             {
                 case ColorChannel.Torso:
                     cfg.TorsoColor = hex;
+                    cfg.PrimaryColor = hex;
                     break;
                 case ColorChannel.Helmet:
                     cfg.HelmetColor = hex;
@@ -584,16 +631,31 @@ namespace IronManColorMod
                 case ColorChannel.RightArm:
                     cfg.RightArmColor = hex;
                     break;
+                case ColorChannel.LeftGauntlet:
+                    cfg.LeftGauntletColor = hex;
+                    break;
+                case ColorChannel.RightGauntlet:
+                    cfg.RightGauntletColor = hex;
+                    break;
                 case ColorChannel.Arms:
                     cfg.LeftArmColor = hex;
                     cfg.RightArmColor = hex;
                     cfg.ArmsColor = hex;
                     break;
+                case ColorChannel.LeftLeg:
+                    cfg.LeftLegColor = hex;
+                    break;
+                case ColorChannel.RightLeg:
+                    cfg.RightLegColor = hex;
+                    break;
                 case ColorChannel.Legs:
+                    cfg.LeftLegColor = hex;
+                    cfg.RightLegColor = hex;
                     cfg.LegsColor = hex;
                     break;
                 case ColorChannel.Trim:
                     cfg.TrimColor = hex;
+                    cfg.SecondaryColor = hex;
                     break;
                 case ColorChannel.Undersuit:
                     cfg.UndersuitColor = hex;
@@ -631,6 +693,10 @@ namespace IronManColorMod
                 ColorChannel.Helmet => cfg.HelmetColor,
                 ColorChannel.LeftArm => cfg.LeftArmColor,
                 ColorChannel.RightArm => cfg.RightArmColor,
+                ColorChannel.LeftGauntlet => cfg.LeftGauntletColor,
+                ColorChannel.RightGauntlet => cfg.RightGauntletColor,
+                ColorChannel.LeftLeg => cfg.LeftLegColor,
+                ColorChannel.RightLeg => cfg.RightLegColor,
                 ColorChannel.Arms => cfg.ArmsColor,
                 ColorChannel.Legs => cfg.LegsColor,
                 ColorChannel.Trim => cfg.TrimColor,
@@ -654,7 +720,8 @@ namespace IronManColorMod
 
             var cfg = _mod.Config;
             string activeCore = string.IsNullOrWhiteSpace(cfg.ReactorShape) ? "ORIG" : cfg.ReactorShape.Trim().ToUpperInvariant();
-            string sig = $"{_selectedChannel}|{activeCore}|{cfg.CustomOverrideEnabled}|{cfg.TorsoColor}|{cfg.HelmetColor}|{cfg.LeftArmColor}|{cfg.RightArmColor}|{cfg.ArmsColor}|{cfg.LegsColor}|{cfg.TrimColor}|{cfg.UndersuitColor}|{cfg.LightsColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
+            string mode = _mod.GetEffectiveColorMode();
+            string sig = $"{_selectedChannel}|{activeCore}|{cfg.CustomOverrideEnabled}|{mode}|{cfg.UndersuitInvert}|{cfg.TorsoColor}|{cfg.HelmetColor}|{cfg.LeftArmColor}|{cfg.RightArmColor}|{cfg.LeftGauntletColor}|{cfg.RightGauntletColor}|{cfg.LeftLegColor}|{cfg.RightLegColor}|{cfg.TrimColor}|{cfg.UndersuitColor}|{cfg.LightsColor}|{cfg.ArcReactorColor}|{cfg.RepulsorColor}|{cfg.VisorColor}|{cfg.Metallic:F2}|{cfg.Smoothness:F2}|{cfg.EmissionIntensity:F2}";
             if (sig == _lastIndicatorSig)
                 return;
             _lastIndicatorSig = sig;
@@ -676,6 +743,10 @@ namespace IronManColorMod
                     ColorChannel.Helmet => Hex(cfg.HelmetColor, 1f),
                     ColorChannel.LeftArm => Hex(cfg.LeftArmColor, 1f),
                     ColorChannel.RightArm => Hex(cfg.RightArmColor, 1f),
+                    ColorChannel.LeftGauntlet => Hex(cfg.LeftGauntletColor, 1f),
+                    ColorChannel.RightGauntlet => Hex(cfg.RightGauntletColor, 1f),
+                    ColorChannel.LeftLeg => Hex(cfg.LeftLegColor, 1f),
+                    ColorChannel.RightLeg => Hex(cfg.RightLegColor, 1f),
                     ColorChannel.Arms => Hex(cfg.ArmsColor, 1f),
                     ColorChannel.Legs => Hex(cfg.LegsColor, 1f),
                     ColorChannel.Trim => Hex(cfg.TrimColor, 1f),
@@ -692,6 +763,12 @@ namespace IronManColorMod
             {
                 UpdateIndicator(kv.Value, kv.Key == _selectedChannel ? activeBorder : idleBorder);
             }
+
+            if (_modeDot != null)
+                UpdateIndicator(_modeDot, mode == "SPLIT" ? Hex("#22C55E", 1f) : mode == "TINT" ? Hex("#A855F7", 1f) : Hex("#64748B", 1f));
+
+            if (_swapDot != null)
+                UpdateIndicator(_swapDot, cfg.UndersuitInvert ? Hex("#F59E0B", 1f) : idleBorder);
 
             if (_activeColorPreview != null)
                 UpdateIndicator(_activeColorPreview, Hex(GetSelectedChannelHex(), 1f));
@@ -861,7 +938,7 @@ namespace IronManColorMod
 
             Vector3 p = rayOrigin + rayDir * d;
             Vector3 local = t.InverseTransformPoint(p);
-            if (Mathf.Abs(local.x) <= 0.56f && Mathf.Abs(local.y) <= 0.58f)
+            if (Mathf.Abs(local.x) <= 0.51f && Mathf.Abs(local.y) <= 0.51f)
             {
                 dist = d;
                 worldHit = p;
@@ -1050,6 +1127,8 @@ namespace IronManColorMod
             _reticleMat = null;
             _dwellBarMat = null;
             _overrideToggleDot = null;
+            _modeDot = null;
+            _swapDot = null;
             _activeColorPreview = null;
             _saveTrim = null;
             _dumpTrim = null;

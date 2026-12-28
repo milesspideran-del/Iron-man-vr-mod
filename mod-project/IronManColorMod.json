@@ -1,10 +1,20 @@
 {
   "presetName": "Mark LXXXV",
   "customOverrideEnabled": true,
+  "keepOriginalPattern": false,
+  "undersuitSplitEnabled": true,
+  "undersuitInvert": false,
+  "colorMode": "SPLIT",
+  "primaryColor": "#A8261E",
+  "secondaryColor": "#D4A244",
   "torsoColor": "#A8261E",
   "helmetColor": "#A8261E",
   "leftArmColor": "#A8261E",
   "rightArmColor": "#A8261E",
+  "leftGauntletColor": "#D4A244",
+  "rightGauntletColor": "#D4A244",
+  "leftLegColor": "#A8261E",
+  "rightLegColor": "#A8261E",
   "armsColor": "#A8261E",
   "legsColor": "#A8261E",
   "trimColor": "#D4A244",
@@ -32,5 +42,5 @@
   "secondaryKeywords": ["greeble", "gold", "trim", "secondary", "accent", "faceplate"],
   "glowKeywords": ["reactor", "repulsor", "thruster", "unibeam", "glow", "emiss"],
   "visorKeywords": ["visor", "eye", "optic"],
-  "excludeKeywords": ["reactorglass", "glass", "shadow", "ui", "hud", "malibu", "floor"]
+  "excludeKeywords": ["reactorglass", "glass", "shadow", "ui", "hud", "malibu", "floor", "im_weapons"]
 }

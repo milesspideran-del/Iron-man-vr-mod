@@ -6,12 +6,20 @@ export const SUIT_CONSOLE_CS = suitConsoleRaw;
 export interface SuitConfig {
   presetName: string;
   customOverrideEnabled: boolean;
+  keepOriginalPattern: boolean;
+  undersuitSplitEnabled: boolean;
+  undersuitInvert: boolean;
+  colorMode: 'SPLIT' | 'TINT' | 'SOLID';
   primaryColor: string;
   secondaryColor: string;
   torsoColor: string;
   helmetColor: string;
   leftArmColor: string;
   rightArmColor: string;
+  leftGauntletColor: string;
+  rightGauntletColor: string;
+  leftLegColor: string;
+  rightLegColor: string;
   armsColor: string;
   legsColor: string;
   trimColor: string;
@@ -139,12 +147,20 @@ export const SUIT_PRESETS: SuitPreset[] = [
 export const DEFAULT_CONFIG: SuitConfig = {
   presetName: 'Mark LXXXV',
   customOverrideEnabled: true,
+  keepOriginalPattern: false,
+  undersuitSplitEnabled: true,
+  undersuitInvert: false,
+  colorMode: 'SPLIT',
   primaryColor: '#A8261E',
   secondaryColor: '#D4A244',
   torsoColor: '#A8261E',
   helmetColor: '#A8261E',
   leftArmColor: '#A8261E',
   rightArmColor: '#A8261E',
+  leftGauntletColor: '#D4A244',
+  rightGauntletColor: '#D4A244',
+  leftLegColor: '#A8261E',
+  rightLegColor: '#A8261E',
   armsColor: '#A8261E',
   legsColor: '#A8261E',
   trimColor: '#D4A244',
@@ -171,7 +187,7 @@ export const DEFAULT_CONFIG: SuitConfig = {
   secondaryKeywords: ['greeble', 'gold', 'trim', 'secondary', 'accent', 'faceplate'],
   glowKeywords: ['reactor', 'repulsor', 'thruster', 'unibeam', 'glow', 'emiss'],
   visorKeywords: ['visor', 'eye', 'optic'],
-  excludeKeywords: ['reactorglass', 'glass', 'shadow', 'ui', 'hud', 'malibu', 'floor'],
+  excludeKeywords: ['reactorglass', 'glass', 'shadow', 'ui', 'hud', 'malibu', 'floor', 'im_weapons'],
 };
 
 export interface CheckpointEntry {
@@ -212,12 +228,20 @@ export function generateConfigJson(config: SuitConfig): string {
   const payload = {
     presetName: config.presetName,
     customOverrideEnabled: config.customOverrideEnabled,
+    keepOriginalPattern: config.keepOriginalPattern,
+    undersuitSplitEnabled: config.undersuitSplitEnabled,
+    undersuitInvert: config.undersuitInvert,
+    colorMode: config.colorMode,
     primaryColor: config.primaryColor.toUpperCase(),
     secondaryColor: config.secondaryColor.toUpperCase(),
     torsoColor: (config.torsoColor || config.primaryColor).toUpperCase(),
     helmetColor: (config.helmetColor || config.primaryColor).toUpperCase(),
     leftArmColor: (config.leftArmColor || config.armsColor || config.primaryColor).toUpperCase(),
     rightArmColor: (config.rightArmColor || config.armsColor || config.primaryColor).toUpperCase(),
+    leftGauntletColor: (config.leftGauntletColor || config.secondaryColor).toUpperCase(),
+    rightGauntletColor: (config.rightGauntletColor || config.secondaryColor).toUpperCase(),
+    leftLegColor: (config.leftLegColor || config.legsColor || config.primaryColor).toUpperCase(),
+    rightLegColor: (config.rightLegColor || config.legsColor || config.primaryColor).toUpperCase(),
     armsColor: (config.armsColor || config.primaryColor).toUpperCase(),
     legsColor: (config.legsColor || config.primaryColor).toUpperCase(),
     trimColor: (config.trimColor || config.secondaryColor).toUpperCase(),
@@ -262,8 +286,23 @@ export function generateSuitColorModCs(config: SuitConfig): string {
   const replacements: [RegExp, string][] = [
     [/(public string PresetName \{ get; set; \} = ")[^"]*(";)/, `$1${esc(config.presetName)}$2`],
     [/(public bool CustomOverrideEnabled \{ get; set; \} = )(true|false)(;)/, `$1${config.customOverrideEnabled ? "true" : "false"}$3`],
+    [/(public bool KeepOriginalPattern \{ get; set; \} = )(true|false)(;)/, `$1${config.keepOriginalPattern ? "true" : "false"}$3`],
+    [/(public bool UndersuitSplitEnabled \{ get; set; \} = )(true|false)(;)/, `$1${config.undersuitSplitEnabled ? "true" : "false"}$3`],
+    [/(public bool UndersuitInvert \{ get; set; \} = )(true|false)(;)/, `$1${config.undersuitInvert ? "true" : "false"}$3`],
+    [/(public string ColorMode \{ get; set; \} = ")[^"]*(";)/, `$1${esc(config.colorMode || 'SPLIT')}$2`],
     [/(public string PrimaryColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.primaryColor.toUpperCase()}$2`],
     [/(public string SecondaryColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.secondaryColor.toUpperCase()}$2`],
+    [/(public string TorsoColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.torsoColor.toUpperCase()}$2`],
+    [/(public string HelmetColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.helmetColor.toUpperCase()}$2`],
+    [/(public string LeftArmColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.leftArmColor.toUpperCase()}$2`],
+    [/(public string RightArmColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.rightArmColor.toUpperCase()}$2`],
+    [/(public string LeftGauntletColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.leftGauntletColor.toUpperCase()}$2`],
+    [/(public string RightGauntletColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.rightGauntletColor.toUpperCase()}$2`],
+    [/(public string LeftLegColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.leftLegColor.toUpperCase()}$2`],
+    [/(public string RightLegColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.rightLegColor.toUpperCase()}$2`],
+    [/(public string TrimColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.trimColor.toUpperCase()}$2`],
+    [/(public string UndersuitColor \{ get; set; \} = ")[^"]*(";)/, `$1${(config.undersuitColor || '#7C3AED').toUpperCase()}$2`],
+    [/(public string LightsColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.lightsColor.toUpperCase()}$2`],
     [/(public string ArcReactorColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.arcReactorColor.toUpperCase()}$2`],
     [/(public string RepulsorColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.repulsorColor.toUpperCase()}$2`],
     [/(public string VisorColor \{ get; set; \} = ")[^"]*(";)/, `$1${config.visorColor.toUpperCase()}$2`],

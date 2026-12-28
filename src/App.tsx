@@ -28,16 +28,18 @@ type ColorChannelKey = keyof Pick<
   | 'helmetColor'
   | 'leftArmColor'
   | 'rightArmColor'
-  | 'legsColor'
+  | 'leftGauntletColor'
+  | 'rightGauntletColor'
+  | 'leftLegColor'
+  | 'rightLegColor'
   | 'trimColor'
-  | 'undersuitColor'
   | 'lightsColor'
   | 'arcReactorColor'
   | 'repulsorColor'
   | 'visorColor'
 >;
 
-const STORAGE_KEY = 'armor_forge_config_v4';
+const STORAGE_KEY = 'armor_forge_config_v5';
 
 const NAV_ITEMS: { id: ViewId; label: string }[] = [
   { id: 'designer', label: 'Armour Center' },
@@ -59,17 +61,19 @@ const ARMOUR_COLOUR_MATRIX: string[] = [
 ];
 
 const SUIT_PARTS: { key: ColorChannelKey; label: string; hint: string }[] = [
-  { key: 'torsoColor', label: 'Torso Armor', hint: 'Chest & main body plates' },
-  { key: 'helmetColor', label: 'Helmet Dome', hint: 'Helmet dome & faceplate' },
-  { key: 'leftArmColor', label: 'Left Arm', hint: 'Left shoulder, bicep & gauntlet' },
-  { key: 'rightArmColor', label: 'Right Arm', hint: 'Right shoulder, bicep & gauntlet' },
-  { key: 'legsColor', label: 'Legs Armor', hint: 'Thighs, calves & boots' },
-  { key: 'trimColor', label: 'Armor Trim', hint: 'Ribs, greebles & gold accents' },
-  { key: 'undersuitColor', label: 'Bodysuit Fabric', hint: 'Inner mesh & undersuit cloth' },
-  { key: 'lightsColor', label: 'Armor Lights', hint: 'Glowing neon armor lines & seams' },
+  { key: 'torsoColor', label: 'Torso Armor', hint: 'Chest & abdomen plates' },
+  { key: 'helmetColor', label: 'Helmet Dome', hint: 'Helmet shell & faceplate' },
+  { key: 'leftArmColor', label: 'Left Arm', hint: 'Left shoulder & upper arm' },
+  { key: 'rightArmColor', label: 'Right Arm', hint: 'Right shoulder & upper arm' },
+  { key: 'leftGauntletColor', label: 'Left Gauntlet', hint: 'Left forearm & hand armor' },
+  { key: 'rightGauntletColor', label: 'Right Gauntlet', hint: 'Right forearm & hand armor' },
+  { key: 'leftLegColor', label: 'Left Leg', hint: 'Left thigh, shin & boot' },
+  { key: 'rightLegColor', label: 'Right Leg', hint: 'Right thigh, shin & boot' },
+  { key: 'trimColor', label: 'Wrist Greebles', hint: 'Gauntlet trim hardware' },
+  { key: 'lightsColor', label: 'Armor Lights', hint: 'Emissive slits & neon seams' },
   { key: 'arcReactorColor', label: 'Arc Reactor', hint: 'Chest core emission' },
-  { key: 'repulsorColor', label: 'Repulsor Glow', hint: 'Palms & flight thrusters' },
-  { key: 'visorColor', label: 'Helmet Eyes', hint: 'Visor optic slit emission' },
+  { key: 'repulsorColor', label: 'Repulsor Glow', hint: 'Palm emitters only' },
+  { key: 'visorColor', label: 'Helmet Visor', hint: 'Helmet eyes & visor emission' },
 ];
 
 type KeywordField =
@@ -122,11 +126,14 @@ export default function App() {
       helmetColor: preset.primaryColor,
       leftArmColor: preset.primaryColor,
       rightArmColor: preset.primaryColor,
+      leftGauntletColor: preset.secondaryColor,
+      rightGauntletColor: preset.secondaryColor,
+      leftLegColor: preset.primaryColor,
+      rightLegColor: preset.primaryColor,
       armsColor: preset.primaryColor,
       legsColor: preset.primaryColor,
       trimColor: preset.secondaryColor,
-      undersuitColor: '#7C3AED',
-      lightsColor: preset.repulsorColor,
+      lightsColor: preset.arcReactorColor,
       arcReactorColor: preset.arcReactorColor,
       repulsorColor: preset.repulsorColor,
       visorColor: preset.visorColor,
@@ -294,6 +301,51 @@ export default function App() {
                         aria-label="Preset name"
                         className="w-36 rounded border border-[#2F3D4B] bg-[#070B10] px-2 py-0.5 text-right text-[11px] font-medium text-[#E6E9EF] focus:border-[#E8B955] focus:outline-none"
                       />
+                    </div>
+                    <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                      {(['SPLIT', 'TINT', 'SOLID'] as const).map((mode) => {
+                        const active = config.colorMode === mode;
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            onClick={() =>
+                              setConfig((prev) => ({
+                                ...prev,
+                                colorMode: mode,
+                                undersuitSplitEnabled: mode === 'SPLIT',
+                                keepOriginalPattern: mode === 'TINT',
+                              }))
+                            }
+                            className={`rounded border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
+                              active
+                                ? 'border-[#22C55E] bg-[#14291E] text-[#86EFAC]'
+                                : 'border-[#25313E] bg-[#0F1721] text-[#8A9BB0] hover:border-[#415366]'
+                            }`}
+                          >
+                            {mode === 'SPLIT' ? 'Split Suit' : mode === 'TINT' ? 'Tint Deco' : 'Solid'}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            colorMode: 'SPLIT',
+                            undersuitSplitEnabled: true,
+                            keepOriginalPattern: false,
+                            undersuitInvert: !prev.undersuitInvert,
+                          }))
+                        }
+                        className={`ml-auto rounded border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
+                          config.undersuitInvert
+                            ? 'border-[#F59E0B] bg-[#2D2212] text-[#FDE68A]'
+                            : 'border-[#25313E] bg-[#0F1721] text-[#8A9BB0] hover:border-[#415366]'
+                        }`}
+                      >
+                        Swap Suit
+                      </button>
                     </div>
                     <div className="space-y-2">
                       {SUIT_PARTS.map((part) => {

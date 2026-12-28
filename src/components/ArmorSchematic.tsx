@@ -11,6 +11,8 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
 
   const leftArmColor = config.leftArmColor || config.armsColor || config.primaryColor;
   const rightArmColor = config.rightArmColor || config.armsColor || config.primaryColor;
+  const leftGauntletColor = config.leftGauntletColor || config.secondaryColor;
+  const rightGauntletColor = config.rightGauntletColor || config.secondaryColor;
   const torsoColor = config.torsoColor || config.primaryColor;
   const helmetColor = config.helmetColor || config.primaryColor;
   const trimColor = config.trimColor || config.secondaryColor;
@@ -141,16 +143,16 @@ export function ArmorSchematic({ config }: ArmorSchematicProps) {
             opacity="0.92"
           />
 
-          {/* Outer upper arms */}
+          {/* Forearm gauntlets (independently colored from upper arms) */}
           <path
             d="M52 268 L44 336 L74 348 L96 264 Z"
-            fill="url(#armor-left-arm-grad)"
+            fill={leftGauntletColor}
             stroke="#0A0D12"
             strokeWidth="2"
           />
           <path
             d="M368 268 L376 336 L346 348 L324 264 Z"
-            fill="url(#armor-right-arm-grad)"
+            fill={rightGauntletColor}
             stroke="#0A0D12"
             strokeWidth="2"
           />
