@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.5", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.6", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.5 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.6 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
         }
 
         private void InstallHarmonyPatches()
@@ -1023,7 +1023,13 @@ namespace IronManColorMod
             }
 
             _cachedMats[id] = st;
-            LoggerInstance.Msg($"[SuitPaint] Cached '{st.MatName}' [{kind}] | albedo={st.AlbedoProp ?? "NONE"} ({(st.OriginalAlbedoTex != null ? $"{st.OriginalAlbedoTex.name} {st.OriginalAlbedoTex.width}x{st.OriginalAlbedoTex.height}" : "-")}) | emiss={st.EmissionProp ?? "NONE"} w={st.OriginalEmissionWeight:F2} col=#{ToHexRgb(st.OriginalEmissionColor)}");
+            bool albReadable = false;
+            bool emReadable = false;
+            bool emKw = false;
+            try { if (st.OriginalAlbedoTex != null) albReadable = st.OriginalAlbedoTex.isReadable; } catch { }
+            try { if (st.OriginalEmissionTex != null) emReadable = st.OriginalEmissionTex.isReadable; } catch { }
+            try { emKw = m.IsKeywordEnabled("_EMISSION"); } catch { }
+            LoggerInstance.Msg($"[SuitPaint] Cached '{st.MatName}' [{kind}] | albedo={st.AlbedoProp ?? "NONE"} ({(st.OriginalAlbedoTex != null ? $"{st.OriginalAlbedoTex.name} {st.OriginalAlbedoTex.width}x{st.OriginalAlbedoTex.height} r={albReadable}" : "-")}) | emiss={st.EmissionProp ?? "NONE"} (r={emReadable}) kw={emKw} w={st.OriginalEmissionWeight:F2} col=#{ToHexRgb(st.OriginalEmissionColor)}");
             return st;
         }
 

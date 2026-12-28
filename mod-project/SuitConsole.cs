@@ -225,7 +225,7 @@ namespace IronManColorMod
                 }
                 if (_attachedTablet == null && !_dockedInitially)
                 {
-                    PositionInFrontOfCamera(cam, 0.95f, -0.05f);
+                    PositionInFrontOfCamera(cam, 1.30f, 0.0f);
                     _dockedInitially = true;
                 }
             }
@@ -233,9 +233,9 @@ namespace IronManColorMod
             if (_attachedTablet != null)
             {
                 if (_isOpen && _panelGroup != null)
-                    PositionAboveDecosTablet(cam, _attachedTablet, _panelGroup.transform, 0.29f, 0.72f);
+                    PositionAboveDecosTablet(cam, _attachedTablet, _panelGroup.transform, 0.42f, 1.05f, 0.26f);
                 else if (!_isOpen && _dockGroup != null)
-                    PositionAboveDecosTablet(cam, _attachedTablet, _dockGroup.transform, 0.08f, 1.0f);
+                    PositionAboveDecosTablet(cam, _attachedTablet, _dockGroup.transform, 0.10f, 1.05f, 0.16f);
             }
             else if (_dockGroup != null && !_isOpen && _mod.Config.ShowConsoleInGarage)
             {
@@ -265,7 +265,7 @@ namespace IronManColorMod
                 _dockGroup.SetActive(showDock);
         }
 
-        private void PositionAboveDecosTablet(Camera cam, Transform tablet, Transform targetTf, float extraY, float scale)
+        private void PositionAboveDecosTablet(Camera cam, Transform tablet, Transform targetTf, float extraY, float scale, float pushBack = 0f)
         {
             if (targetTf == null || tablet == null) return;
             Vector3 tabletPos = tablet.position;
@@ -315,6 +315,13 @@ namespace IronManColorMod
             }
 
             Vector3 panelPos = tabletPos + _cachedTabletOffset + Vector3.up * (_cachedTabletHalfH + extraY);
+            if (pushBack > 0.001f)
+            {
+                Vector3 away = panelPos - cam.transform.position;
+                away.y = 0f;
+                if (away.sqrMagnitude > 0.001f)
+                    panelPos += away.normalized * pushBack;
+            }
             Vector3 look = panelPos - cam.transform.position;
             if (look.sqrMagnitude < 0.001f) look = cam.transform.forward;
 
@@ -594,7 +601,7 @@ namespace IronManColorMod
                 if (_attachedTablet == null)
                 {
                     var c = GetActiveCamera();
-                    if (c != null) PositionInFrontOfCamera(c, 0.95f, -0.05f);
+                    if (c != null) PositionInFrontOfCamera(c, 1.30f, 0.0f);
                 }
             }, parentOverride: _dockGroup, layer: 5);
 
