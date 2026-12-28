@@ -30,12 +30,10 @@ type ColorChannelKey = keyof Pick<
   | 'rightArmColor'
   | 'leftGauntletColor'
   | 'rightGauntletColor'
-  | 'leftLegColor'
-  | 'rightLegColor'
+  | 'legsColor'
   | 'trimColor'
   | 'lightsColor'
   | 'arcReactorColor'
-  | 'repulsorColor'
   | 'visorColor'
 >;
 
@@ -61,18 +59,16 @@ const ARMOUR_COLOUR_MATRIX: string[] = [
 ];
 
 const SUIT_PARTS: { key: ColorChannelKey; label: string; hint: string }[] = [
-  { key: 'torsoColor', label: 'Torso Armor', hint: 'Chest & abdomen plates' },
+  { key: 'torsoColor', label: 'Torso & Shoulders', hint: 'Chest, abdomen & shoulder plates' },
   { key: 'helmetColor', label: 'Helmet Dome', hint: 'Helmet shell & faceplate' },
-  { key: 'leftArmColor', label: 'Left Arm', hint: 'Left shoulder & upper arm' },
-  { key: 'rightArmColor', label: 'Right Arm', hint: 'Right shoulder & upper arm' },
-  { key: 'leftGauntletColor', label: 'Left Gauntlet', hint: 'Left forearm & hand armor' },
-  { key: 'rightGauntletColor', label: 'Right Gauntlet', hint: 'Right forearm & hand armor' },
-  { key: 'leftLegColor', label: 'Left Leg', hint: 'Left thigh, shin & boot' },
-  { key: 'rightLegColor', label: 'Right Leg', hint: 'Right thigh, shin & boot' },
-  { key: 'trimColor', label: 'Wrist Greebles', hint: 'Gauntlet trim hardware' },
-  { key: 'lightsColor', label: 'Armor Lights', hint: 'Emissive slits & neon seams' },
+  { key: 'leftArmColor', label: 'Left Arm', hint: 'Left upper & lower arm' },
+  { key: 'rightArmColor', label: 'Right Arm', hint: 'Right upper & lower arm' },
+  { key: 'leftGauntletColor', label: 'Left Gauntlet', hint: 'Left forearm & hand/palm' },
+  { key: 'rightGauntletColor', label: 'Right Gauntlet', hint: 'Right forearm & hand/palm' },
+  { key: 'legsColor', label: 'Legs (Both)', hint: 'Shared material for both legs' },
+  { key: 'trimColor', label: 'Wrist Greebles', hint: '2 forearm housing greebles only' },
+  { key: 'lightsColor', label: 'Armor Lights', hint: 'Tints deco emissive map' },
   { key: 'arcReactorColor', label: 'Arc Reactor', hint: 'Chest core emission' },
-  { key: 'repulsorColor', label: 'Repulsor Glow', hint: 'Palm emitters only' },
   { key: 'visorColor', label: 'Helmet Visor', hint: 'Helmet eyes & visor emission' },
 ];
 
@@ -144,7 +140,12 @@ export default function App() {
   }
 
   function updateField<K extends keyof SuitConfig>(key: K, value: SuitConfig[K]) {
-    setConfig((prev) => ({ ...prev, [key]: value }));
+    setConfig((prev) => {
+      if (key === 'legsColor' && typeof value === 'string') {
+        return { ...prev, legsColor: value, leftLegColor: value, rightLegColor: value };
+      }
+      return { ...prev, [key]: value };
+    });
   }
 
   function updateKeywordsFromCsv(field: KeywordField, raw: string) {
@@ -515,10 +516,10 @@ export default function App() {
                       <input
                         id="slider-emission"
                         type="range"
-                        min="0.5"
-                        max="8"
-                        step="0.1"
-                        value={config.emissionIntensity}
+                        min="0.8"
+                        max="4"
+                        step="0.2"
+                        value={Math.min(4, Math.max(0.8, config.emissionIntensity))}
                         onChange={(e) => updateField('emissionIntensity', Number(e.target.value))}
                         className="studio-slider w-full"
                       />

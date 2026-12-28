@@ -13,7 +13,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.3", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.5", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +234,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.3 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.5 preset '{_config.PresetName}' override={_config.CustomOverrideEnabled} core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}' keepPattern={_config.KeepOriginalPattern}.");
         }
 
         private void InstallHarmonyPatches()
@@ -761,10 +761,11 @@ namespace IronManColorMod
                         if (st.PartKind == SuitPartKind.Reactor)
                         {
                             try { m.EnableKeyword("_EMISSION"); } catch { }
-                            Color hdrArc = arcGlow * (glowMult * 1.35f);
-                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrArc);
-                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", glowMult * 1.35f);
-                            if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow * Math.Max(1.0f, glowMult * 0.45f));
+                            float arcWeight = Mathf.Clamp(glowMult, 0.6f, 4.5f);
+                            // Keep _EmissionColor & _BaseColor pure chromatic (no double glowMult*glowMult white blowout!)
+                            if (st.HasEmissionColor) m.SetColor("_EmissionColor", arcGlow);
+                            if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", arcWeight);
+                            if (st.HasBaseColor) m.SetColor("_BaseColor", arcGlow);
                         }
                         else
                         {
@@ -776,17 +777,18 @@ namespace IronManColorMod
                             if (st.HasSmoothness) m.SetFloat("_Smoothness", smooth);
 
                             try { m.EnableKeyword("_EMISSION"); } catch { }
+                            float emissWeight = Mathf.Clamp(glowMult * 0.9f, 0.5f, 4.0f);
                             if (st.PartKind == SuitPartKind.Helmet)
                             {
-                                Color hdrVisor = visorGlow * (glowMult * 1.45f);
-                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrVisor);
-                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(1.0f, glowMult * 1.20f));
+                                // Keep pure visor hue on _EmissionColor; let _EmissionWeight carry intensity
+                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", visorGlow);
+                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", emissWeight);
                             }
                             else
                             {
-                                Color hdrLights = lightsCol * (glowMult * 1.30f);
-                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", hdrLights);
-                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", Math.Max(0.8f, glowMult * 1.15f));
+                                // Keep pure light hue on _EmissionColor; let _EmissionWeight carry intensity
+                                if (st.HasEmissionColor) m.SetColor("_EmissionColor", lightsCol);
+                                if (st.HasEmissionWeight) m.SetFloat("_EmissionWeight", emissWeight);
                             }
                         }
                     }
@@ -804,7 +806,7 @@ namespace IronManColorMod
 
                 if (verbose || matErrors > 0 || _activeSuitMats.Count == 0 || (texSwapped == 0 && colorFallback == 0))
                 {
-                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} override={_config.CustomOverrideEnabled} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} tint={colorFallback} errs={matErrors}");
+                    LoggerInstance.Msg($"[SuitPaint] {reason}: '{_config.PresetName}' mode={colorMode} override={_config.CustomOverrideEnabled} lights=#{ToHexRgb(lightsCol)} visor=#{ToHexRgb(visorGlow)} arc=#{ToHexRgb(arcGlow)} w={Mathf.Clamp(glowMult * 0.9f, 0.5f, 4.0f):F2} | {_lastCountsLabel} | paintMats={_activeSuitMats.Count} | texSwapped={texSwapped} tint={colorFallback} errs={matErrors}");
                 }
             }
             catch (Exception ex)

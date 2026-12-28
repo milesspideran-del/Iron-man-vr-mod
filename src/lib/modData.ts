@@ -167,7 +167,7 @@ export const DEFAULT_CONFIG: SuitConfig = {
   visorColor: '#D8FAFF',
   metallic: 0.88,
   smoothness: 0.72,
-  emissionIntensity: 3.2,
+  emissionIntensity: 2.4,
   showOnDecosTablet: true,
   showConsoleInGarage: false,
   consoleOnlyInGarage: true,

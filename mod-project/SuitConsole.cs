@@ -26,12 +26,12 @@ namespace IronManColorMod
     }
 
     // Pure-math 3D VR "Armour Design Center" console attached above the native CUSTOM DECOS tablet.
-    // v1.2.1:
-    // - Classic Iron Man (2008) Armour Design Center layout: brushed steel frame, gold header rule,
-    //   vertical Suit Parts selector on the left, 6x8 (48-swatch) Colour Selection matrix on the right,
-    //   and a brushed-gold TEST ARMOUR button in the footer.
-    // - Single cached Material per indicator/bar (zero per-frame r.material allocations).
-    // - Auto-removes MeshColliders by string name (zero PhysicsModule dependency).
+    // v1.8.5:
+    // - Clean 6x2 Suit Parts grid matching Iron Man VR's real separate Manta/Lit/Paint materials
+    //   (TORSO, HELMET, L ARM, R ARM, L GNT, R GNT, LEGS, GREEBL, LIGHTS, ARC, VISOR, MODE).
+    // - Live-updating MOD: ON/OFF and SOLID/TINT button labels (pre-rendered once, zero per-frame allocations).
+    // - Recalibrated GLOW steps (0.8x–4.0x) matching un-blown-out chromatic _EmissionColor + _EmissionWeight.
+    // - Single cached Material per indicator/bar and auto-removed MeshColliders (zero PhysicsModule dependency).
     public sealed class SuitConsole
     {
         private sealed class ConsoleButton
@@ -96,6 +96,12 @@ namespace IronManColorMod
         private ColorIndicator? _overrideToggleDot;
         private ColorIndicator? _modeDot;
         private ColorIndicator? _activeColorPreview;
+        private Material? _overrideBtnMat;
+        private Material? _modeBtnMat;
+        private Texture2D? _texModOn;
+        private Texture2D? _texModOff;
+        private Texture2D? _texModeSolid;
+        private Texture2D? _texModeTint;
         private bool _snapTabletNext;
 
         public bool IsAttachedToTablet => _attachedTablet != null;
@@ -136,12 +142,12 @@ namespace IronManColorMod
 
         private static readonly PresetDef[] Presets =
         {
-            new() { Label = "MK85", Primary = "#A8261E", Secondary = "#D4A244", Arc = "#8BE7FF", Repulsor = "#A8F0FF", Visor = "#D8FAFF", Metallic = 0.88f, Smoothness = 0.72f, Emission = 3.2f },
-            new() { Label = "SUPR", Primary = "#C8D0DC", Secondary = "#7B8799", Arc = "#6AD8FF", Repulsor = "#7BE2FF", Visor = "#B8EEFF", Metallic = 0.98f, Smoothness = 0.92f, Emission = 3.8f },
-            new() { Label = "STLH", Primary = "#1E232E", Secondary = "#363E4F", Arc = "#F59E0B", Repulsor = "#FBBF24", Visor = "#FDE68A", Metallic = 0.48f, Smoothness = 0.34f, Emission = 2.8f },
-            new() { Label = "WARM", Primary = "#3E4552", Secondary = "#8C94A4", Arc = "#EF4444", Repulsor = "#F87171", Visor = "#FCA5A5", Metallic = 0.76f, Smoothness = 0.48f, Emission = 2.6f },
-            new() { Label = "HULK", Primary = "#821D1A", Secondary = "#C99B4E", Arc = "#F0F9FF", Repulsor = "#BAE6FD", Visor = "#FEF3C7", Metallic = 0.82f, Smoothness = 0.58f, Emission = 3.6f },
-            new() { Label = "CBLT", Primary = "#22456B", Secondary = "#B8C4D4", Arc = "#38BDF8", Repulsor = "#7DD3FC", Visor = "#E0F2FE", Metallic = 0.91f, Smoothness = 0.78f, Emission = 3.4f }
+            new() { Label = "MK85", Primary = "#A8261E", Secondary = "#D4A244", Arc = "#38BDF8", Repulsor = "#7DD3FC", Visor = "#BAE6FD", Metallic = 0.88f, Smoothness = 0.72f, Emission = 2.4f },
+            new() { Label = "SUPR", Primary = "#C8D0DC", Secondary = "#7B8799", Arc = "#38BDF8", Repulsor = "#7DD3FC", Visor = "#BAE6FD", Metallic = 0.98f, Smoothness = 0.92f, Emission = 2.4f },
+            new() { Label = "STLH", Primary = "#1E232E", Secondary = "#363E4F", Arc = "#F59E0B", Repulsor = "#FBBF24", Visor = "#FDE68A", Metallic = 0.48f, Smoothness = 0.34f, Emission = 2.4f },
+            new() { Label = "WARM", Primary = "#3E4552", Secondary = "#8C94A4", Arc = "#EF4444", Repulsor = "#F87171", Visor = "#FCA5A5", Metallic = 0.76f, Smoothness = 0.48f, Emission = 2.4f },
+            new() { Label = "HULK", Primary = "#821D1A", Secondary = "#C99B4E", Arc = "#60A5FA", Repulsor = "#93C5FD", Visor = "#FDE68A", Metallic = 0.82f, Smoothness = 0.58f, Emission = 3.2f },
+            new() { Label = "CBLT", Primary = "#22456B", Secondary = "#B8C4D4", Arc = "#38BDF8", Repulsor = "#7DD3FC", Visor = "#E0F2FE", Metallic = 0.91f, Smoothness = 0.78f, Emission = 2.4f }
         };
 
         public SuitConsole(SuitColorMod mod)
@@ -369,10 +375,16 @@ namespace IronManColorMod
             CreateQuad(_panelGroup.transform, "TopGoldRule", new Vector3(0f, 0.273f, 0.012f), new Vector2(0.84f, 0.006f), Hex("#D9A441", 1f), 3);
 
             CreateLabel(_panelGroup.transform, "Title", new Vector3(-0.175f, 0.314f, 0.004f), new Vector2(0.44f, 0.036f), "ARMOUR DESIGN CENTER", Hex("#E8B955", 1f), Hex("#1A232D", 1f), 4);
-            AddLabeledButton(_panelGroup.transform, "btn_toggle_override", new Vector3(0.175f, 0.316f, 0.004f), new Vector2(0.175f, 0.042f), "MOD ON-OFF", Hex("#0F2433", 1f), Hex("#CBE4F2", 1f), () =>
+            _texModOn = RenderLabelTexture("MOD: ON", Hex("#0F2E22", 1f), Hex("#86EFAC", 1f), 58, 11);
+            _texModOff = RenderLabelTexture("MOD: OFF", Hex("#3B1418", 1f), Hex("#FCA5A5", 1f), 58, 11);
+            _ownedAssets.Add(_texModOn);
+            _ownedAssets.Add(_texModOff);
+
+            var modBtn = AddLabeledButton(_panelGroup.transform, "btn_toggle_override", new Vector3(0.175f, 0.316f, 0.004f), new Vector2(0.175f, 0.042f), "MOD: ON", Hex("#0F2E22", 1f), Hex("#86EFAC", 1f), () =>
             {
                 _mod.SetCustomOverrideEnabled(!_mod.Config.CustomOverrideEnabled);
             }, layer: 4);
+            _overrideBtnMat = modBtn.CachedMat;
             var toggleDotMat = CreateQuad(_panelGroup.transform, "override_dot", new Vector3(0.175f, 0.289f, 0f), new Vector2(0.165f, 0.008f), Hex("#22C55E", 1f), 5);
             _overrideToggleDot = new ColorIndicator { Mat = toggleDotMat };
             AddLabeledButton(_panelGroup.transform, "btn_hide", new Vector3(0.340f, 0.316f, 0.004f), new Vector2(0.11f, 0.042f), "HIDE", Hex("#3D1418", 1f), Hex("#FCA5A5", 1f), () =>
@@ -395,7 +407,7 @@ namespace IronManColorMod
                 (ColorChannel.LeftGauntlet, "L GNT"),
                 (ColorChannel.RightGauntlet, "R GNT"),
                 (ColorChannel.Legs, "LEGS"),
-                (ColorChannel.Trim, "TRIM"),
+                (ColorChannel.Trim, "GREEBL"),
                 (ColorChannel.Lights, "LIGHTS"),
                 (ColorChannel.ArcReactor, "ARC"),
                 (ColorChannel.Visor, "VISOR")
@@ -429,12 +441,17 @@ namespace IronManColorMod
                 float y = 0.212f - 5 * 0.0365f;
                 var modeBdrMat = CreateQuad(_panelGroup.transform, "mode_bdr", new Vector3(cellX, y, 0.012f), new Vector2(0.160f, 0.032f), Hex("#22C55E", 1f), 3);
                 _modeDot = new ColorIndicator { Mat = modeBdrMat };
-                AddLabeledButton(_panelGroup.transform, "btn_toggle_pattern", new Vector3(cellX, y, 0.004f), new Vector2(0.148f, 0.027f), "TINT MODE", Hex("#182032", 1f), Hex("#DCFCE7", 1f), () =>
+                _texModeSolid = RenderLabelTexture("SOLID", Hex("#12261F", 1f), Hex("#86EFAC", 1f), 58, 11);
+                _texModeTint = RenderLabelTexture("TINT", Hex("#241736", 1f), Hex("#E9D5FF", 1f), 58, 11);
+                _ownedAssets.Add(_texModeSolid);
+                _ownedAssets.Add(_texModeTint);
+                var modeBtn = AddLabeledButton(_panelGroup.transform, "btn_toggle_pattern", new Vector3(cellX, y, 0.004f), new Vector2(0.148f, 0.027f), "SOLID", Hex("#12261F", 1f), Hex("#86EFAC", 1f), () =>
                 {
                     _mod.CycleColorMode();
                     string mode = _mod.GetEffectiveColorMode();
                     TriggerFlash(mode == "TINT" ? Hex("#A855F7", 1f) : Hex("#22C55E", 1f), 0.35f);
                 }, layer: 4);
+                _modeBtnMat = modeBtn.CachedMat;
             }
 
             // LEFT COLUMN: Arc Reactor Core Shape Selector (OFF, RING, TRI, SHLD, PENT)
@@ -542,7 +559,7 @@ namespace IronManColorMod
             });
             BuildSteppedRow("GLOW", -0.308f, _emissionBars, 5, (step) =>
             {
-                _mod.Config.EmissionIntensity = 1.0f + step * 1.50f;
+                _mod.Config.EmissionIntensity = 0.8f + step * 0.80f;
                 _mod.ForceApplyAndLog($"Glow -> {_mod.Config.EmissionIntensity:F1}x", forceEnable: true);
             });
 
@@ -755,16 +772,28 @@ namespace IronManColorMod
 
             if (_modeDot != null)
                 UpdateIndicator(_modeDot, mode == "TINT" ? Hex("#A855F7", 1f) : Hex("#22C55E", 1f));
+            if (_modeBtnMat != null)
+            {
+                var targetModeTex = mode == "TINT" ? _texModeTint : _texModeSolid;
+                if (targetModeTex != null && _modeBtnMat.mainTexture != targetModeTex)
+                    _modeBtnMat.mainTexture = targetModeTex;
+            }
 
             if (_activeColorPreview != null)
                 UpdateIndicator(_activeColorPreview, Hex(GetSelectedChannelHex(), 1f));
 
             if (_overrideToggleDot != null)
                 UpdateIndicator(_overrideToggleDot, cfg.CustomOverrideEnabled ? Hex("#22C55E", 1f) : Hex("#EF4444", 1f));
+            if (_overrideBtnMat != null)
+            {
+                var targetModTex = cfg.CustomOverrideEnabled ? _texModOn : _texModOff;
+                if (targetModTex != null && _overrideBtnMat.mainTexture != targetModTex)
+                    _overrideBtnMat.mainTexture = targetModTex;
+            }
 
             UpdateStepBar(_metallicBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Metallic) * 4f));
             UpdateStepBar(_smoothnessBars, Mathf.RoundToInt(Mathf.Clamp01(cfg.Smoothness) * 4f));
-            int glowStep = Mathf.Clamp(Mathf.RoundToInt((cfg.EmissionIntensity - 1.0f) / 1.50f), 0, 4);
+            int glowStep = Mathf.Clamp(Mathf.RoundToInt((cfg.EmissionIntensity - 0.8f) / 0.80f), 0, 4);
             UpdateStepBar(_emissionBars, glowStep);
         }
 
