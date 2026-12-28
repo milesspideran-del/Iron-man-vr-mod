@@ -114,6 +114,8 @@ namespace IronManColorMod
             public bool IsReactor;
             public bool IsRepulsor;
             public bool IsVisor;
+            public bool IsHand => IsRepulsor;
+            public bool IsTrimPart => IsTrim;
             public bool IsExcluded;
             public bool HasBaseColor;
             public bool HasEmissionColor;

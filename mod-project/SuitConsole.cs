@@ -64,7 +64,7 @@ namespace IronManColorMod
         private Shader? _unlitColorShader;
         private Shader? _unlitTexShader;
 
-        private ColorChannel _selectedChannel = ColorChannel.Primary;
+        private ColorChannel _selectedChannel = ColorChannel.Torso;
         private bool _isOpen;
         private bool _disabledForScene;
         private bool _inGarageScene;
