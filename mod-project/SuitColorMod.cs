@@ -11,6 +11,7 @@ using Il2CppSalmon.Garage.SuitStation.Views;
 using Il2CppSalmon.Garage.Views.SuitCustomization;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.1", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
