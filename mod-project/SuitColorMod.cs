@@ -11,9 +11,8 @@ using Il2CppSalmon.Garage.SuitStation.Views;
 using Il2CppSalmon.Garage.Views.SuitCustomization;
 using MelonLoader;
 using UnityEngine;
-using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.0", "ArmorForge")]
+[assembly: MelonInfo(typeof(IronManColorMod.SuitColorMod), "IronManColorMod", "1.8.1", "ArmorForge")]
 [assembly: MelonGame("Camouflaj", "Marvel's Iron Man VR")]
 
 namespace IronManColorMod
@@ -234,7 +233,7 @@ namespace IronManColorMod
             EnsureAndLoadConfig();
             _console = new SuitConsole(this);
             InstallHarmonyPatches();
-            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.0 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}'.");
+            LoggerInstance.Msg($"Loaded IronManColorMod v1.8.1 preset '{_config.PresetName}' core='{_config.ReactorShape}' mode='{GetEffectiveColorMode()}'.");
         }
 
         private void InstallHarmonyPatches()
@@ -919,99 +918,6 @@ namespace IronManColorMod
                 gName.IndexOf("IM_L_Leg", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 gName.IndexOf("IM_R_Leg", StringComparison.OrdinalIgnoreCase) >= 0)
                 return SuitPartKind.Legs;
-
-            return SuitPartKind.Torso;
-        }
-
-        private static bool IsSuitPaintMaterial_LegacyKeep() => true;
-
-        private static SuitPartKind ClassifySuitPart(string gName, string matName)
-        {
-            // Strip our own clone suffix if present
-            if (gName.IndexOf("_old", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Excluded;
-
-            if (gName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("ReactorGlass", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("IM_Weapons", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Excluded;
-
-            // Exact GameObject classification from real Iron Man VR SuitDump_93e8b642.txt!
-            if (gName.IndexOf("IM_ArcReactor", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Reactor;
-
-            if (gName.IndexOf("Repulsor", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Repulsor;
-
-            if (gName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Trim;
-
-            if (gName.IndexOf("IM_Head", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Helmet;
-
-            // Gauntlets & Hands (NOTE: Light_R_* is the RIGHT LIGHT GAUNTLET, NOT a glowing light!)
-            if (gName.StartsWith("Heavy_L_", StringComparison.OrdinalIgnoreCase) ||
-                gName.StartsWith("Light_L_", StringComparison.OrdinalIgnoreCase) ||
-                gName.StartsWith("Base_L_", StringComparison.OrdinalIgnoreCase) ||
-                gName.IndexOf("IM_L_Hand", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.LeftGauntlet;
-
-            if (gName.StartsWith("Heavy_R_", StringComparison.OrdinalIgnoreCase) ||
-                gName.StartsWith("Light_R_", StringComparison.OrdinalIgnoreCase) ||
-                gName.StartsWith("Base_R_", StringComparison.OrdinalIgnoreCase) ||
-                gName.IndexOf("IM_R_Hand", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.RightGauntlet;
-
-            // Shoulders & Upper/Lower Arms
-            if (gName.IndexOf("IM_L_Shoulder", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                gName.IndexOf("IM_L_Arm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                gName.IndexOf("IM_L_Forearm", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.LeftArm;
-
-            if (gName.IndexOf("IM_R_Shoulder", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                gName.IndexOf("IM_R_Arm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                gName.IndexOf("IM_R_Forearm", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.RightArm;
-
-            // Legs (also catches IM_R_Leg_* even when its material is named generic "IM_Part1"!)
-            if (gName.IndexOf("IM_L_Leg", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.LeftLeg;
-
-            if (gName.IndexOf("IM_R_Leg", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.RightLeg;
-
-            if (gName.IndexOf("IM_Chest", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                gName.IndexOf("IM_Torso", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Torso;
-
-            // Material-name fallbacks (for SuitDecosDisplay.Mapper direct entries)
-            if (matName.IndexOf("Reactor", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Reactor;
-            if (matName.IndexOf("Greeble", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("Trim", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Trim;
-            if (matName.IndexOf("Helmet", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Helmet;
-            if (matName.IndexOf("LeftHeavyGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("LeftLightGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("LeftBaseGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("LeftHand", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.LeftGauntlet;
-            if (matName.IndexOf("RightHeavyGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("RightLightGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("RightBaseGauntlet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("RightHand", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.RightGauntlet;
-            if (matName.IndexOf("LeftUpperArm", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.LeftArm;
-            if (matName.IndexOf("RightUpperArm", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.RightArm;
-            if (matName.IndexOf("Legs", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Legs;
-            if (matName.IndexOf("Undersuit", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                matName.IndexOf("Bodysuit", StringComparison.OrdinalIgnoreCase) >= 0)
-                return SuitPartKind.Undersuit;
 
             return SuitPartKind.Torso;
         }
